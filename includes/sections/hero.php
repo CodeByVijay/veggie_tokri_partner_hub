@@ -4,107 +4,118 @@ if (!defined('PH_APP_ENTRY')) {
     exit('Direct access is not permitted.');
 }
 $heroCfg = $app['config']['hero'];
-$currency = $app['config']['platform']['currency']['symbol'];
-$domain = $app['config']['platform']['domain_placeholder'];
+$domain  = $app['config']['platform']['domain_placeholder'];
 ?>
 <section class="ph-hero" id="home" data-section="home">
     <div class="ph-hero-backdrop" aria-hidden="true">
-        <div class="ph-hero-glow ph-hero-glow-1" data-parallax="0.18"></div>
-        <div class="ph-hero-glow ph-hero-glow-2" data-parallax="-0.12"></div>
+        <div class="ph-hero-grid-pattern"></div>
+        <div class="ph-hero-glow ph-hero-glow-violet" data-parallax="0.16"></div>
+        <div class="ph-hero-glow ph-hero-glow-coral" data-parallax="-0.12"></div>
+        <div class="ph-hero-glow ph-hero-glow-lime" data-parallax="0.08"></div>
+        <svg class="ph-hero-orbit-svg" viewBox="0 0 600 600" fill="none">
+            <circle cx="300" cy="300" r="228" stroke="url(#phHeroOrbit)" stroke-width="1.25" stroke-dasharray="7 11"/>
+            <circle cx="300" cy="300" r="154" stroke="rgba(255,119,109,0.24)" stroke-width="1"/>
+            <defs>
+                <linearGradient id="phHeroOrbit" x1="70" y1="70" x2="530" y2="530" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7545FF" stop-opacity="0.55"/>
+                    <stop offset="50%" stop-color="#FF776D" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#D5FA62" stop-opacity="0.45"/>
+                </linearGradient>
+            </defs>
+        </svg>
     </div>
 
     <div class="container position-relative">
         <div class="row align-items-center g-4 g-xl-5">
+            <!-- Story Copy Column -->
             <div class="col-lg-6">
                 <div class="ph-hero-copy">
-                    <span class="ph-hero-eyebrow" data-hero-stagger>
-                        <?= ph_icon('leaf', 'ph-icon', 15) ?>
+                    <span class="ph-hero-eyebrow" data-hero-fade>
+                        <span class="ph-eyebrow-spark" aria-hidden="true"></span>
                         <span><?= e(t($app, 'hero.eyebrow')) ?></span>
                     </span>
 
-                    <h1 class="ph-hero-title mt-3" data-hero-stagger>
-                        <span class="d-block"><?= e(t($app, 'hero.headline_line1')) ?></span>
-                        <span class="d-block ph-hero-gradient-word"><?= e(t($app, 'hero.headline_line2')) ?></span>
+                    <h1 class="ph-hero-title mt-3" aria-label="<?= e(t($app, 'hero.headline_line1') . ' ' . t($app, 'hero.headline_line2') . ' ' . t($app, 'hero.headline_line3')) ?>">
+                        <span class="ph-line-clip"><span class="ph-line-inner" data-hero-line><?= e(t($app, 'hero.headline_line1')) ?></span></span>
+                        <span class="ph-line-clip"><span class="ph-line-inner" data-hero-line><?= e(t($app, 'hero.headline_line2')) ?></span></span>
+                        <span class="ph-line-clip"><span class="ph-line-inner ph-grad-text" data-hero-line><?= e(t($app, 'hero.headline_line3')) ?></span></span>
                     </h1>
 
-                    <p class="ph-hero-subtitle mt-3" data-hero-stagger>
+                    <p class="ph-hero-subtitle mt-3" data-hero-fade>
                         <?= e(t($app, 'hero.subtitle')) ?>
                     </p>
 
-                    <div class="ph-hero-tagline mb-4" data-hero-stagger>
-                        <?= ph_icon('zap', 'ph-icon', 14) ?>
-                        <span><?= e(t($app, 'hero.tagline')) ?></span>
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center gap-3" data-hero-stagger>
-                        <a href="register.php" class="btn ph-btn-orange ph-btn-lg ph-magnetic">
+                    <div class="ph-hero-actions d-flex flex-wrap align-items-center gap-3 mt-4" data-hero-fade>
+                        <a href="register.php" class="btn ph-btn-lime ph-btn-lg ph-magnetic">
                             <span><?= e(t($app, 'hero.cta_primary')) ?></span>
                             <?= ph_icon('arrow-right', 'ph-icon', 18) ?>
                         </a>
-                        <a href="#how-it-works" class="btn ph-btn-light-outline ph-btn-lg">
+                        <a href="#who-can-join" class="btn ph-btn-dark-ghost ph-btn-lg">
                             <span><?= e(t($app, 'hero.cta_secondary')) ?></span>
                         </a>
                     </div>
 
-                    <ul class="list-unstyled ph-hero-trust-row mt-4 mb-0" data-hero-stagger aria-label="Key program highlights">
-                        <li>
-                            <?= ph_icon('badge-check', 'ph-icon', 17) ?>
-                            <span><?= e(t($app, 'hero.trust.free_join')) ?></span>
-                        </li>
-                        <li>
-                            <?= ph_icon('shield', 'ph-icon', 17) ?>
-                            <span><?= e(t($app, 'hero.trust.no_investment')) ?></span>
-                        </li>
-                        <li>
-                            <?= ph_icon('shopping-bag', 'ph-icon', 17) ?>
-                            <span><?= e(t($app, 'hero.trust.eligible_sales')) ?></span>
-                        </li>
-                        <li>
-                            <?= ph_icon('smartphone', 'ph-icon', 17) ?>
-                            <span><?= e(t($app, 'hero.trust.digital_only')) ?></span>
-                        </li>
+                    <ul class="list-unstyled ph-hero-pillars mt-4 mb-0" data-hero-fade aria-label="Core participation benefits">
+                        <?php foreach (t_array($app, 'hero.trust') as $point): ?>
+                            <li>
+                                <span class="ph-pillar-dot" aria-hidden="true"></span>
+                                <span><?= e($point) ?></span>
+                            </li>
+                        <?php endforeach; ?>
                     </ul>
                 </div>
             </div>
 
+            <!-- Interactive Creator Kit Composition (Zero Financial Figures) -->
             <div class="col-lg-6">
-                <div class="ph-hero-composition" data-hero-stage>
-                    <div class="ph-hero-plate" data-parallax="-0.08">
+                <div class="ph-hero-stage" data-hero-stage>
+                    <div class="ph-hero-frame" data-parallax="-0.06">
                         <img src="<?= e($heroCfg['image']) ?>"
                              alt="<?= e(t($app, 'hero.visual.image_alt')) ?>"
-                             width="1080" height="900"
+                             width="1152" height="864"
                              class="ph-hero-plate-img"
                              fetchpriority="high">
+                        <div class="ph-hero-frame-scrim" aria-hidden="true"></div>
                         <span class="ph-hero-demo-chip">
-                            <?= ph_icon('info', 'ph-icon', 13) ?>
+                            <span class="ph-pulse-dot" aria-hidden="true"></span>
                             <span><?= e(t($app, 'hero.visual.demo_pill')) ?></span>
+                        </span>
+                        <span class="ph-hero-creator-chip">
+                            <?= ph_icon('video', 'ph-icon flex-shrink-0', 14) ?>
+                            <span>@<?= e($heroCfg['demo_referral_slug']) ?> &middot; <?= e($heroCfg['demo_preview_theme']) ?></span>
                         </span>
                     </div>
 
-                    <div class="ph-hero-float-grid">
-                        <div class="ph-hero-ui-card ph-hero-ui-earnings" data-hero-float>
-                            <div class="mb-1">
-                                <span class="ph-mini-pill-green"><?= e(t($app, 'brand.demo_badge')) ?></span>
+                    <!-- Layered Social Reel Creative + Coupon & Referral Tool Deck -->
+                    <div class="ph-hero-deck">
+                        <div class="ph-hero-card ph-hero-card-reel" data-hero-float>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="ph-badge-lavender-dark"><?= e(t($app, 'hero.visual.studio_tag')) ?></span>
+                                <?= ph_icon('instagram', 'ph-icon opacity-75 flex-shrink-0', 15) ?>
                             </div>
-                            <div class="ph-hero-ui-label"><?= e(t($app, 'hero.visual.earnings_label')) ?></div>
-                            <div class="ph-hero-ui-amount">
-                                <?= e(ph_format_inr($heroCfg['demo_earnings_value'], $currency)) ?>
+                            <div class="ph-hero-reel-mini">
+                                <img src="assets/images/studio-stirfry-kit.webp" alt="" width="72" height="72" class="ph-hero-reel-thumb flex-shrink-0">
+                                <div class="min-w-0">
+                                    <div class="ph-hero-card-title text-truncate">Reel Story Kit</div>
+                                    <div class="ph-hero-card-sub"><?= e(t($app, 'hero.visual.creative_caption')) ?></div>
+                                </div>
                             </div>
-                            <div class="ph-hero-ui-sub">
-                                <?= e(t($app, 'hero.visual.earnings_note', ['{orders}' => (string) $heroCfg['demo_orders_count']])) ?>
+                            <div class="ph-hero-mini-bars mt-2" aria-hidden="true">
+                                <i style="width:68%;"></i>
                             </div>
                         </div>
 
-                        <div class="ph-hero-ui-card ph-hero-ui-kit" data-hero-float>
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                                <span class="ph-mini-pill-dark"><?= e(t($app, 'hero.visual.coupon_badge')) ?></span>
+                        <div class="ph-hero-card ph-hero-card-kit" data-hero-float>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="ph-badge-coral-dark"><?= e(t($app, 'hero.visual.coupon_badge')) ?></span>
+                                <?= ph_icon('ticket', 'ph-icon opacity-75 flex-shrink-0', 15) ?>
                             </div>
-                            <div class="small fw-semibold opacity-75 mb-2"><?= e(t($app, 'hero.visual.coupon_label')) ?></div>
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="ph-hero-card-label"><?= e(t($app, 'hero.visual.coupon_label')) ?></div>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-1">
                                 <span class="ph-coupon-code"><?= e($heroCfg['demo_coupon']) ?></span>
-                                <span class="small fw-semibold text-warning d-inline-flex align-items-center gap-1">
-                                    <?= ph_icon('sparkles', 'ph-icon', 13) ?>
-                                    <span><?= e(t($app, 'hero.visual.creative_caption')) ?></span>
+                                <span class="ph-hero-qr-chip">
+                                    <?= ph_icon('qr', 'ph-icon flex-shrink-0', 13) ?>
+                                    <span>QR Ready</span>
                                 </span>
                             </div>
                             <div class="ph-hero-ref-pill mt-2">

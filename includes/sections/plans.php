@@ -12,16 +12,16 @@ $visiblePlans = array_values(array_filter(
     }
 ));
 ?>
-<section class="ph-section ph-section-cream" id="plans" data-section="plans">
+<section class="ph-section ph-section-lavender" id="plans" data-section="plans">
     <div class="container">
-        <div class="ph-section-head text-center mx-auto ph-reveal" data-reveal="up">
-            <span class="ph-section-eyebrow"><?= e(t($app, 'plans.eyebrow')) ?></span>
+        <div class="ph-section-head text-center mx-auto" data-reveal="up">
+            <span class="ph-eyebrow-light"><?= e(t($app, 'plans.eyebrow')) ?></span>
             <h2 class="ph-section-title mt-2"><?= e(t($app, 'plans.title')) ?></h2>
             <p class="ph-section-lead mt-3"><?= e(t($app, 'plans.lead')) ?></p>
         </div>
 
-        <!-- Illustrative Notice + Billing Toggle -->
-        <div class="d-flex flex-column align-items-center gap-3 mt-4 ph-reveal" data-reveal="up">
+        <!-- Illustrative Notice + Compact Billing Switch -->
+        <div class="d-flex flex-column align-items-center gap-3 mt-4" data-reveal="up">
             <div class="ph-plans-notice">
                 <?= ph_icon('info', 'ph-icon flex-shrink-0', 16) ?>
                 <span><?= e(t($app, 'plans.illustrative_note')) ?></span>
@@ -38,12 +38,12 @@ $visiblePlans = array_values(array_filter(
             </div>
         </div>
 
-        <!-- Pricing Cards -->
+        <!-- Compact Tier Cards: Starter Free Welcoming, Plus/Pro Clearly Optional -->
         <div class="row g-4 mt-3 align-items-stretch justify-content-center" data-stagger-group>
-            <?php foreach ($visiblePlans as $idx => $plan): ?>
+            <?php foreach ($visiblePlans as $plan): ?>
                 <?php
-                $pId = $plan['id'];
-                $isPop = !empty($plan['popular']);
+                $pId    = $plan['id'];
+                $isPop  = !empty($plan['popular']);
                 $isFree = !empty($plan['is_free']);
                 $features = t_array($app, 'plans.items.' . $pId . '.features');
                 ?>
@@ -52,10 +52,10 @@ $visiblePlans = array_values(array_filter(
                         <div class="ph-plan-top">
                             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                                 <h3 class="ph-plan-name mb-0"><?= e(t($app, 'plans.items.' . $pId . '.name')) ?></h3>
-                                <?php if ($isPop): ?>
-                                    <span class="ph-plan-badge-pop"><?= e(t($app, 'plans.popular_badge')) ?></span>
-                                <?php elseif ($isFree): ?>
-                                    <span class="ph-plan-badge-free"><?= e(t($app, 'plans.free_label')) ?></span>
+                                <?php if ($isFree): ?>
+                                    <span class="ph-badge-lime-ink"><?= e(t($app, 'plans.free_label')) ?></span>
+                                <?php elseif ($isPop): ?>
+                                    <span class="ph-badge-coral-light"><?= e(t($app, 'plans.popular_badge')) ?></span>
                                 <?php endif; ?>
                             </div>
 
@@ -100,7 +100,7 @@ $visiblePlans = array_values(array_filter(
                             </div>
                         </div>
 
-                        <ul class="list-unstyled ph-plan-features mt-4 mb-4 flex-grow-1">
+                        <ul class="list-unstyled ph-plan-features mt-3 mb-4 flex-grow-1">
                             <?php foreach ($features as $feat): ?>
                                 <li>
                                     <?= ph_icon('check', 'ph-icon ph-feat-check', 16) ?>
@@ -110,7 +110,7 @@ $visiblePlans = array_values(array_filter(
                         </ul>
 
                         <a href="register.php?plan=<?= e($pId) ?>"
-                           class="btn w-100 <?= $isPop ? 'ph-btn-primary' : ($isFree ? 'ph-btn-forest' : 'ph-btn-outline') ?>">
+                           class="btn w-100 <?= $isFree ? 'ph-btn-lime' : ($isPop ? 'ph-btn-violet' : 'ph-btn-outline') ?>">
                             <span><?= e(t($app, 'plans.items.' . $pId . '.cta')) ?></span>
                             <?= ph_icon('arrow-right', 'ph-icon', 16) ?>
                         </a>
@@ -119,8 +119,8 @@ $visiblePlans = array_values(array_filter(
             <?php endforeach; ?>
         </div>
 
-        <!-- Mobile-friendly Feature Comparison -->
-        <div class="mt-5 text-center ph-reveal" data-reveal="up">
+        <!-- Expandable Commercial Comparison Table -->
+        <div class="mt-4 pt-2 text-center" data-reveal="up">
             <button class="btn ph-btn-outline"
                     type="button"
                     data-bs-toggle="collapse"

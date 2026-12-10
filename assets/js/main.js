@@ -1,14 +1,15 @@
 /**
- * Partner Hub — Motion System & Interactive Experience (Phase 1)
- * Integrates local GSAP + ScrollTrigger, Chart.js 4, Persona Spotlight,
- * Marketing Studio preview, animated Earnings Calculator, and Pricing toggles.
+ * Partner Hub V4 — Motion System, Mobile Drawer & Interactive Studio
+ * Local-only JS: GSAP 3 + ScrollTrigger, Chart.js 4 (non-financial engagement preview),
+ * Persona Spotlight, Creative Studio Workbench, and Accessible Navigation Drawer.
  */
 
 (function () {
     'use strict';
 
-    const prefersReducedMotion = window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
 
     const data = window.PH_DATA || {};
     const currencySymbol = data.currency || '₹';
@@ -26,9 +27,13 @@
         return (negative ? '-' : '') + currencySymbol + formatted;
     }
 
+    function formatCount(n) {
+        return Math.round(n).toLocaleString('en-IN');
+    }
+
     function animateNumber(el, targetValue, formatter) {
         if (!el) return;
-        const formatFn = formatter || formatInr;
+        const formatFn = formatter || formatCount;
         const prev = Number(el.dataset.numVal);
         el.dataset.numVal = String(targetValue);
 
@@ -94,13 +99,172 @@
         try {
             document.execCommand('copy');
         } catch (err) {
-            // Ignore fallback error
+            // Ignore clipboard fallback failures
         }
         document.body.removeChild(ta);
     }
 
     /* ----------------------------------------------------------------------
-       1. Coordinated GSAP & ScrollTrigger Motion System
+       1. Accessible Animated Mobile Navigation Drawer & Sticky Header Spy
+       ---------------------------------------------------------------------- */
+    function initHeaderAndDrawer() {
+        const header    = document.getElementById('siteHeader');
+        const menuBtn   = document.getElementById('phMenuBtn');
+        const closeBtn  = document.getElementById('phMenuCloseBtn');
+        const drawer    = document.getElementById('phMobileNav');
+        const backdrop  = document.getElementById('phMobileBackdrop');
+        const navLinks  = Array.from(document.querySelectorAll('.ph-nav-link[data-nav-target]'));
+        const drawerLinks = Array.from(document.querySelectorAll('.ph-drawer-link[data-nav-target]'));
+
+        function onScroll() {
+            if (header) {
+                header.classList.toggle('is-scrolled', window.scrollY > 16);
+            }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // Active Section Spy across both Desktop Nav & Mobile Drawer
+        if (document.body.dataset.page === 'home' && 'IntersectionObserver' in window) {
+            const sectionToNav = {
+                'home': 'home',
+                'who-can-join': 'who-can-join',
+                'how-it-works': 'who-can-join',
+                'marketing-studio': 'marketing-studio',
+                'share-your-way': 'benefits',
+                'benefits': 'benefits',
+                'dashboard-preview': 'benefits',
+                'plans': 'plans',
+                'trust': 'plans',
+                'faq': 'faq',
+                'final-cta': 'faq',
+            };
+            const sections = Object.keys(sectionToNav)
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const navTarget = sectionToNav[entry.target.id];
+                        if (!navTarget) return;
+                        navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.navTarget === navTarget));
+                        drawerLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.navTarget === navTarget));
+                    }
+                });
+            }, { rootMargin: '-30% 0px -56% 0px', threshold: 0.01 });
+
+            sections.forEach((sec) => observer.observe(sec));
+        }
+
+        // Custom Drawer Controller
+        if (!menuBtn || !drawer || !backdrop) return;
+
+        let isOpen = false;
+        let lastFocusedEl = null;
+
+        function getFocusableEls() {
+            return Array.from(
+                drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+            ).filter((el) => el.offsetParent !== null);
+        }
+
+        function openDrawer() {
+            if (isOpen) return;
+            isOpen = true;
+            lastFocusedEl = document.activeElement;
+
+            backdrop.hidden = false;
+            backdrop.setAttribute('aria-hidden', 'false');
+            window.requestAnimationFrame(() => backdrop.classList.add('is-open'));
+
+            drawer.classList.add('is-open');
+            drawer.setAttribute('aria-hidden', 'false');
+            menuBtn.classList.add('is-open');
+            menuBtn.setAttribute('aria-expanded', 'true');
+
+            document.documentElement.classList.add('ph-drawer-open');
+            document.body.classList.add('ph-drawer-open');
+
+            if (window.gsap && !prefersReducedMotion) {
+                const items = drawer.querySelectorAll('.ph-drawer-item');
+                window.gsap.fromTo(
+                    items,
+                    { x: 22, opacity: 0 },
+                    { x: 0, opacity: 1, duration: 0.34, stagger: 0.045, ease: 'power2.out', clearProps: 'transform,opacity' }
+                );
+            }
+
+            window.setTimeout(() => {
+                if (closeBtn) closeBtn.focus();
+            }, 60);
+        }
+
+        function closeDrawer(restoreFocus = true) {
+            if (!isOpen) return;
+            isOpen = false;
+
+            backdrop.classList.remove('is-open');
+            backdrop.setAttribute('aria-hidden', 'true');
+            drawer.classList.remove('is-open');
+            drawer.setAttribute('aria-hidden', 'true');
+            menuBtn.classList.remove('is-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+
+            document.documentElement.classList.remove('ph-drawer-open');
+            document.body.classList.remove('ph-drawer-open');
+
+            window.setTimeout(() => {
+                if (!isOpen) backdrop.hidden = true;
+            }, 300);
+
+            if (restoreFocus && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+                lastFocusedEl.focus();
+            }
+        }
+
+        menuBtn.addEventListener('click', () => {
+            if (isOpen) closeDrawer(true);
+            else openDrawer();
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => closeDrawer(true));
+        }
+
+        backdrop.addEventListener('click', () => closeDrawer(true));
+
+        drawer.querySelectorAll('[data-mobile-nav]').forEach((link) => {
+            link.addEventListener('click', () => {
+                closeDrawer(false);
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!isOpen) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeDrawer(true);
+                return;
+            }
+            if (e.key === 'Tab') {
+                const focusables = getFocusableEls();
+                if (!focusables.length) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+    }
+
+    /* ----------------------------------------------------------------------
+       2. Section-Tailored GSAP & ScrollTrigger Choreography
        ---------------------------------------------------------------------- */
     function initMotionSystem() {
         if (prefersReducedMotion || !window.gsap) return;
@@ -110,73 +274,85 @@
             gsap.registerPlugin(ScrollTrigger);
         }
 
-        // Immediate Hero Entrance Choreography (no waiting wall)
-        const heroStagger = document.querySelectorAll('[data-hero-stagger]');
-        const heroStage = document.querySelector('[data-hero-stage]');
+        // Section 1: Kinetic Masked Headline Lines + Visual Stage Assembly
+        const heroLines  = document.querySelectorAll('[data-hero-line]');
+        const heroFades  = document.querySelectorAll('[data-hero-fade]');
+        const heroStage  = document.querySelector('[data-hero-stage]');
         const heroFloats = document.querySelectorAll('[data-hero-float]');
 
-        if (heroStagger.length) {
+        if (heroLines.length || heroFades.length) {
             const tl = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
-            tl.from(heroStagger, {
-                y: 22,
-                opacity: 0,
-                duration: 0.65,
-                stagger: 0.08,
-            });
+            if (heroLines.length) {
+                tl.from(heroLines, {
+                    yPercent: 108,
+                    duration: 0.72,
+                    stagger: 0.1,
+                });
+            }
+            if (heroFades.length) {
+                tl.from(heroFades, {
+                    y: 18,
+                    opacity: 0,
+                    duration: 0.56,
+                    stagger: 0.08,
+                }, '-=0.45');
+            }
             if (heroStage) {
                 tl.from(heroStage, {
-                    y: 24,
-                    scale: 0.97,
+                    y: 22,
+                    scale: 0.965,
                     opacity: 0,
                     duration: 0.72,
-                }, '-=0.45');
+                }, '-=0.5');
             }
             if (heroFloats.length) {
                 tl.from(heroFloats, {
                     y: 16,
                     opacity: 0,
-                    duration: 0.52,
-                    stagger: 0.1,
-                }, '-=0.4');
+                    duration: 0.48,
+                    stagger: 0.12,
+                }, '-=0.38');
             }
         }
 
-        // Scroll-triggered section headers & blocks
         if (ScrollTrigger) {
+            // Section headers & distinct non-uniform scroll entrances
             document.querySelectorAll('[data-reveal]').forEach((el) => {
                 gsap.from(el, {
-                    y: 26,
+                    y: 22,
                     opacity: 0,
-                    duration: 0.65,
+                    duration: 0.62,
                     ease: 'power2.out',
                     clearProps: 'transform,opacity',
                     scrollTrigger: {
                         trigger: el,
-                        start: 'top 87%',
+                        start: 'top 88%',
                         once: true,
                     },
                 });
             });
 
+            // Staggered item groups with subtle scale personality
             document.querySelectorAll('[data-stagger-group]').forEach((group) => {
                 const children = group.querySelectorAll('[data-stagger-item]');
                 if (!children.length) return;
                 gsap.from(children, {
                     y: 24,
+                    scale: 0.97,
                     opacity: 0,
-                    duration: 0.58,
-                    stagger: 0.08,
+                    duration: 0.56,
+                    stagger: 0.075,
                     ease: 'power2.out',
                     clearProps: 'transform,opacity',
                     scrollTrigger: {
                         trigger: group,
-                        start: 'top 84%',
+                        start: 'top 85%',
                         once: true,
                     },
                 });
             });
 
-            // Animated SVG Journey Path
+            // Section 3: Animated SVG Ribbon Path
             const journeyStroke = document.getElementById('phJourneyStroke');
             if (journeyStroke) {
                 gsap.fromTo(
@@ -184,7 +360,7 @@
                     { strokeDashoffset: 960 },
                     {
                         strokeDashoffset: 0,
-                        duration: 1.15,
+                        duration: 1.2,
                         ease: 'power2.out',
                         scrollTrigger: {
                             trigger: '#how-it-works',
@@ -195,26 +371,34 @@
                 );
             }
 
-            // Desktop-only subtle parallax, ambient float, and magnetic CTAs
+            // Desktop-only subtle parallax, ambient orbit/float, and magnetic buttons
             const mm = gsap.matchMedia();
             mm.add('(min-width: 992px) and (hover: hover)', () => {
-                // Subtle ambient float on hero UI cards
                 if (heroFloats.length) {
                     gsap.to(heroFloats, {
                         y: -5,
-                        duration: 3.4,
+                        duration: 3.3,
                         ease: 'sine.inOut',
                         yoyo: true,
                         repeat: -1,
-                        stagger: 0.5,
+                        stagger: 0.55,
                     });
                 }
 
-                // Gentle scroll parallax
+                const orbitSvg = document.querySelector('.ph-hero-orbit-svg');
+                if (orbitSvg) {
+                    gsap.to(orbitSvg, {
+                        rotation: 360,
+                        duration: 60,
+                        repeat: -1,
+                        ease: 'none',
+                    });
+                }
+
                 document.querySelectorAll('[data-parallax]').forEach((el) => {
                     const depth = Number(el.dataset.parallax || 0.1);
                     gsap.to(el, {
-                        yPercent: depth * 40,
+                        yPercent: depth * 36,
                         ease: 'none',
                         scrollTrigger: {
                             trigger: '.ph-hero',
@@ -225,7 +409,6 @@
                     });
                 });
 
-                // Subtle magnetic button pull
                 document.querySelectorAll('.ph-magnetic').forEach((btn) => {
                     btn.addEventListener('mousemove', (e) => {
                         const rect = btn.getBoundingClientRect();
@@ -246,72 +429,14 @@
     }
 
     /* ----------------------------------------------------------------------
-       2. Sticky Header, Scroll Spy & Offcanvas Auto-Close
-       ---------------------------------------------------------------------- */
-    function initHeaderAndScroll() {
-        const header = document.getElementById('siteHeader');
-        const navLinks = Array.from(document.querySelectorAll('.ph-nav-link[data-nav-target]'));
-        const mobileNavEl = document.getElementById('phMobileNav');
-
-        function onScroll() {
-            if (header) {
-                header.classList.toggle('is-scrolled', window.scrollY > 18);
-            }
-        }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-
-        if (document.body.dataset.page === 'home' && navLinks.length && 'IntersectionObserver' in window) {
-            const sectionToNav = {
-                'home': 'home',
-                'who-can-join': 'home',
-                'how-it-works': 'how-it-works',
-                'marketing-studio': 'marketing-studio',
-                'benefits': 'benefits',
-                'calculator': 'benefits',
-                'dashboard-preview': 'benefits',
-                'plans': 'plans',
-                'trust': 'plans',
-                'faq': 'faq',
-                'final-cta': 'faq',
-            };
-            const sections = Object.keys(sectionToNav)
-                .map((id) => document.getElementById(id))
-                .filter(Boolean);
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const navTarget = sectionToNav[entry.target.id];
-                        if (!navTarget) return;
-                        navLinks.forEach((l) => {
-                            l.classList.toggle('is-active', l.dataset.navTarget === navTarget);
-                        });
-                    }
-                });
-            }, { rootMargin: '-32% 0px -55% 0px', threshold: 0.01 });
-
-            sections.forEach((sec) => observer.observe(sec));
-        }
-
-        if (mobileNavEl && window.bootstrap) {
-            mobileNavEl.querySelectorAll('[data-mobile-nav]').forEach((link) => {
-                link.addEventListener('click', () => {
-                    const instance = window.bootstrap.Offcanvas.getInstance(mobileNavEl);
-                    if (instance) instance.hide();
-                });
-            });
-        }
-    }
-
-    /* ----------------------------------------------------------------------
-       3. Who Can Join — Interactive Persona Spotlight
+       3. Made for People Like You — Interactive Personality Stage
        ---------------------------------------------------------------------- */
     function initPersonaSpotlight() {
         const personas = data.personas;
         if (!personas) return;
 
-        const tabBtns = document.querySelectorAll('[data-persona-btn]');
+        const tabBtns   = document.querySelectorAll('[data-persona-btn]');
+        const showcase  = document.getElementById('personaShowcase');
         const stageCopy = document.getElementById('personaStageCopy');
         const shareCard = document.getElementById('personaShareCard');
         const elChannel = document.getElementById('personaChannelText');
@@ -336,138 +461,35 @@
                     b.setAttribute('aria-selected', active ? 'true' : 'false');
                 });
 
-                const applyContent = () => {
-                    if (elChannel) elChannel.textContent = item.channel;
-                    if (elTitle) elTitle.textContent = item.title;
-                    if (elDesc) elDesc.textContent = item.desc;
-                    if (elImg) {
-                        elImg.src = item.image;
-                        elImg.alt = item.title;
-                    }
-                    if (elSChan) elSChan.textContent = item.channel;
-                    if (elQuote) elQuote.textContent = item.sample_post;
-                    if (elCode) elCode.textContent = item.sample_code;
-                };
+                if (showcase) {
+                    showcase.classList.remove('tone-violet', 'tone-coral', 'tone-lime');
+                    if (item.tone) showcase.classList.add('tone-' + item.tone);
+                }
+
+                if (elChannel) elChannel.textContent = item.channel;
+                if (elTitle) elTitle.textContent = item.title;
+                if (elDesc) elDesc.textContent = item.desc;
+                if (elImg) {
+                    elImg.src = item.image;
+                    elImg.alt = item.title;
+                }
+                if (elSChan) elSChan.textContent = item.channel;
+                if (elQuote) elQuote.textContent = item.sample_post;
+                if (elCode) elCode.textContent = item.sample_code;
 
                 if (window.gsap && !prefersReducedMotion && stageCopy && shareCard) {
-                    window.gsap.fromTo([stageCopy, shareCard],
+                    window.gsap.fromTo(
+                        [stageCopy, shareCard],
                         { opacity: 0.35, y: 8 },
                         { opacity: 1, y: 0, duration: 0.34, ease: 'power2.out', clearProps: 'transform,opacity' }
                     );
                 }
-                applyContent();
             });
         });
     }
 
     /* ----------------------------------------------------------------------
-       4. Interactive Earnings Calculator
-       ---------------------------------------------------------------------- */
-    function initCalculator() {
-        const ordersRange = document.getElementById('calcOrdersRange');
-        const ordersInput = document.getElementById('calcOrdersInput');
-        const aovRange    = document.getElementById('calcAovRange');
-        const aovInput    = document.getElementById('calcAovInput');
-        const rateRange   = document.getElementById('calcRateRange');
-        const rateInput   = document.getElementById('calcRateInput');
-        const planSelect  = document.getElementById('calcPlanSelect');
-
-        if (!ordersRange || !aovRange || !rateRange) return;
-
-        const outMonthlyComm  = document.getElementById('calcMonthlyCommission');
-        const outMonthlySales = document.getElementById('calcMonthlySales');
-        const outYearlyComm   = document.getElementById('calcYearlyCommission');
-        const outFormula      = document.getElementById('calcFormulaText');
-        const feeBox          = document.getElementById('calcFeeBreakdown');
-        const outPlanFee      = document.getElementById('calcPlanFeeVal');
-        const outNetMonthly   = document.getElementById('calcNetMonthlyVal');
-        const outNetYearly    = document.getElementById('calcNetYearlyVal');
-        const outRateBadge    = document.getElementById('calcRateHighlight');
-        const ratioFill       = document.getElementById('calcRatioFill');
-
-        function clampNum(val, min, max) {
-            const num = Number(val);
-            if (Number.isNaN(num)) return min;
-            return Math.min(max, Math.max(min, num));
-        }
-
-        function updateCalculator() {
-            const orders = clampNum(ordersInput.value, Number(ordersRange.min), Number(ordersRange.max));
-            const aov    = clampNum(aovInput.value, Number(aovRange.min), Number(aovRange.max));
-            const rate   = clampNum(rateInput.value, Number(rateRange.min), Number(rateRange.max));
-
-            ordersRange.value = orders;
-            aovRange.value    = aov;
-            rateRange.value   = rate;
-
-            const monthlySales = orders * aov;
-            const monthlyComm  = Math.round(monthlySales * (rate / 100));
-            const yearlyComm   = monthlyComm * 12;
-
-            animateNumber(outMonthlySales, monthlySales, formatInr);
-            animateNumber(outMonthlyComm, monthlyComm, formatInr);
-            animateNumber(outYearlyComm, yearlyComm, formatInr);
-
-            if (outRateBadge) outRateBadge.textContent = `${rate}%`;
-            if (ratioFill) ratioFill.style.width = `${Math.min(100, Math.max(10, rate * 4.5))}%`;
-
-            const selectedOpt = planSelect ? planSelect.options[planSelect.selectedIndex] : null;
-            const monthlyFee  = selectedOpt ? Number(selectedOpt.dataset.fee || 0) : 0;
-
-            if (feeBox) {
-                if (monthlyFee > 0) {
-                    feeBox.classList.remove('d-none');
-                    const netMonthly = monthlyComm - monthlyFee;
-                    const netYearly  = netMonthly * 12;
-                    if (outPlanFee) outPlanFee.textContent = '-' + formatInr(monthlyFee);
-                    animateNumber(outNetMonthly, netMonthly, formatInr);
-                    animateNumber(outNetYearly, netYearly, formatInr);
-                } else {
-                    feeBox.classList.add('d-none');
-                }
-            }
-
-            if (outFormula) {
-                const prefix = (data.labels && data.labels.formula_prefix) ? data.labels.formula_prefix : 'Formula:';
-                outFormula.textContent = `${prefix} ${orders} × ${formatInr(aov)} × ${rate}%`;
-            }
-        }
-
-        function bindPair(rangeEl, numEl) {
-            rangeEl.addEventListener('input', () => {
-                numEl.value = rangeEl.value;
-                updateCalculator();
-            });
-            numEl.addEventListener('input', () => {
-                if (numEl.value === '') return;
-                updateCalculator();
-            });
-            numEl.addEventListener('blur', () => {
-                numEl.value = clampNum(numEl.value, Number(rangeEl.min), Number(rangeEl.max));
-                updateCalculator();
-            });
-        }
-
-        bindPair(ordersRange, ordersInput);
-        bindPair(aovRange, aovInput);
-        bindPair(rateRange, rateInput);
-
-        if (planSelect) {
-            planSelect.addEventListener('change', () => {
-                const opt = planSelect.options[planSelect.selectedIndex];
-                if (opt && opt.dataset.rate) {
-                    rateInput.value = opt.dataset.rate;
-                    rateRange.value = opt.dataset.rate;
-                }
-                updateCalculator();
-            });
-        }
-
-        updateCalculator();
-    }
-
-    /* ----------------------------------------------------------------------
-       5. Marketing Studio Preview & Deterministic QR Matrix
+       4. Personal Creative Studio & Deterministic QR Generator
        ---------------------------------------------------------------------- */
     function buildDemoQrSvg(seedText) {
         const size = 21;
@@ -484,9 +506,9 @@
         let rects = `<rect width="${size}" height="${size}" fill="#FFFFFF"/>`;
         const finders = [[1, 1], [size - 6, 1], [1, size - 6]];
         finders.forEach(([x, y]) => {
-            rects += `<rect x="${x}" y="${y}" width="5" height="5" fill="#174D32"/>`;
+            rects += `<rect x="${x}" y="${y}" width="5" height="5" fill="#161329"/>`;
             rects += `<rect x="${x + 1}" y="${y + 1}" width="3" height="3" fill="#FFFFFF"/>`;
-            rects += `<rect x="${x + 1.8}" y="${y + 1.8}" width="1.4" height="1.4" fill="#174D32"/>`;
+            rects += `<rect x="${x + 1.8}" y="${y + 1.8}" width="1.4" height="1.4" fill="#7545FF"/>`;
         });
 
         for (let r = 1; r < size - 1; r++) {
@@ -495,7 +517,8 @@
                 hash ^= (r * 31 + c * 17);
                 hash = Math.imul(hash, 16777619);
                 if ((Math.abs(hash) % 10) < 5) {
-                    rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#174D32"/>`;
+                    const fill = ((r + c) % 5 === 0) ? '#7545FF' : '#161329';
+                    rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${fill}"/>`;
                 }
             }
         }
@@ -512,7 +535,7 @@
         const couponInput  = document.getElementById('studioCouponInput');
         const slugInput    = document.getElementById('studioSlugInput');
         const presetBtns   = document.querySelectorAll('[data-coupon-preset]');
-        const langBtns     = document.querySelectorAll('[data-studio-lang]');
+        const styleBtns    = document.querySelectorAll('[data-caption-style]');
 
         const mockupCard    = document.getElementById('studioMockupCard');
         const formatLabel   = document.getElementById('studioActiveFormatLabel');
@@ -538,8 +561,8 @@
             format: studioData.default_format || 'ig_post',
             creative: studioData.default_creative || 'veggie_box',
             coupon: studioData.default_coupon || 'KITCHEN10',
-            slug: studioData.default_slug || 'meera-fresh',
-            capLang: data.lang || 'en',
+            slug: studioData.default_slug || 'meera-creates',
+            style: studioData.default_caption_style || 'casual',
         };
 
         function cleanSlug(val) {
@@ -579,7 +602,8 @@
             if (qrUrlEl) qrUrlEl.textContent = refLink;
             if (qrWrap) qrWrap.innerHTML = buildDemoQrSvg(`${safeCoupon}|${refLink}`);
 
-            const tpl = state.capLang === 'hi' ? cr.caption_hi : cr.caption_en;
+            const captions = cr.captions || {};
+            const tpl = captions[state.style] || captions.casual || '';
             if (previewCap && tpl) {
                 previewCap.textContent = tpl
                     .replace(/\{coupon\}/g, safeCoupon)
@@ -587,7 +611,8 @@
             }
 
             if (animateTransition && window.gsap && !prefersReducedMotion) {
-                window.gsap.fromTo(mockupCard,
+                window.gsap.fromTo(
+                    mockupCard,
                     { scale: 0.96, opacity: 0.65 },
                     { scale: 1, opacity: 1, duration: 0.32, ease: 'power2.out', clearProps: 'transform,opacity' }
                 );
@@ -637,10 +662,14 @@
             });
         });
 
-        langBtns.forEach((btn) => {
+        styleBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
-                state.capLang = btn.dataset.studioLang || 'en';
-                langBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+                state.style = btn.dataset.captionStyle || 'casual';
+                styleBtns.forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
                 renderStudio(false);
             });
         });
@@ -666,7 +695,126 @@
     }
 
     /* ----------------------------------------------------------------------
-       6. Membership Billing Toggle
+       5. Your Growth, Your Way — Non-Financial Activity Workspace & Chart.js
+       ---------------------------------------------------------------------- */
+    function initDashboardPreview() {
+        if (!data.dashboard || !data.dashboard.periods) return;
+        const periods    = data.dashboard.periods;
+        const periodBtns = document.querySelectorAll('[data-dash-period]');
+        const canvas     = document.getElementById('phDashboardChart');
+
+        const elTaps      = document.getElementById('dashTapsVal');
+        const elShares    = document.getElementById('dashSharesVal');
+        const elCampaigns = document.getElementById('dashCampaignsVal');
+        const elStreak    = document.getElementById('dashStreakVal');
+
+        let chartInstance = null;
+
+        function renderChart(values, labels) {
+            if (!canvas || !window.Chart) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+            gradient.addColorStop(0, 'rgba(117, 69, 255, 0.34)');
+            gradient.addColorStop(1, 'rgba(255, 119, 109, 0.03)');
+
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = values;
+                chartInstance.update(prefersReducedMotion ? 'none' : undefined);
+                return;
+            }
+
+            chartInstance = new window.Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Referral Taps & Shares (Demo)',
+                        data: values,
+                        borderColor: '#7545FF',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#D5FA62',
+                        pointBorderColor: '#161329',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: prefersReducedMotion ? false : { duration: 460 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#161329',
+                            titleColor: '#FAF7FF',
+                            bodyColor: '#D5FA62',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (context) => ` ${formatCount(context.parsed.y)} activity interactions`,
+                            },
+                        },
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#565078', font: { weight: '600', size: 11 } },
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(117, 69, 255, 0.09)' },
+                            ticks: {
+                                color: '#565078',
+                                font: { weight: '600', size: 11 },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        function applyPeriod(periodKey) {
+            const p = periods[periodKey];
+            if (!p) return;
+
+            animateNumber(elTaps, p.referral_taps, formatCount);
+            animateNumber(elShares, p.creative_shares, formatCount);
+            animateNumber(elCampaigns, p.campaign_joins, formatCount);
+            animateNumber(elStreak, p.active_streak, formatCount);
+
+            renderChart(p.engagement_series, p.labels);
+        }
+
+        periodBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.dashPeriod;
+                periodBtns.forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                applyPeriod(key);
+            });
+        });
+
+        document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                copyTextWithFeedback(btn, btn.dataset.copyText);
+            });
+        });
+
+        applyPeriod('30d');
+    }
+
+    /* ----------------------------------------------------------------------
+       6. Membership Billing Toggle (Starter Free + Optional Paid Comparison)
        ---------------------------------------------------------------------- */
     function initPlansToggle() {
         const toggleBtns = document.querySelectorAll('.ph-billing-btn[data-billing]');
@@ -697,151 +845,14 @@
     }
 
     /* ----------------------------------------------------------------------
-       7. Dashboard Preview & Chart.js Analytics
-       ---------------------------------------------------------------------- */
-    function initDashboardPreview() {
-        if (!data.dashboard || !data.dashboard.periods) return;
-        const periods = data.dashboard.periods;
-        const periodBtns = document.querySelectorAll('[data-dash-period]');
-        const canvas = document.getElementById('phDashboardChart');
-
-        const elEarnings = document.getElementById('dashEarningsVal');
-        const elSales    = document.getElementById('dashSalesVal');
-        const elOrders   = document.getElementById('dashOrdersVal');
-        const elClicks   = document.getElementById('dashClicksVal');
-        const elPending  = document.getElementById('dashPendingVal');
-        const elApproved = document.getElementById('dashApprovedVal');
-        const elPayout   = document.getElementById('dashPayoutVal');
-        const barPending = document.getElementById('dashPendingBar');
-        const barApp     = document.getElementById('dashApprovedBar');
-        const barPay     = document.getElementById('dashPayoutBar');
-
-        let chartInstance = null;
-
-        function renderChart(values, labels) {
-            if (!canvas || !window.Chart) return;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-
-            const gradient = ctx.createLinearGradient(0, 0, 0, 230);
-            gradient.addColorStop(0, 'rgba(67, 140, 69, 0.34)');
-            gradient.addColorStop(1, 'rgba(67, 140, 69, 0.02)');
-
-            if (chartInstance) {
-                chartInstance.data.labels = labels;
-                chartInstance.data.datasets[0].data = values;
-                chartInstance.update(prefersReducedMotion ? 'none' : undefined);
-                return;
-            }
-
-            chartInstance = new window.Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: (data.labels && data.labels.chart_series) ? data.labels.chart_series : 'Commission',
-                        data: values,
-                        borderColor: '#174D32',
-                        backgroundColor: gradient,
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.38,
-                        pointBackgroundColor: '#F59E32',
-                        pointBorderColor: '#174D32',
-                        pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7,
-                    }],
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: prefersReducedMotion ? false : { duration: 480 },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0A2517',
-                            titleColor: '#FFF7E8',
-                            bodyColor: '#F59E32',
-                            padding: 10,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: (context) => ' ' + formatInr(context.parsed.y),
-                            },
-                        },
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#496154', font: { weight: '600', size: 11 } },
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(23, 77, 50, 0.09)' },
-                            ticks: {
-                                color: '#496154',
-                                font: { weight: '600', size: 11 },
-                                callback: (v) => formatInr(v),
-                            },
-                        },
-                    },
-                },
-            });
-        }
-
-        function applyPeriod(periodKey) {
-            const p = periods[periodKey];
-            if (!p) return;
-
-            animateNumber(elEarnings, p.estimated_earnings, formatInr);
-            animateNumber(elSales, p.generated_sales, formatInr);
-            animateNumber(elOrders, p.eligible_orders, (n) => String(Math.round(n)));
-            animateNumber(elClicks, p.referral_clicks, (n) => Math.round(n).toLocaleString('en-IN'));
-
-            animateNumber(elPending, p.pending_amount, formatInr);
-            animateNumber(elApproved, p.approved_amount, formatInr);
-            animateNumber(elPayout, p.payout_ready, formatInr);
-
-            const totalComm = Math.max(1, p.pending_amount + p.approved_amount);
-            if (barPending) barPending.style.width = `${Math.round((p.pending_amount / totalComm) * 100)}%`;
-            if (barApp) barApp.style.width = `${Math.round((p.approved_amount / totalComm) * 100)}%`;
-            if (barPay) barPay.style.width = `${Math.min(100, Math.round((p.payout_ready / totalComm) * 100))}%`;
-
-            const labels = data.lang === 'hi' ? p.labels_hi : p.labels_en;
-            renderChart(p.chart, labels);
-        }
-
-        periodBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.dashPeriod;
-                periodBtns.forEach((b) => {
-                    const active = b === btn;
-                    b.classList.toggle('is-active', active);
-                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
-                });
-                applyPeriod(key);
-            });
-        });
-
-        document.querySelectorAll('[data-copy-text]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                copyTextWithFeedback(btn, btn.dataset.copyText);
-            });
-        });
-
-        applyPeriod('30d');
-    }
-
-    /* ----------------------------------------------------------------------
        Bootstrap
        ---------------------------------------------------------------------- */
     document.addEventListener('DOMContentLoaded', () => {
-        initHeaderAndScroll();
+        initHeaderAndDrawer();
         initMotionSystem();
         initPersonaSpotlight();
-        initCalculator();
         initMarketingStudio();
-        initPlansToggle();
         initDashboardPreview();
+        initPlansToggle();
     });
 })();

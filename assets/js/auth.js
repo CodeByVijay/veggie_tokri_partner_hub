@@ -1,7 +1,7 @@
 /**
- * Partner Hub — Frontend-Only Auth & Password Strength UX (Phase 1)
- * Uses local jQuery cleanly for form validation, password toggles,
- * password strength indicator, and non-submitting demo confirmation states.
+ * Partner Hub V4 — Frontend-Only Auth & Password Strength UX (Phase 1)
+ * Uses local jQuery cleanly for validation, password toggles,
+ * password strength bar, and non-submitting demo confirmation states.
  */
 
 (function ($) {
@@ -33,7 +33,7 @@
 
     function evaluatePasswordStrength(pass) {
         if (!pass || pass.length < 8) {
-            return { score: 0, pct: pass ? 20 : 0, color: '#DC3545' };
+            return { score: 0, pct: pass ? 20 : 0, color: '#C9342B' };
         }
         let score = 1;
         if (pass.length >= 10) score++;
@@ -42,8 +42,8 @@
         if (/[^A-Za-z0-9]/.test(pass)) score++;
 
         const clamped = Math.min(4, score);
-        const pctMap = [20, 40, 62, 82, 100];
-        const colorMap = ['#DC3545', '#E67E22', '#F59E32', '#438C45', '#174D32'];
+        const pctMap = [20, 42, 65, 84, 100];
+        const colorMap = ['#C9342B', '#FF776D', '#7545FF', '#5B2BE8', '#1F7A3E'];
         return {
             score: clamped,
             pct: pctMap[clamped],
@@ -66,7 +66,7 @@
             $btn.attr('aria-label', isPassword ? (msgs.hide_password || 'Hide password') : (msgs.show_password || 'Show password'));
         });
 
-        // Password strength indicator
+        // Password strength bar
         $('[data-strength-target]').on('input', function () {
             const $input = $(this);
             const $wrap = $($input.data('strength-target'));
@@ -206,7 +206,6 @@
                 return;
             }
 
-            // Simulate loading state in frontend demo mode
             const $btn = $form.find('[data-submit-btn]');
             $btn.prop('disabled', true);
             $btn.find('[data-spinner]').removeClass('d-none');
@@ -224,12 +223,11 @@
                 const $success = $('#phAuthSuccessBox').removeClass('d-none');
                 const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 if (window.gsap && !reduced && $success.length) {
-                    window.gsap.fromTo($success[0], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' });
+                    window.gsap.fromTo($success[0], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out' });
                 }
-            }, 420);
+            }, 400);
         });
 
-        // Reset demo form state
         $(document).on('click', '[data-demo-reset]', function () {
             const $form = $('[data-demo-auth]');
             if (!$form.length) return;

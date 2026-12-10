@@ -4,8 +4,7 @@ if (!defined('PH_APP_ENTRY')) {
     exit('Direct access is not permitted.');
 }
 /**
- * Shared Footer & Deferred Local Scripts — Partner Hub
- * Expects $app array and optional $includeAuthScript / $includeHomePlugins booleans.
+ * Shared Dark Midnight Footer & Deferred Local Scripts — Partner Hub V4
  */
 
 $cfg = $app['config'];
@@ -34,7 +33,7 @@ $yearDisplay = $currentYear > $startYear ? ($startYear . '–' . $currentYear) :
                     <?= e(t($app, 'brand.description')) ?>
                 </p>
                 <span class="ph-footer-pill">
-                    <?= ph_icon('leaf', 'ph-icon', 14) ?>
+                    <?= ph_icon('sparkles', 'ph-icon', 14) ?>
                     <span><?= e(t($app, 'brand.tagline')) ?></span>
                 </span>
             </div>
@@ -48,7 +47,7 @@ $yearDisplay = $currentYear > $startYear ? ($startYear . '–' . $currentYear) :
                         </li>
                     <?php endforeach; ?>
                     <li><a href="login.php"><?= e(t($app, 'nav.login')) ?></a></li>
-                    <li><a href="register.php"><?= e(t($app, 'nav.join_free')) ?></a></li>
+                    <li><a href="register.php"><?= e(t($app, 'nav.join_cta')) ?></a></li>
                 </ul>
             </div>
 

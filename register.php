@@ -6,9 +6,9 @@ $app = ph_bootstrap('register');
 $includeAuthScript = true;
 $categories = $app['config']['partner_categories'];
 
-$termsLink = '<a href="policy.php?section=terms#policy-terms" target="_blank" rel="noopener" class="fw-semibold" style="color:var(--ph-forest);">' . e(t($app, 'footer.policies.terms')) . '</a>';
-$privacyLink = '<a href="policy.php?section=privacy#policy-privacy" target="_blank" rel="noopener" class="fw-semibold" style="color:var(--ph-forest);">' . e(t($app, 'footer.policies.privacy')) . '</a>';
-$termsHtml = strtr(e(t($app, 'auth.register.terms_label')), [
+$termsLink   = '<a href="policy.php?section=terms#policy-terms" target="_blank" rel="noopener" class="fw-bold ph-violet-ink">' . e(t($app, 'footer.policies.terms')) . '</a>';
+$privacyLink = '<a href="policy.php?section=privacy#policy-privacy" target="_blank" rel="noopener" class="fw-bold ph-violet-ink">' . e(t($app, 'footer.policies.privacy')) . '</a>';
+$termsHtml   = strtr(e(t($app, 'auth.register.terms_label')), [
     '{terms}'   => $termsLink,
     '{privacy}' => $privacyLink,
 ]);
@@ -25,12 +25,12 @@ require __DIR__ . '/includes/header.php';
                 <div class="col-lg-7 order-1 order-lg-2">
                     <div class="ph-auth-form-pane">
                         <div class="ph-demo-alert mb-4" role="note">
-                            <?= ph_icon('info', 'ph-icon text-warning flex-shrink-0 mt-1', 17) ?>
+                            <?= ph_icon('info', 'ph-icon ph-violet-icon flex-shrink-0 mt-1', 17) ?>
                             <span><?= e(t($app, 'auth.demo_notice')) ?></span>
                         </div>
 
                         <h1 class="h2 fw-bold mb-1"><?= e(t($app, 'auth.register.title')) ?></h1>
-                        <p class="text-muted mb-4"><?= e(t($app, 'auth.register.subtitle')) ?></p>
+                        <p class="ph-muted-text mb-4"><?= e(t($app, 'auth.register.subtitle')) ?></p>
 
                         <form id="phRegisterForm" class="ph-auth-form" novalidate data-demo-auth="register">
                             <div class="row g-3">
@@ -108,7 +108,7 @@ require __DIR__ . '/includes/header.php';
                                 <div class="col-md-6">
                                     <label for="regSocial" class="form-label fw-semibold">
                                         <?= e(t($app, 'auth.register.social_label')) ?>
-                                        <span class="badge bg-light text-muted border ms-1"><?= e(t($app, 'auth.register.optional_badge')) ?></span>
+                                        <span class="ph-badge-lavender-light ms-1"><?= e(t($app, 'auth.register.optional_badge')) ?></span>
                                     </label>
                                     <input type="text"
                                            class="form-control ph-form-control"
@@ -142,7 +142,7 @@ require __DIR__ . '/includes/header.php';
                                     <div class="invalid-feedback d-block"></div>
 
                                     <div class="mt-2" id="regStrengthWrap">
-                                        <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <div class="d-flex justify-content-between small ph-muted-text mb-1">
                                             <span><?= e(t($app, 'auth.register.strength_label')) ?></span>
                                             <strong data-strength-text>—</strong>
                                         </div>
@@ -186,23 +186,23 @@ require __DIR__ . '/includes/header.php';
 
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="regMarketing">
-                                        <label class="form-check-label small text-muted" for="regMarketing">
+                                        <label class="form-check-label small ph-muted-text" for="regMarketing">
                                             <?= e(t($app, 'auth.register.marketing_label')) ?>
                                         </label>
                                     </div>
                                 </div>
 
                                 <div class="col-12 mt-3">
-                                    <button type="submit" class="btn ph-btn-primary w-100 ph-btn-lg" data-submit-btn>
+                                    <button type="submit" class="btn ph-btn-lime w-100 ph-btn-lg" data-submit-btn>
                                         <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" data-spinner></span>
                                         <span data-btn-text><?= e(t($app, 'auth.register.submit')) ?></span>
                                     </button>
                                 </div>
                             </div>
 
-                            <p class="text-center small text-muted mt-4 mb-0">
+                            <p class="text-center small ph-muted-text mt-4 mb-0">
                                 <?= e(t($app, 'auth.register.has_account')) ?>
-                                <a href="login.php" class="fw-bold text-decoration-none" style="color: var(--ph-forest);">
+                                <a href="login.php" class="fw-bold text-decoration-none ph-violet-ink">
                                     <?= e(t($app, 'auth.register.login_link')) ?>
                                 </a>
                             </p>
@@ -210,13 +210,13 @@ require __DIR__ . '/includes/header.php';
 
                         <!-- Demo Success State -->
                         <div class="ph-auth-success-box d-none" id="phAuthSuccessBox" role="status" aria-live="polite">
-                            <div class="ph-step-icon mx-auto mb-3">
+                            <div class="ph-step-orb mx-auto mb-3">
                                 <?= ph_icon('badge-check', 'ph-icon', 24) ?>
                             </div>
                             <h2 class="h4 fw-bold"><?= e(t($app, 'auth.register.success_title')) ?></h2>
-                            <p class="text-muted small mb-4"><?= e(t($app, 'auth.register.success_desc')) ?></p>
+                            <p class="ph-muted-text small mb-4"><?= e(t($app, 'auth.register.success_desc')) ?></p>
                             <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <a href="index.php" class="btn ph-btn-primary"><?= e(t($app, 'auth.login.success_cta')) ?></a>
+                                <a href="index.php" class="btn ph-btn-violet"><?= e(t($app, 'auth.login.success_cta')) ?></a>
                                 <button type="button" class="btn ph-btn-outline" data-demo-reset>
                                     <?= e(t($app, 'auth.register.success_reset')) ?>
                                 </button>

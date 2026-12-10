@@ -9,38 +9,39 @@ $defaultFormat   = $studio['default_format'];
 $defaultCreative = $studio['default_creative'];
 $defaultCoupon   = $studio['default_coupon'];
 $defaultSlug     = $studio['default_slug'];
-$defaultCapLang  = $app['lang'];
+$defaultStyle    = $studio['default_caption_style'];
 
 $creativesById = [];
 foreach ($studio['creatives'] as $cr) {
     $creativesById[$cr['id']] = $cr;
 }
-$activeCr = $creativesById[$defaultCreative] ?? $studio['creatives'][0];
-$initLink = 'https://' . $domain . '/r/' . $defaultSlug;
-$initCaptionRaw = t($app, 'studio.creatives.' . $activeCr['id'] . '.caption_' . $defaultCapLang);
-$initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' => $initLink]);
+$activeCr       = $creativesById[$defaultCreative] ?? $studio['creatives'][0];
+$initLink       = 'https://' . $domain . '/r/' . $defaultSlug;
+$initCaptionRaw = t($app, 'studio.creatives.' . $activeCr['id'] . '.captions.' . $defaultStyle);
+$initCaption    = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' => $initLink]);
 ?>
-<section class="ph-section ph-section-emerald" id="marketing-studio" data-section="marketing-studio">
-    <div class="container">
+<section class="ph-section ph-section-midnight" id="marketing-studio" data-section="marketing-studio">
+    <div class="ph-studio-ambient" aria-hidden="true"></div>
+    <div class="container position-relative">
         <div class="ph-section-head text-center mx-auto" data-reveal="up">
-            <span class="ph-section-eyebrow">
+            <span class="ph-eyebrow-dark">
                 <?= ph_icon('wand', 'ph-icon', 14) ?>
                 <span><?= e(t($app, 'studio.eyebrow')) ?></span>
             </span>
-            <h2 class="ph-section-title mt-2"><?= e(t($app, 'studio.title')) ?></h2>
-            <p class="ph-section-lead mt-3"><?= e(t($app, 'studio.lead')) ?></p>
+            <h2 class="ph-section-title mt-2 text-white"><?= e(t($app, 'studio.title')) ?></h2>
+            <p class="ph-section-lead mt-3 ph-text-soft-light"><?= e(t($app, 'studio.lead')) ?></p>
         </div>
 
-        <div class="ph-studio-app mt-5" data-reveal="up">
+        <div class="ph-studio-app mt-4 mt-lg-5" data-reveal="up">
             <div class="row g-4 align-items-stretch">
-                <!-- Left Studio Dock -->
+                <!-- Interactive Workbench Controls -->
                 <div class="col-lg-5">
                     <div class="ph-studio-dock h-100">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h3 class="h6 fw-bold mb-0 text-uppercase text-warning">
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 ph-studio-dock-head">
+                            <h3 class="h6 fw-bold mb-0 text-uppercase ph-lime-text">
                                 <?= e(t($app, 'studio.controls_title')) ?>
                             </h3>
-                            <span class="ph-mini-pill-dark"><?= e(t($app, 'brand.demo_badge')) ?></span>
+                            <span class="ph-badge-lavender-dark"><?= e(t($app, 'brand.demo_badge')) ?></span>
                         </div>
 
                         <!-- Format Switcher -->
@@ -53,14 +54,14 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
                                             data-studio-format="<?= e($fmt['id']) ?>"
                                             data-studio-aspect="<?= e($fmt['aspect']) ?>"
                                             aria-pressed="<?= $fmt['id'] === $defaultFormat ? 'true' : 'false' ?>">
-                                        <?= ph_icon($fmt['icon'], 'ph-icon', 15) ?>
-                                        <span><?= e(t($app, 'studio.formats.' . $fmt['id'])) ?></span>
+                                        <?= ph_icon($fmt['icon'], 'ph-icon flex-shrink-0', 15) ?>
+                                        <span class="text-truncate"><?= e(t($app, 'studio.formats.' . $fmt['id'])) ?></span>
                                     </button>
                                 <?php endforeach; ?>
                             </div>
                         </div>
 
-                        <!-- Product Theme Switcher -->
+                        <!-- Product Campaign Switcher -->
                         <div class="mb-4">
                             <span class="ph-studio-label-dark d-block"><?= e(t($app, 'studio.creative_label')) ?></span>
                             <div class="ph-creative-grid" role="group" aria-label="<?= e(t($app, 'studio.creative_label')) ?>">
@@ -69,14 +70,14 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
                                             class="ph-creative-btn <?= $cr['id'] === $defaultCreative ? 'is-active' : '' ?>"
                                             data-studio-creative="<?= e($cr['id']) ?>"
                                             aria-pressed="<?= $cr['id'] === $defaultCreative ? 'true' : 'false' ?>">
-                                        <img src="<?= e($cr['image']) ?>" alt="" width="38" height="38" loading="lazy">
+                                        <img src="<?= e($cr['image']) ?>" alt="" width="38" height="38" loading="lazy" class="flex-shrink-0">
                                         <span><?= e(t($app, 'studio.creatives.' . $cr['id'] . '.name')) ?></span>
                                     </button>
                                 <?php endforeach; ?>
                             </div>
                         </div>
 
-                        <!-- Personalization Inputs -->
+                        <!-- Personalization Controls -->
                         <div class="row g-3 mb-4">
                             <div class="col-sm-6">
                                 <label for="studioCouponInput" class="ph-studio-label-dark d-block">
@@ -105,48 +106,50 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
                                        class="form-control ph-studio-input-dark"
                                        maxlength="24"
                                        value="<?= e($defaultSlug) ?>">
-                                <div class="mt-2 d-flex align-items-center gap-2">
-                                    <span class="ph-studio-label-dark mb-0"><?= e(t($app, 'studio.caption_lang_label')) ?>:</span>
-                                    <div class="btn-group btn-group-sm" role="group" aria-label="<?= e(t($app, 'studio.caption_lang_label')) ?>">
-                                        <button type="button"
-                                                class="btn ph-cap-lang-btn <?= $defaultCapLang === 'en' ? 'is-active' : '' ?>"
-                                                data-studio-lang="en">EN</button>
-                                        <button type="button"
-                                                class="btn ph-cap-lang-btn <?= $defaultCapLang === 'hi' ? 'is-active' : '' ?>"
-                                                data-studio-lang="hi">हिन्दी</button>
+                                <div class="mt-2">
+                                    <span class="ph-studio-label-dark d-block mb-1"><?= e(t($app, 'studio.caption_style_lbl')) ?></span>
+                                    <div class="ph-style-pills" role="group" aria-label="<?= e(t($app, 'studio.caption_style_lbl')) ?>">
+                                        <?php foreach ($studio['caption_styles'] as $styleKey): ?>
+                                            <button type="button"
+                                                    class="ph-style-btn <?= $styleKey === $defaultStyle ? 'is-active' : '' ?>"
+                                                    data-caption-style="<?= e($styleKey) ?>"
+                                                    aria-pressed="<?= $styleKey === $defaultStyle ? 'true' : 'false' ?>">
+                                                <?= e(t($app, 'studio.styles.' . $styleKey)) ?>
+                                            </button>
+                                        <?php endforeach; ?>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- QR Preview Box -->
+                        <!-- Live QR Pass -->
                         <div class="ph-studio-qr-dark">
-                            <div id="phStudioQr" class="ph-qr-frame" aria-label="<?= e(t($app, 'studio.qr_label')) ?>">
+                            <div id="phStudioQr" class="ph-qr-frame flex-shrink-0" aria-label="<?= e(t($app, 'studio.qr_label')) ?>">
                                 <svg viewBox="0 0 21 21" width="72" height="72" aria-hidden="true">
                                     <rect width="21" height="21" fill="#FFFFFF"/>
-                                    <rect x="1" y="1" width="5" height="5" fill="#174D32"/>
-                                    <rect x="15" y="1" width="5" height="5" fill="#174D32"/>
-                                    <rect x="1" y="15" width="5" height="5" fill="#174D32"/>
+                                    <rect x="1" y="1" width="5" height="5" fill="#161329"/>
+                                    <rect x="15" y="1" width="5" height="5" fill="#7545FF"/>
+                                    <rect x="1" y="15" width="5" height="5" fill="#161329"/>
                                 </svg>
                             </div>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-grow-1">
                                 <div class="fw-semibold small text-white"><?= e(t($app, 'studio.qr_label')) ?></div>
-                                <div class="small text-warning text-truncate" id="studioQrUrl"><?= e($initLink) ?></div>
-                                <div class="small opacity-75" style="font-size:0.72rem;"><?= e(t($app, 'studio.qr_note')) ?></div>
+                                <div class="small ph-lime-text text-truncate" id="studioQrUrl"><?= e($initLink) ?></div>
+                                <div class="small text-white-50" style="font-size:0.72rem;"><?= e(t($app, 'studio.qr_note')) ?></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right Interactive Preview Canvas -->
+                <!-- Interactive Preview Stage -->
                 <div class="col-lg-7">
                     <div class="ph-studio-canvas-pane h-100 d-flex flex-column justify-content-between">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="ph-mini-pill-dark fw-bold" id="studioActiveFormatLabel">
+                                <span class="ph-badge-coral-dark fw-bold" id="studioActiveFormatLabel">
                                     <?= e(t($app, 'studio.formats.' . $defaultFormat)) ?>
                                 </span>
-                                <span class="small opacity-75"><?= e(t($app, 'studio.preview_badge')) ?></span>
+                                <span class="small ph-text-soft-light"><?= e(t($app, 'studio.preview_badge')) ?></span>
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="button" class="btn ph-btn-dark-soft" id="studioCopyCouponBtn">
@@ -166,11 +169,11 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
                                     <span></span><span></span><span></span>
                                 </div>
                                 <div class="ph-device-chrome">
-                                    <span class="d-inline-flex align-items-center gap-1">
-                                        <?= ph_icon('leaf', 'ph-icon text-success', 13) ?>
-                                        <span id="studioDeviceHandle">@<?= e($defaultSlug) ?></span>
+                                    <span class="d-inline-flex align-items-center gap-1 min-w-0">
+                                        <span class="ph-chrome-dot flex-shrink-0" aria-hidden="true"></span>
+                                        <span id="studioDeviceHandle" class="text-truncate">@<?= e($defaultSlug) ?></span>
                                     </span>
-                                    <span class="text-muted" id="studioDeviceFormatTag">
+                                    <span class="text-muted flex-shrink-0" id="studioDeviceFormatTag">
                                         <?= e(t($app, 'studio.formats.' . $defaultFormat)) ?>
                                     </span>
                                 </div>
@@ -185,7 +188,7 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
                                     </div>
                                     <div class="ph-creative-overlay-top">
                                         <span class="ph-creative-brand-chip">
-                                            <?= ph_icon('leaf', 'ph-icon', 13) ?>
+                                            <?= ph_icon('sparkles', 'ph-icon', 13) ?>
                                             <span><?= e($app['config']['platform']['name']) ?></span>
                                         </span>
                                         <span class="ph-creative-code-pill">
@@ -201,7 +204,7 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
                                             <?= e(t($app, 'studio.creatives.' . $activeCr['id'] . '.subline')) ?>
                                         </p>
                                         <div class="ph-creative-link-strip">
-                                            <span><?= e(t($app, 'studio.shop_link_cta')) ?></span>
+                                            <span class="flex-shrink-0"><?= e(t($app, 'studio.shop_link_cta')) ?></span>
                                             <span class="ph-creative-url text-truncate" id="studioPreviewLink"><?= e($initLink) ?></span>
                                         </div>
                                     </div>
@@ -211,10 +214,10 @@ $initCaption = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}' =>
 
                         <div class="ph-studio-caption-dark mt-3">
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                <span class="small fw-semibold text-uppercase text-warning">
+                                <span class="small fw-semibold text-uppercase ph-lime-text">
                                     <span id="studioCaptionFormatLabel"><?= e(t($app, 'studio.formats.' . $defaultFormat)) ?></span> &middot; Caption
                                 </span>
-                                <button type="button" class="btn ph-btn-orange btn-sm" style="min-height:36px;padding:0.35rem 0.9rem;" id="studioCopyCaptionBtn">
+                                <button type="button" class="btn ph-btn-lime-sm" id="studioCopyCaptionBtn">
                                     <?= ph_icon('copy', 'ph-icon', 14) ?>
                                     <span data-copy-label><?= e(t($app, 'studio.copy_caption')) ?></span>
                                 </button>

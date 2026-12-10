@@ -28,13 +28,12 @@ $studioCreativesData = [];
 foreach ($cfg['marketing_studio']['creatives'] as $cr) {
     $cid = $cr['id'];
     $studioCreativesData[$cid] = [
-        'id'         => $cid,
-        'image'      => $cr['image'],
-        'name'       => t($app, 'studio.creatives.' . $cid . '.name'),
-        'headline'   => t($app, 'studio.creatives.' . $cid . '.headline'),
-        'subline'    => t($app, 'studio.creatives.' . $cid . '.subline'),
-        'caption_en' => t($app, 'studio.creatives.' . $cid . '.caption_en'),
-        'caption_hi' => t($app, 'studio.creatives.' . $cid . '.caption_hi'),
+        'id'       => $cid,
+        'image'    => $cr['image'],
+        'name'     => t($app, 'studio.creatives.' . $cid . '.name'),
+        'headline' => t($app, 'studio.creatives.' . $cid . '.headline'),
+        'subline'  => t($app, 'studio.creatives.' . $cid . '.subline'),
+        'captions' => t_array($app, 'studio.creatives.' . $cid . '.captions'),
     ];
 }
 
@@ -53,6 +52,7 @@ foreach ($cfg['partner_categories'] as $cat) {
     $pid = $cat['id'];
     $personasData[$pid] = [
         'id'          => $pid,
+        'tone'        => $cat['tone'],
         'image'       => $cat['image'],
         'sample_code' => $cat['sample_code'],
         'title'       => t($app, 'who_can_join.categories.' . $pid . '.title'),
@@ -63,22 +63,21 @@ foreach ($cfg['partner_categories'] as $cat) {
 }
 
 $clientPayload = [
-    'lang'     => $app['lang'],
     'currency' => $cfg['platform']['currency']['symbol'],
     'domain'   => $cfg['platform']['domain_placeholder'],
     'labels'   => [
-        'copied'         => t($app, 'studio.copied_label'),
-        'formula_prefix' => t($app, 'calculator.formula_prefix'),
-        'chart_series'   => t($app, 'dashboard.chart_title'),
+        'copied'       => t($app, 'studio.copied_label'),
+        'chart_series' => t($app, 'dashboard.chart_title'),
     ],
     'personas' => $personasData,
     'studio' => [
-        'default_format'   => $cfg['marketing_studio']['default_format'],
-        'default_creative' => $cfg['marketing_studio']['default_creative'],
-        'default_coupon'   => $cfg['marketing_studio']['default_coupon'],
-        'default_slug'     => $cfg['marketing_studio']['default_slug'],
-        'formats'          => $studioFormatsData,
-        'creatives'        => $studioCreativesData,
+        'default_format'        => $cfg['marketing_studio']['default_format'],
+        'default_creative'      => $cfg['marketing_studio']['default_creative'],
+        'default_coupon'        => $cfg['marketing_studio']['default_coupon'],
+        'default_slug'          => $cfg['marketing_studio']['default_slug'],
+        'default_caption_style' => $cfg['marketing_studio']['default_caption_style'],
+        'formats'               => $studioFormatsData,
+        'creatives'             => $studioCreativesData,
     ],
     'dashboard' => [
         'periods' => $cfg['dashboard_preview']['periods'],

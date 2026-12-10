@@ -1,6 +1,6 @@
 <?php
 /**
- * Core Helper Functions for Partner Hub (PHP 8.3+ compatible, procedural)
+ * Core Helper Functions for Partner Hub V4 (PHP 7.3+ & 8.3+ compatible, procedural)
  */
 
 declare(strict_types=1);
@@ -11,58 +11,18 @@ if (!defined('PH_APP_ENTRY')) {
 }
 
 /**
- * Start session safely if not already started and load configuration + language strings.
+ * Load centralized platform configuration and English UI copy.
  */
 function ph_bootstrap(string $pageKey = 'home'): array
 {
-    if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE && !headers_sent()) {
-        $savePath = session_save_path() ?: '/var/lib/php/sessions';
-        if (!is_dir($savePath) || !is_writable($savePath)) {
-            $tmpDir = sys_get_temp_dir();
-            if (is_dir($tmpDir) && is_writable($tmpDir)) {
-                session_save_path($tmpDir);
-            }
-        }
-        $activeSavePath = session_save_path() ?: sys_get_temp_dir();
-        if (is_dir($activeSavePath) && is_writable($activeSavePath)) {
-            session_start();
-        }
-    }
-
-    $config = require __DIR__ . '/../config/platform.php';
-    $supported = array_keys($config['platform']['supported_languages']);
-    $defaultLang = $config['platform']['default_language'];
-
-    // Determine active language from query parameter, session, or cookie
-    $lang = $defaultLang;
-    if (isset($_GET['lang']) && in_array($_GET['lang'], $supported, true)) {
-        $lang = (string) $_GET['lang'];
-        $_SESSION['ph_lang'] = $lang;
-        if (!headers_sent()) {
-            setcookie('ph_lang', $lang, [
-                'expires'  => time() + (86400 * 90),
-                'path'     => '/',
-                'samesite' => 'Lax',
-            ]);
-        }
-    } elseif (!empty($_SESSION['ph_lang']) && in_array($_SESSION['ph_lang'], $supported, true)) {
-        $lang = (string) $_SESSION['ph_lang'];
-    } elseif (!empty($_COOKIE['ph_lang']) && in_array($_COOKIE['ph_lang'], $supported, true)) {
-        $lang = (string) $_COOKIE['ph_lang'];
-        $_SESSION['ph_lang'] = $lang;
-    }
-
-    $enTranslations = require __DIR__ . '/../languages/en.php';
-    $activeTranslations = $lang === 'hi'
-        ? require __DIR__ . '/../languages/hi.php'
-        : $enTranslations;
+    $config  = require __DIR__ . '/../config/platform.php';
+    $strings = require __DIR__ . '/../languages/en.php';
 
     return [
         'config'       => $config,
-        'lang'         => $lang,
+        'lang'         => 'en',
         'page'         => $pageKey,
-        'translations' => $activeTranslations,
-        'fallback'     => $enTranslations,
+        'translations' => $strings,
     ];
 }
 
@@ -77,14 +37,11 @@ function e($value): string
 }
 
 /**
- * Retrieve a nested translation string using dot notation, replacing {platform} and custom placeholders.
+ * Retrieve a nested copy string using dot notation, replacing placeholders.
  */
 function t(array $app, string $key, array $replacements = []): string
 {
     $value = ph_array_get($app['translations'], $key);
-    if ($value === null) {
-        $value = ph_array_get($app['fallback'], $key);
-    }
     if (!is_string($value)) {
         return $key;
     }
@@ -95,19 +52,15 @@ function t(array $app, string $key, array $replacements = []): string
         '{currency}' => $app['config']['platform']['currency']['symbol'],
     ];
 
-    $merged = array_merge($defaults, $replacements);
-    return strtr($value, $merged);
+    return strtr($value, array_merge($defaults, $replacements));
 }
 
 /**
- * Retrieve a nested translation array (useful for lists like plan features or policy paragraphs).
+ * Retrieve a nested copy array.
  */
 function t_array(array $app, string $key): array
 {
     $value = ph_array_get($app['translations'], $key);
-    if (!is_array($value)) {
-        $value = ph_array_get($app['fallback'], $key);
-    }
     return is_array($value) ? $value : [];
 }
 
@@ -133,18 +86,7 @@ function ph_array_get(array $array, string $key, $default = null)
 }
 
 /**
- * Build a language-switch URL preserving the current page and safe query parameters.
- */
-function ph_lang_url(string $targetLang): string
-{
-    $script = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
-    $params = $_GET;
-    $params['lang'] = $targetLang;
-    return $script . '?' . http_build_query($params);
-}
-
-/**
- * Format INR currency nicely in Indian numbering style (e.g. ₹1,05,625) when needed.
+ * Format INR currency in Indian numbering style when needed for transparent plan tables.
  *
  * @param int|float $amount
  */
@@ -167,7 +109,7 @@ function ph_format_inr($amount, string $symbol = '₹'): string
 }
 
 /**
- * Check if a section is enabled in centralized configuration.
+ * Check if a landing page section is enabled in centralized configuration.
  */
 function ph_section_visible(array $app, string $sectionId): bool
 {
@@ -175,11 +117,11 @@ function ph_section_visible(array $app, string $sectionId): bool
     if ($sectionId === 'testimonials') {
         return $vis && !empty($app['config']['features']['testimonials']) && !empty($app['config']['testimonials']['enabled']);
     }
-    if ($sectionId === 'calculator') {
-        return $vis && !empty($app['config']['features']['earnings_calculator']);
-    }
     if ($sectionId === 'marketing_studio') {
         return $vis && !empty($app['config']['features']['marketing_studio']);
+    }
+    if ($sectionId === 'share_your_way') {
+        return $vis && !empty($app['config']['features']['share_your_way']);
     }
     if ($sectionId === 'dashboard_preview') {
         return $vis && !empty($app['config']['features']['dashboard_preview']);
@@ -191,7 +133,7 @@ function ph_section_visible(array $app, string $sectionId): bool
 }
 
 /**
- * Render crisp local inline SVG icons (Lucide-inspired 24x24 paths, zero network dependencies).
+ * Render crisp local inline SVG icons (zero external dependencies).
  */
 function ph_icon(string $name, string $class = 'ph-icon', int $size = 20): string
 {
@@ -235,16 +177,16 @@ function ph_icon(string $name, string $class = 'ph-icon', int $size = 20): strin
         'chevron-down'  => '<path d="m6 9 6 6 6-6"/>',
         'eye'           => '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
         'eye-off'       => '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
-        'menu'          => '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
-        'x'             => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-        'leaf'          => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
         'award'         => '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
         'trending-up'   => '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
         'play'          => '<polygon points="6 3 20 12 6 21 6 3"/>',
         'zap'           => '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
         'heart'         => '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
-        'pie-chart'     => '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
         'qr'            => '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+        'package'       => '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+        'truck'         => '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+        'clock'         => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        'bell'          => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     ];
 
     $inner = $paths[$name] ?? $paths['sparkles'];
@@ -259,22 +201,28 @@ function ph_icon(string $name, string $class = 'ph-icon', int $size = 20): strin
 }
 
 /**
- * Render the custom Partner Hub SVG brand logo.
+ * Render the custom Partner Hub V4 geometric emblem & wordmark.
  */
-function ph_logo_svg(string $variant = 'dark'): string
+function ph_logo_svg(string $variant = 'light'): string
 {
-    $textColor = $variant === 'light' ? '#FFFFFF' : '#174D32';
-    $subColor = $variant === 'light' ? 'rgba(255,247,232,0.82)' : '#496154';
+    $isLight     = ($variant === 'light');
+    $textColor   = $isLight ? '#FFFFFF' : '#161329';
+    $subColor    = $isLight ? 'rgba(250,247,255,0.72)' : '#565078';
+    $badgeBg     = $isLight ? '#231E44' : '#161329';
+    $badgeStroke = $isLight ? 'rgba(213,250,98,0.34)' : 'rgba(117,69,255,0.24)';
+    $gradId      = 'phLogoV4_' . ($isLight ? 'l' : 'd');
+
     return '<span class="ph-logo-wrap d-inline-flex align-items-center gap-2">'
-        . '<svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-        . '<rect width="40" height="40" rx="11" fill="#174D32"/>'
-        . '<path d="M12 28C12 19.2 18.2 12 27.5 12C27.5 21.3 20.8 28 12 28Z" fill="#438C45"/>'
-        . '<path d="M13.5 26.5C17.2 22.8 21.1 19.3 25.5 16.5" stroke="#FFF7E8" stroke-width="2.1" stroke-linecap="round"/>'
-        . '<circle cx="28" cy="12" r="4" fill="#F59E32"/>'
+        . '<svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        . '<defs><linearGradient id="' . $gradId . '" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">'
+        . '<stop offset="0%" stop-color="#7545FF"/><stop offset="100%" stop-color="#FF776D"/></linearGradient></defs>'
+        . '<rect x="0.75" y="0.75" width="38.5" height="38.5" rx="12" fill="' . $badgeBg . '" stroke="' . $badgeStroke . '" stroke-width="1.5"/>'
+        . '<path d="M13 27.5V13.5C13 11.5 14.6 10 16.6 10H22.2C26.1 10 29 12.8 29 16.5C29 20.2 26.1 23 22.2 23H16.6" stroke="url(#' . $gradId . ')" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+        . '<circle cx="27.5" cy="27.5" r="3.6" fill="#D5FA62"/>'
         . '</svg>'
         . '<span class="ph-logo-text-group d-flex flex-column lh-1">'
         . '<span class="ph-logo-title" style="color:' . $textColor . ';">Partner Hub</span>'
-        . '<span class="ph-logo-sub" style="color:' . $subColor . ';">CREATOR &amp; AFFILIATE</span>'
+        . '<span class="ph-logo-sub" style="color:' . $subColor . ';">CREATOR COMMUNITY</span>'
         . '</span>'
         . '</span>';
 }

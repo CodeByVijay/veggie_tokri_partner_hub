@@ -14,11 +14,11 @@ require __DIR__ . '/includes/header.php';
 <main id="main-content" class="ph-section ph-section-white">
     <div class="container">
         <div class="ph-section-head mb-4">
-            <span class="ph-section-eyebrow"><?= e(t($app, 'policy.eyebrow')) ?></span>
+            <span class="ph-eyebrow-light"><?= e(t($app, 'policy.eyebrow')) ?></span>
             <h1 class="ph-section-title mt-2"><?= e(t($app, 'policy.title')) ?></h1>
             <p class="ph-section-lead mt-2"><?= e(t($app, 'policy.subtitle')) ?></p>
             <div class="ph-demo-alert mt-3 d-inline-flex">
-                <?= ph_icon('info', 'ph-icon text-warning flex-shrink-0 mt-1', 16) ?>
+                <?= ph_icon('info', 'ph-icon ph-violet-icon flex-shrink-0 mt-1', 16) ?>
                 <span><?= e(t($app, 'policy.draft_badge')) ?></span>
             </div>
         </div>
@@ -49,11 +49,11 @@ require __DIR__ . '/includes/header.php';
                         <article class="ph-policy-card" id="policy-<?= e($slug) ?>">
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                                 <h2 class="h4 fw-bold mb-0"><?= e(t($app, 'policy.sections.' . $slug . '.title')) ?></h2>
-                                <span class="ph-mini-pill-green"><?= e(t($app, 'policy.sections.' . $slug . '.updated')) ?></span>
+                                <span class="ph-badge-lavender-light"><?= e(t($app, 'policy.sections.' . $slug . '.updated')) ?></span>
                             </div>
                             <ul class="mb-0 ps-3">
                                 <?php foreach ($items as $point): ?>
-                                    <li class="mb-2 text-muted">
+                                    <li class="mb-2 ph-muted-text">
                                         <?= e(strtr($point, ['{platform}' => $app['config']['platform']['name']])) ?>
                                     </li>
                                 <?php endforeach; ?>

@@ -5,17 +5,17 @@ if (!defined('PH_APP_ENTRY')) {
 }
 $faqIds = $app['config']['faqs'];
 ?>
-<section class="ph-section ph-section-cream" id="faq" data-section="faq">
+<section class="ph-section ph-section-lavender" id="faq" data-section="faq">
     <div class="container">
         <div class="row g-4 g-xl-5 align-items-start">
             <div class="col-lg-4">
                 <div class="ph-sticky-editorial" data-reveal="up">
-                    <span class="ph-section-eyebrow"><?= e(t($app, 'faq.eyebrow')) ?></span>
+                    <span class="ph-eyebrow-light"><?= e(t($app, 'faq.eyebrow')) ?></span>
                     <h2 class="ph-section-title mt-2"><?= e(t($app, 'faq.title')) ?></h2>
                     <p class="ph-section-lead mt-3"><?= e(t($app, 'faq.lead')) ?></p>
                     <div class="mt-4 d-none d-lg-block">
                         <a href="policy.php" class="btn ph-btn-outline">
-                            <span><?= e(t($app, 'footer.policies_title')) ?></span>
+                            <span><?= e(t($app, 'trust.policy_cta')) ?></span>
                             <?= ph_icon('arrow-right', 'ph-icon', 16) ?>
                         </a>
                     </div>

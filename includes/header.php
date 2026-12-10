@@ -4,43 +4,48 @@ if (!defined('PH_APP_ENTRY')) {
     exit('Direct access is not permitted.');
 }
 /**
- * Shared Document Head & Sticky Header — Partner Hub
- * Expects $app array from ph_bootstrap().
+ * Shared Document Head, Adaptive Sticky Header & Redesigned Mobile Drawer — Partner Hub V4
  */
 
-$cfg = $app['config'];
-$pageKey = $app['page'];
-$seoCfg = $cfg['seo'][$pageKey] ?? $cfg['seo']['home'];
-$pageTitle = t($app, $seoCfg['title_key']);
-$pageDesc  = t($app, $seoCfg['desc_key']);
-$colors    = $cfg['colors'];
+$cfg        = $app['config'];
+$pageKey    = $app['page'];
+$seoCfg     = $cfg['seo'][$pageKey] ?? $cfg['seo']['home'];
+$pageTitle  = t($app, $seoCfg['title_key']);
+$pageDesc   = t($app, $seoCfg['desc_key']);
+$colors     = $cfg['colors'];
 $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset_password'], true);
 ?>
 <!doctype html>
-<html lang="<?= e($app['lang']) ?>">
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
-    <meta name="theme-color" content="<?= e($colors['forest_green']) ?>">
+    <meta name="theme-color" content="<?= e($colors['midnight']) ?>">
     <link rel="icon" type="image/svg+xml" href="<?= e($cfg['platform']['favicon']) ?>">
 
     <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/theme.css">
     <style>
         :root {
-            --ph-forest: <?= e($colors['forest_green']) ?>;
-            --ph-fresh: <?= e($colors['fresh_green']) ?>;
-            --ph-orange: <?= e($colors['orange']) ?>;
-            --ph-cream: <?= e($colors['warm_cream']) ?>;
+            --ph-midnight: <?= e($colors['midnight']) ?>;
+            --ph-midnight-2: <?= e($colors['midnight_elevated']) ?>;
+            --ph-midnight-card: <?= e($colors['midnight_card']) ?>;
+            --ph-violet: <?= e($colors['electric_violet']) ?>;
+            --ph-violet-ink: <?= e($colors['violet_accessible']) ?>;
+            --ph-coral: <?= e($colors['coral']) ?>;
+            --ph-coral-ink: <?= e($colors['coral_accessible']) ?>;
+            --ph-lime: <?= e($colors['neon_lime']) ?>;
+            --ph-lavender: <?= e($colors['soft_lavender']) ?>;
+            --ph-lavender-tint: <?= e($colors['lavender_tint']) ?>;
             --ph-white: <?= e($colors['white']) ?>;
             --ph-ink: <?= e($colors['ink_dark']) ?>;
             --ph-muted: <?= e($colors['ink_muted']) ?>;
         }
     </style>
 </head>
-<body class="ph-body <?= $isAuthPage ? 'ph-body-auth' : '' ?> lang-<?= e($app['lang']) ?>" data-page="<?= e($pageKey) ?>">
+<body class="ph-body <?= $isAuthPage ? 'ph-body-auth' : '' ?>" data-page="<?= e($pageKey) ?>">
 <a class="ph-skip-link" href="#main-content"><?= e(t($app, 'nav.skip_to_content')) ?></a>
 
 <?php if (!$isAuthPage && !empty($cfg['features']['announcement_bar'])): ?>
@@ -61,33 +66,30 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
                 <?= ph_logo_svg('dark') ?>
             </a>
 
+            <!-- Mobile & Tablet Controls (< 1200px) -->
             <div class="d-flex align-items-center gap-2 d-xl-none">
-                <?php if (!empty($cfg['features']['language_switcher'])): ?>
-                <div class="ph-lang-switch ph-lang-switch-sm" role="group" aria-label="Language switch">
-                    <?php foreach ($cfg['platform']['supported_languages'] as $code => $langMeta): ?>
-                        <a href="<?= e(ph_lang_url($code)) ?>"
-                           class="ph-lang-btn <?= $app['lang'] === $code ? 'is-active' : '' ?>"
-                           <?= $app['lang'] === $code ? 'aria-current="true"' : '' ?>>
-                            <?= e($langMeta['label']) ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-                <?php endif; ?>
-
-                <a href="login.php" class="btn ph-btn-outline-sm d-none d-md-inline-flex <?= $pageKey === 'login' ? 'is-active' : '' ?>">
+                <a href="login.php" class="btn ph-btn-nav-ghost-light d-none d-md-inline-flex <?= $pageKey === 'login' ? 'is-active' : '' ?>">
                     <?= e(t($app, 'nav.login')) ?>
                 </a>
-                <a href="register.php" class="btn ph-btn-primary-sm d-none d-sm-inline-flex <?= $pageKey === 'register' ? 'is-active' : '' ?>">
-                    <?= e(t($app, 'nav.join_free')) ?>
+                <a href="register.php" class="btn ph-btn-midnight-sm d-none d-sm-inline-flex <?= $pageKey === 'register' ? 'is-active' : '' ?>">
+                    <span><?= e(t($app, 'nav.join_cta')) ?></span>
                 </a>
 
-                <button class="ph-menu-toggle" type="button"
-                        data-bs-toggle="offcanvas" data-bs-target="#phMobileNav"
-                        aria-controls="phMobileNav" aria-label="<?= e(t($app, 'nav.menu_open')) ?>">
-                    <?= ph_icon('menu', 'ph-icon', 22) ?>
+                <button class="ph-burger-btn"
+                        type="button"
+                        id="phMenuBtn"
+                        aria-expanded="false"
+                        aria-controls="phMobileNav"
+                        aria-label="<?= e(t($app, 'nav.menu_open')) ?>">
+                    <span class="ph-burger-box" aria-hidden="true">
+                        <span class="ph-burger-line ph-line-top"></span>
+                        <span class="ph-burger-line ph-line-mid"></span>
+                        <span class="ph-burger-line ph-line-bot"></span>
+                    </span>
                 </button>
             </div>
 
+            <!-- Desktop Navigation (>= 1200px) -->
             <div class="collapse navbar-collapse justify-content-between" id="phDesktopNav">
                 <ul class="navbar-nav mx-auto ph-nav-list">
                     <?php foreach ($cfg['navigation'] as $item): ?>
@@ -102,23 +104,12 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 ph-nav-actions">
-                    <?php if (!empty($cfg['features']['language_switcher'])): ?>
-                    <div class="ph-lang-switch" role="group" aria-label="Language switch">
-                        <?php foreach ($cfg['platform']['supported_languages'] as $code => $langMeta): ?>
-                            <a href="<?= e(ph_lang_url($code)) ?>"
-                               class="ph-lang-btn <?= $app['lang'] === $code ? 'is-active' : '' ?>"
-                               <?= $app['lang'] === $code ? 'aria-current="true"' : '' ?>>
-                                <?= e($langMeta['label']) ?>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <a href="login.php" class="btn ph-btn-outline-sm <?= $pageKey === 'login' ? 'is-active' : '' ?>">
+                    <a href="login.php" class="btn ph-btn-nav-ghost-light <?= $pageKey === 'login' ? 'is-active' : '' ?>">
                         <?= e(t($app, 'nav.login')) ?>
                     </a>
-                    <a href="register.php" class="btn ph-btn-primary-sm <?= $pageKey === 'register' ? 'is-active' : '' ?>">
-                        <?= e(t($app, 'nav.join_free')) ?>
+                    <a href="register.php" class="btn ph-btn-midnight-sm <?= $pageKey === 'register' ? 'is-active' : '' ?>">
+                        <span><?= e(t($app, 'nav.join_cta')) ?></span>
+                        <span class="ph-btn-dot" aria-hidden="true"></span>
                     </a>
                 </div>
             </div>
@@ -126,44 +117,66 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
     </nav>
 </header>
 
-<!-- Mobile Offcanvas Drawer -->
-<div class="offcanvas offcanvas-end ph-offcanvas" tabindex="-1" id="phMobileNav" aria-labelledby="phMobileNavLabel">
-    <div class="offcanvas-header ph-offcanvas-header">
-        <div id="phMobileNavLabel"><?= ph_logo_svg('dark') ?></div>
-        <button type="button" class="ph-menu-close" data-bs-dismiss="offcanvas" aria-label="<?= e(t($app, 'nav.menu_close')) ?>">
-            <?= ph_icon('x', 'ph-icon', 22) ?>
+<!-- Premium Full-Height Mobile Navigation Drawer -->
+<div class="ph-drawer-backdrop" id="phMobileBackdrop" hidden aria-hidden="true"></div>
+<aside class="ph-drawer"
+       id="phMobileNav"
+       role="dialog"
+       aria-modal="true"
+       aria-hidden="true"
+       aria-labelledby="phMobileNavTitle"
+       tabindex="-1">
+    <div class="ph-drawer-header">
+        <div id="phMobileNavTitle"><?= ph_logo_svg('light') ?></div>
+        <button type="button"
+                class="ph-burger-btn is-dark-surface is-open"
+                id="phMenuCloseBtn"
+                aria-label="<?= e(t($app, 'nav.menu_close')) ?>">
+            <span class="ph-burger-box" aria-hidden="true">
+                <span class="ph-burger-line ph-line-top"></span>
+                <span class="ph-burger-line ph-line-mid"></span>
+                <span class="ph-burger-line ph-line-bot"></span>
+            </span>
         </button>
     </div>
-    <div class="offcanvas-body d-flex flex-column justify-content-between ph-offcanvas-body">
-        <ul class="nav flex-column ph-mobile-nav-list">
-            <?php foreach ($cfg['navigation'] as $item): ?>
-                <li class="nav-item">
-                    <a class="nav-link ph-mobile-nav-link" href="<?= e($item['href']) ?>" data-mobile-nav="true">
-                        <span><?= e(t($app, $item['label_key'])) ?></span>
-                        <?= ph_icon('arrow-up-right', 'ph-icon opacity-50', 16) ?>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
 
-        <div class="ph-mobile-nav-footer pt-4 mt-4 border-top">
-            <div class="d-grid gap-2">
-                <a href="register.php" class="btn ph-btn-primary w-100"><?= e(t($app, 'nav.join_free')) ?></a>
-                <a href="login.php" class="btn ph-btn-outline w-100"><?= e(t($app, 'nav.login')) ?></a>
-            </div>
-            <?php if (!empty($cfg['features']['language_switcher'])): ?>
-            <div class="d-flex justify-content-center mt-3">
-                <div class="ph-lang-switch" role="group" aria-label="Language switch">
-                    <?php foreach ($cfg['platform']['supported_languages'] as $code => $langMeta): ?>
-                        <a href="<?= e(ph_lang_url($code)) ?>"
-                           class="ph-lang-btn <?= $app['lang'] === $code ? 'is-active' : '' ?>"
-                           <?= $app['lang'] === $code ? 'aria-current="true"' : '' ?>>
-                            <?= e($langMeta['name']) ?>
+    <div class="ph-drawer-body">
+        <nav aria-label="Mobile navigation">
+            <ul class="list-unstyled ph-drawer-nav mb-0">
+                <?php foreach ($cfg['navigation'] as $idx => $item): ?>
+                    <?php $isCurrent = ($pageKey === 'home' && $item['id'] === 'home'); ?>
+                    <li class="ph-drawer-item">
+                        <a class="ph-drawer-link <?= $isCurrent ? 'is-active' : '' ?>"
+                           href="<?= e($item['href']) ?>"
+                           data-mobile-nav="true"
+                           data-nav-target="<?= e($item['id']) ?>">
+                            <span class="d-flex align-items-center gap-3 min-w-0">
+                                <span class="ph-drawer-index"><?= e(sprintf('%02d', $idx + 1)) ?></span>
+                                <span class="ph-drawer-label text-truncate"><?= e(t($app, $item['label_key'])) ?></span>
+                            </span>
+                            <span class="ph-drawer-arrow" aria-hidden="true">
+                                <?= ph_icon('arrow-up-right', 'ph-icon', 18) ?>
+                            </span>
                         </a>
-                    <?php endforeach; ?>
-                </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+
+        <div class="ph-drawer-footer">
+            <p class="ph-drawer-tagline mb-3">
+                <span class="ph-drawer-dot" aria-hidden="true"></span>
+                <span><?= e(t($app, 'brand.tagline')) ?></span>
+            </p>
+            <div class="d-grid gap-2">
+                <a href="register.php" class="btn ph-btn-lime ph-btn-lg w-100" data-mobile-nav="true">
+                    <span><?= e(t($app, 'nav.join_cta')) ?></span>
+                    <?= ph_icon('arrow-right', 'ph-icon', 18) ?>
+                </a>
+                <a href="login.php" class="btn ph-btn-dark-ghost ph-btn-lg w-100" data-mobile-nav="true">
+                    <?= e(t($app, 'nav.login')) ?>
+                </a>
             </div>
-            <?php endif; ?>
         </div>
     </div>
-</div>
+</aside>

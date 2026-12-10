@@ -4,11 +4,11 @@ if (!defined('PH_APP_ENTRY')) {
     exit('Direct access is not permitted.');
 }
 /**
- * Centralized Platform Mock Configuration (Phase 1)
+ * Centralized Platform Mock Configuration (Phase 1 — V4)
  *
- * All branding, theme colors, section order, visibility flags, calculator ranges,
- * membership plan previews, Marketing Studio presets, and dashboard demo metrics
- * live here so an admin panel can override them cleanly in later phases.
+ * Single source of truth for Partner Hub branding, theme palette, navigation,
+ * 11 storytelling sections, Marketing Studio presets, optional plan previews,
+ * and dashboard engagement previews.
  */
 
 return [
@@ -17,11 +17,7 @@ return [
         'short_name'           => 'PH',
         'domain_placeholder'   => 'partnerhub.demo',
         'favicon'              => 'assets/images/favicon.svg',
-        'default_language'     => 'en',
-        'supported_languages'  => [
-            'en' => ['label' => 'EN', 'name' => 'English'],
-            'hi' => ['label' => 'हिन्दी', 'name' => 'हिन्दी'],
-        ],
+        'language'             => 'en',
         'currency'             => [
             'code'   => 'INR',
             'symbol' => '₹',
@@ -32,13 +28,19 @@ return [
     ],
 
     'colors' => [
-        'forest_green' => '#174D32',
-        'fresh_green'  => '#438C45',
-        'orange'       => '#F59E32',
-        'warm_cream'   => '#FFF7E8',
-        'white'        => '#FFFFFF',
-        'ink_dark'     => '#12261C',
-        'ink_muted'    => '#496154',
+        'midnight'           => '#161329',
+        'midnight_elevated'  => '#201C3D',
+        'midnight_card'      => '#29244E',
+        'electric_violet'    => '#7545FF',
+        'violet_accessible'  => '#5B2BE8',
+        'coral'              => '#FF776D',
+        'coral_accessible'   => '#C9342B',
+        'neon_lime'          => '#D5FA62',
+        'soft_lavender'      => '#FAF7FF',
+        'lavender_tint'      => '#F1EAFF',
+        'white'              => '#FFFFFF',
+        'ink_dark'           => '#161329',
+        'ink_muted'          => '#565078',
     ],
 
     // Leave empty until genuine business contact details are configured in admin.
@@ -59,13 +61,12 @@ return [
     ],
 
     'features' => [
-        'language_switcher'   => true,
-        'announcement_bar'    => true,
-        'earnings_calculator' => true,
-        'marketing_studio'    => true,
-        'dashboard_preview'   => true,
-        'membership_plans'    => true,
-        'testimonials'        => false, // Hidden by default until genuine partner testimonials exist
+        'announcement_bar'  => true,
+        'marketing_studio'  => true,
+        'share_your_way'    => true,
+        'dashboard_preview' => true,
+        'membership_plans'  => true,
+        'testimonials'      => false, // Hidden by default until genuine partner testimonials exist
     ],
 
     'sections' => [
@@ -73,11 +74,11 @@ return [
             'hero'              => true,
             'who_can_join'      => true,
             'how_it_works'      => true,
-            'benefits'          => true,
-            'calculator'        => true,
             'marketing_studio'  => true,
-            'plans'             => true,
+            'share_your_way'    => true,
+            'benefits'          => true,
             'dashboard_preview' => true,
+            'plans'             => true,
             'trust'             => true,
             'testimonials'      => false,
             'faq'               => true,
@@ -88,8 +89,8 @@ return [
             'who_can_join',
             'how_it_works',
             'marketing_studio',
+            'share_your_way',
             'benefits',
-            'calculator',
             'dashboard_preview',
             'plans',
             'trust',
@@ -101,7 +102,7 @@ return [
 
     'navigation' => [
         ['id' => 'home',             'href' => 'index.php#home',             'label_key' => 'nav.home'],
-        ['id' => 'how-it-works',     'href' => 'index.php#how-it-works',     'label_key' => 'nav.how_it_works'],
+        ['id' => 'who-can-join',     'href' => 'index.php#who-can-join',     'label_key' => 'nav.people'],
         ['id' => 'marketing-studio', 'href' => 'index.php#marketing-studio', 'label_key' => 'nav.marketing_studio'],
         ['id' => 'benefits',         'href' => 'index.php#benefits',         'label_key' => 'nav.benefits'],
         ['id' => 'plans',            'href' => 'index.php#plans',            'label_key' => 'nav.plans'],
@@ -109,126 +110,120 @@ return [
     ],
 
     'hero' => [
-        'image'               => 'assets/images/hero-stage-dark.webp',
-        'demo_coupon'         => 'FRESH10',
-        'demo_referral_slug'  => 'ananya-kitchen',
-        'demo_earnings_value' => 8450,
-        'demo_orders_count'   => 42,
-        'demo_sales_value'    => 28400,
+        'image'              => 'assets/images/hero-creator-stage.webp',
+        'demo_coupon'        => 'FRESH10',
+        'demo_referral_slug' => 'ananya-creates',
+        'demo_preview_theme' => '15-Min Stir-Fry Reel Kit',
     ],
 
     'partner_categories' => [
-        ['id' => 'content_creators',      'icon' => 'sparkles',   'tone' => 'forest', 'sample_code' => 'CREATE10', 'image' => 'assets/images/studio-stirfry-kit.webp'],
-        ['id' => 'homemakers',            'icon' => 'home',       'tone' => 'orange', 'sample_code' => 'ANITA10',  'image' => 'assets/images/studio-veggie-box.webp'],
-        ['id' => 'students',              'icon' => 'graduation', 'tone' => 'fresh',  'sample_code' => 'CAMPUS10', 'image' => 'assets/images/studio-salad-greens.webp'],
-        ['id' => 'working_professionals', 'icon' => 'briefcase',  'tone' => 'forest', 'sample_code' => 'QUICK10',  'image' => 'assets/images/studio-curry-prep.webp'],
-        ['id' => 'food_bloggers',         'icon' => 'utensils',   'tone' => 'orange', 'sample_code' => 'RECIPE10', 'image' => 'assets/images/studio-curry-prep.webp'],
-        ['id' => 'home_chefs',            'icon' => 'flame',      'tone' => 'fresh',  'sample_code' => 'CHEF10',   'image' => 'assets/images/studio-stirfry-kit.webp'],
-        ['id' => 'community_partners',    'icon' => 'users',      'tone' => 'forest', 'sample_code' => 'CIRCLE10', 'image' => 'assets/images/studio-veggie-box.webp'],
-        ['id' => 'local_business_owners', 'icon' => 'store',      'tone' => 'orange', 'sample_code' => 'LOCAL10',  'image' => 'assets/images/studio-salad-greens.webp'],
+        ['id' => 'content_creators',      'icon' => 'sparkles',   'tone' => 'violet', 'sample_code' => 'CREATE10',  'image' => 'assets/images/studio-stirfry-kit.webp'],
+        ['id' => 'influencers',           'icon' => 'instagram',  'tone' => 'coral',  'sample_code' => 'STORY10',   'image' => 'assets/images/studio-salad-greens.webp'],
+        ['id' => 'homemakers',            'icon' => 'home',       'tone' => 'lime',   'sample_code' => 'ANITA10',   'image' => 'assets/images/studio-veggie-box.webp'],
+        ['id' => 'students',              'icon' => 'graduation', 'tone' => 'violet', 'sample_code' => 'CAMPUS10',  'image' => 'assets/images/studio-salad-greens.webp'],
+        ['id' => 'working_professionals', 'icon' => 'briefcase',  'tone' => 'coral',  'sample_code' => 'QUICK10',   'image' => 'assets/images/studio-curry-prep.webp'],
+        ['id' => 'food_bloggers',         'icon' => 'utensils',   'tone' => 'lime',   'sample_code' => 'RECIPE10',  'image' => 'assets/images/studio-curry-prep.webp'],
+        ['id' => 'community_members',     'icon' => 'users',      'tone' => 'violet', 'sample_code' => 'CIRCLE10',  'image' => 'assets/images/studio-veggie-box.webp'],
+        ['id' => 'local_business_owners', 'icon' => 'store',      'tone' => 'coral',  'sample_code' => 'LOCAL10',   'image' => 'assets/images/studio-stirfry-kit.webp'],
     ],
 
     'how_it_works' => [
-        ['step' => '01', 'id' => 'join',          'icon' => 'user-plus'],
-        ['step' => '02', 'id' => 'marketing_kit', 'icon' => 'gift'],
-        ['step' => '03', 'id' => 'promote',       'icon' => 'share'],
-        ['step' => '04', 'id' => 'earn',          'icon' => 'wallet'],
+        ['step' => '01', 'id' => 'join',   'icon' => 'user-plus'],
+        ['step' => '02', 'id' => 'create', 'icon' => 'wand'],
+        ['step' => '03', 'id' => 'share',  'icon' => 'share'],
+        ['step' => '04', 'id' => 'grow',   'icon' => 'sparkles'],
+    ],
+
+    'share_channels' => [
+        ['id' => 'instagram', 'icon' => 'instagram', 'tone' => 'coral'],
+        ['id' => 'whatsapp',  'icon' => 'message',   'tone' => 'lime'],
+        ['id' => 'youtube',   'icon' => 'video',     'tone' => 'violet'],
+        ['id' => 'community', 'icon' => 'users',     'tone' => 'lavender'],
     ],
 
     'benefits' => [
-        ['id' => 'free_membership',   'icon' => 'badge-check', 'size' => 'wide'],
-        ['id' => 'custom_coupons',    'icon' => 'ticket',      'size' => 'standard'],
-        ['id' => 'referral_links',    'icon' => 'link',        'size' => 'standard'],
-        ['id' => 'digital_creatives', 'icon' => 'image',       'size' => 'tall'],
-        ['id' => 'perf_tracking',     'icon' => 'bar-chart',   'size' => 'standard'],
-        ['id' => 'earnings_dash',     'icon' => 'layout',      'size' => 'standard'],
-        ['id' => 'transparent_rules', 'icon' => 'shield',      'size' => 'standard'],
-        ['id' => 'flexible_promo',    'icon' => 'smartphone',  'size' => 'standard'],
-        ['id' => 'optional_upgrades', 'icon' => 'layers',      'size' => 'standard'],
-        ['id' => 'auto_tools',        'icon' => 'wand',        'size' => 'standard'],
-    ],
-
-    'calculator' => [
-        'orders' => [
-            'min'     => 5,
-            'max'     => 300,
-            'step'    => 5,
-            'default' => 45,
-        ],
-        'order_value' => [
-            'min'     => 250,
-            'max'     => 3000,
-            'step'    => 50,
-            'default' => 650,
-        ],
-        'commission_rate' => [
-            'min'     => 3,
-            'max'     => 20,
-            'step'    => 1,
-            'default' => 8,
-        ],
-        'plan_presets' => [
-            'none' => [
-                'id'              => 'none',
-                'monthly_fee'     => 0,
-                'sample_rate'     => 8,
-            ],
-            'starter' => [
-                'id'              => 'starter',
-                'monthly_fee'     => 0,
-                'sample_rate'     => 8,
-            ],
-            'plus' => [
-                'id'              => 'plus',
-                'monthly_fee'     => 299,
-                'sample_rate'     => 10,
-            ],
-            'pro' => [
-                'id'              => 'pro',
-                'monthly_fee'     => 699,
-                'sample_rate'     => 12,
-            ],
-        ],
+        ['id' => 'free_to_join',      'icon' => 'badge-check', 'size' => 'wide'],
+        ['id' => 'ready_creatives',   'icon' => 'image',       'size' => 'tall'],
+        ['id' => 'custom_tools',      'icon' => 'ticket',      'size' => 'standard'],
+        ['id' => 'no_inventory',      'icon' => 'package',     'size' => 'standard'],
+        ['id' => 'no_packaging',      'icon' => 'gift',        'size' => 'standard'],
+        ['id' => 'no_delivery',       'icon' => 'truck',       'size' => 'standard'],
+        ['id' => 'flexible_pace',     'icon' => 'clock',       'size' => 'wide'],
+        ['id' => 'transparent_track', 'icon' => 'shield',      'size' => 'wide'],
     ],
 
     'marketing_studio' => [
-        'default_coupon'      => 'KITCHEN10',
-        'default_slug'        => 'meera-fresh',
-        'default_format'      => 'ig_post',
-        'default_creative'    => 'veggie_box',
-        'qr_demo_destination' => 'https://partnerhub.demo/preview-qr',
+        'default_coupon'        => 'KITCHEN10',
+        'default_slug'          => 'meera-creates',
+        'default_format'        => 'ig_post',
+        'default_creative'      => 'veggie_box',
+        'default_caption_style' => 'casual',
+        'qr_demo_destination'   => 'https://partnerhub.demo/preview-qr',
+        'caption_styles'        => ['casual', 'tip', 'deal'],
         'formats' => [
             ['id' => 'ig_post',       'aspect' => 'square',   'icon' => 'instagram'],
             ['id' => 'ig_story',      'aspect' => 'vertical', 'icon' => 'smartphone'],
-            ['id' => 'fb_post',       'aspect' => 'feed',     'icon' => 'globe'],
-            ['id' => 'wa_status',     'aspect' => 'vertical', 'icon' => 'message'],
             ['id' => 'promo_reel',    'aspect' => 'vertical', 'icon' => 'video'],
+            ['id' => 'wa_status',     'aspect' => 'vertical', 'icon' => 'message'],
+            ['id' => 'fb_post',       'aspect' => 'feed',     'icon' => 'globe'],
             ['id' => 'product_promo', 'aspect' => 'card',     'icon' => 'shopping-bag'],
         ],
         'creatives' => [
-            [
-                'id'    => 'veggie_box',
-                'image' => 'assets/images/studio-veggie-box.webp',
-                'badge_tone' => 'fresh',
-            ],
-            [
-                'id'    => 'stirfry_kit',
-                'image' => 'assets/images/studio-stirfry-kit.webp',
-                'badge_tone' => 'orange',
-            ],
-            [
-                'id'    => 'curry_prep',
-                'image' => 'assets/images/studio-curry-prep.webp',
-                'badge_tone' => 'forest',
-            ],
-            [
-                'id'    => 'salad_greens',
-                'image' => 'assets/images/studio-salad-greens.webp',
-                'badge_tone' => 'fresh',
-            ],
+            ['id' => 'veggie_box',   'image' => 'assets/images/studio-veggie-box.webp',   'badge_tone' => 'violet'],
+            ['id' => 'stirfry_kit',  'image' => 'assets/images/studio-stirfry-kit.webp',  'badge_tone' => 'coral'],
+            ['id' => 'curry_prep',   'image' => 'assets/images/studio-curry-prep.webp',   'badge_tone' => 'lime'],
+            ['id' => 'salad_greens', 'image' => 'assets/images/studio-salad-greens.webp', 'badge_tone' => 'violet'],
         ],
     ],
 
+    // Non-financial creator workspace preview data (clearly illustrative)
+    'dashboard_preview' => [
+        'demo_coupon'        => 'MEERA10',
+        'demo_referral_link' => 'https://partnerhub.demo/r/meera-creates',
+        'creative_library_count' => 48,
+        'periods' => [
+            '7d' => [
+                'referral_taps'   => 184,
+                'creative_shares' => 9,
+                'campaign_joins'  => 2,
+                'active_streak'   => 5,
+                'engagement_series' => [18, 26, 22, 34, 29, 38, 17],
+                'labels'            => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            ],
+            '30d' => [
+                'referral_taps'   => 740,
+                'creative_shares' => 28,
+                'campaign_joins'  => 4,
+                'active_streak'   => 12,
+                'engagement_series' => [145, 178, 196, 221],
+                'labels'            => ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            ],
+            'season' => [
+                'referral_taps'   => 1960,
+                'creative_shares' => 76,
+                'campaign_joins'  => 9,
+                'active_streak'   => 24,
+                'engagement_series' => [540, 680, 740],
+                'labels'            => ['Month 1', 'Month 2', 'Month 3'],
+            ],
+        ],
+        'campaigns' => [
+            ['id' => 'harvest_week',   'tag' => 'Seasonal Produce', 'status' => 'active'],
+            ['id' => 'quick_curry',    'tag' => '15-Min Meal Kits', 'status' => 'active'],
+            ['id' => 'weekend_greens', 'tag' => 'Fresh Greens',     'status' => 'upcoming'],
+        ],
+        'notifications' => [
+            'studio_drop',
+            'campaign_live',
+            'kit_ready',
+        ],
+        'achievement' => [
+            'current_shares' => 12,
+            'target_shares'  => 15,
+        ],
+    ],
+
+    // Preserve commercial baseline rates & plan rules identically while keeping optional paid plans compact
     'plans' => [
         'items' => [
             [
@@ -288,67 +283,13 @@ return [
         ],
     ],
 
-    'dashboard_preview' => [
-        'demo_coupon'        => 'MEERA10',
-        'demo_referral_link' => 'https://partnerhub.demo/r/meera-fresh',
-        'periods' => [
-            '7d' => [
-                'estimated_earnings' => 2340,
-                'generated_sales'    => 29250,
-                'eligible_orders'    => 14,
-                'referral_clicks'    => 318,
-                'pending_amount'     => 640,
-                'approved_amount'    => 1700,
-                'payout_ready'       => 1700,
-                'chart'              => [240, 310, 290, 410, 360, 450, 280],
-                'labels_en'          => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                'labels_hi'          => ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'],
-            ],
-            '30d' => [
-                'estimated_earnings' => 8450,
-                'generated_sales'    => 105625,
-                'eligible_orders'    => 48,
-                'referral_clicks'    => 1240,
-                'pending_amount'     => 1950,
-                'approved_amount'    => 6500,
-                'payout_ready'       => 6500,
-                'chart'              => [1420, 1890, 2240, 2900],
-                'labels_en'          => ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                'labels_hi'          => ['सप्ताह 1', 'सप्ताह 2', 'सप्ताह 3', 'सप्ताह 4'],
-            ],
-            '90d' => [
-                'estimated_earnings' => 23800,
-                'generated_sales'    => 297500,
-                'eligible_orders'    => 136,
-                'referral_clicks'    => 3620,
-                'pending_amount'     => 2400,
-                'approved_amount'    => 21400,
-                'payout_ready'       => 12950,
-                'chart'              => [6400, 8950, 8450],
-                'labels_en'          => ['Month 1', 'Month 2', 'Month 3'],
-                'labels_hi'          => ['माह 1', 'माह 2', 'माह 3'],
-            ],
-        ],
-        'campaigns' => [
-            ['id' => 'harvest_week',   'rate' => '8%–10%', 'status' => 'active'],
-            ['id' => 'quick_curry',    'rate' => '10%',    'status' => 'active'],
-            ['id' => 'weekend_greens', 'rate' => '8%',     'status' => 'upcoming'],
-        ],
-        'rewards' => [
-            'current_orders' => 48,
-            'target_orders'  => 60,
-        ],
-    ],
-
     'trust_pillars' => [
-        ['id' => 'free_join',        'icon' => 'badge-check'],
-        ['id' => 'optional_paid',    'icon' => 'sliders'],
-        ['id' => 'real_sales',       'icon' => 'shopping-bag'],
-        ['id' => 'clear_rules',      'icon' => 'file-text'],
-        ['id' => 'no_recruitment',   'icon' => 'ban'],
-        ['id' => 'no_guarantees',    'icon' => 'info'],
-        ['id' => 'secure_account',   'icon' => 'lock'],
-        ['id' => 'payout_clarity',   'icon' => 'wallet'],
+        ['id' => 'earning_mechanism', 'icon' => 'badge-check'],
+        ['id' => 'eligibility_rules', 'icon' => 'file-text'],
+        ['id' => 'payout_process',    'icon' => 'wallet'],
+        ['id' => 'platform_duties',   'icon' => 'truck'],
+        ['id' => 'optional_plans',    'icon' => 'sliders'],
+        ['id' => 'no_recruitment',    'icon' => 'ban'],
     ],
 
     'testimonials' => [
@@ -359,16 +300,13 @@ return [
     'faqs' => [
         'who_can_join',
         'is_free',
-        'large_following',
+        'many_followers',
+        'marketing_exp',
         'how_to_promote',
-        'commission_calc',
-        'commission_available',
-        'how_payouts_work',
-        'paid_mandatory',
-        'promote_whatsapp',
-        'need_to_buy',
-        'without_videos',
-        'refund_cancellation',
+        'how_commissions',
+        'who_delivers',
+        'paid_compulsory',
+        'how_payouts',
     ],
 
     'policies' => [
@@ -380,7 +318,7 @@ return [
     ],
 
     'auth' => [
-        'showcase_image' => 'assets/images/auth-showcase.webp',
+        'showcase_image' => 'assets/images/auth-creator-v3.webp',
     ],
 
     'seo' => [
