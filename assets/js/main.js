@@ -157,11 +157,21 @@
             sections.forEach((sec) => observer.observe(sec));
         }
 
-        // Custom Drawer Controller
+        // Custom Drawer Controller (Scroll-Safe Lock & Restore)
         if (!menuBtn || !drawer || !backdrop) return;
 
         let isOpen = false;
         let lastFocusedEl = null;
+        let savedScrollY = 0;
+
+        function safeFocusNoScroll(el) {
+            if (!el || typeof el.focus !== 'function') return;
+            try {
+                el.focus({ preventScroll: true });
+            } catch (err) {
+                el.focus();
+            }
+        }
 
         function getFocusableEls() {
             return Array.from(
@@ -173,6 +183,7 @@
             if (isOpen) return;
             isOpen = true;
             lastFocusedEl = document.activeElement;
+            savedScrollY = window.scrollY || window.pageYOffset || 0;
 
             backdrop.hidden = false;
             backdrop.setAttribute('aria-hidden', 'false');
@@ -183,7 +194,11 @@
             menuBtn.classList.add('is-open');
             menuBtn.setAttribute('aria-expanded', 'true');
 
-            document.documentElement.classList.add('ph-drawer-open');
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${savedScrollY}px`;
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
             document.body.classList.add('ph-drawer-open');
 
             if (window.gsap && !prefersReducedMotion) {
@@ -195,9 +210,9 @@
                 );
             }
 
-            window.setTimeout(() => {
-                if (closeBtn) closeBtn.focus();
-            }, 60);
+            window.requestAnimationFrame(() => {
+                if (isOpen && closeBtn) safeFocusNoScroll(closeBtn);
+            });
         }
 
         function closeDrawer(restoreFocus = true) {
@@ -211,15 +226,28 @@
             menuBtn.classList.remove('is-open');
             menuBtn.setAttribute('aria-expanded', 'false');
 
-            document.documentElement.classList.remove('ph-drawer-open');
+            const htmlEl = document.documentElement;
+            const prevBehavior = htmlEl.style.scrollBehavior;
+            htmlEl.style.scrollBehavior = 'auto';
+
             document.body.classList.remove('ph-drawer-open');
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.width = '';
+
+            window.scrollTo(0, savedScrollY);
+            window.requestAnimationFrame(() => {
+                htmlEl.style.scrollBehavior = prevBehavior;
+            });
 
             window.setTimeout(() => {
                 if (!isOpen) backdrop.hidden = true;
             }, 300);
 
-            if (restoreFocus && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-                lastFocusedEl.focus();
+            if (restoreFocus && lastFocusedEl) {
+                safeFocusNoScroll(lastFocusedEl);
             }
         }
 
@@ -235,8 +263,22 @@
         backdrop.addEventListener('click', () => closeDrawer(true));
 
         drawer.querySelectorAll('[data-mobile-nav]').forEach((link) => {
-            link.addEventListener('click', () => {
-                closeDrawer(false);
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href') || '';
+                const hashIdx = href.indexOf('#');
+                const targetId = hashIdx !== -1 ? href.slice(hashIdx + 1) : '';
+                const targetEl = targetId ? document.getElementById(targetId) : null;
+
+                if (targetEl && document.body.dataset.page === 'home') {
+                    e.preventDefault();
+                    closeDrawer(false);
+                    targetEl.scrollIntoView({
+                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                } else {
+                    closeDrawer(false);
+                }
             });
         });
 
@@ -532,86 +574,87 @@
 
         const formatBtns   = document.querySelectorAll('[data-studio-format]');
         const creativeBtns = document.querySelectorAll('[data-studio-creative]');
-        const couponInput  = document.getElementById('studioCouponInput');
-        const slugInput    = document.getElementById('studioSlugInput');
-        const presetBtns   = document.querySelectorAll('[data-coupon-preset]');
-        const styleBtns    = document.querySelectorAll('[data-caption-style]');
+        const langBtns     = document.querySelectorAll('[data-content-lang]');
 
-        const mockupCard    = document.getElementById('studioMockupCard');
-        const formatLabel   = document.getElementById('studioActiveFormatLabel');
-        const capFormatLbl  = document.getElementById('studioCaptionFormatLabel');
-        const devFormatTag  = document.getElementById('studioDeviceFormatTag');
-        const devHandle     = document.getElementById('studioDeviceHandle');
-        const previewImg    = document.getElementById('studioPreviewImg');
-        const previewCoupon = document.getElementById('studioPreviewCoupon');
-        const previewHead   = document.getElementById('studioPreviewHeadline');
-        const previewSub    = document.getElementById('studioPreviewSubline');
-        const previewLink   = document.getElementById('studioPreviewLink');
-        const previewCap    = document.getElementById('studioPreviewCaption');
-        const qrWrap        = document.getElementById('phStudioQr');
-        const posterQrWrap  = document.getElementById('studioPosterQr');
-        const qrUrlEl       = document.getElementById('studioQrUrl');
+        const mockupCard     = document.getElementById('studioMockupCard');
+        const formatLabel    = document.getElementById('studioActiveFormatLabel');
+        const capFormatLbl   = document.getElementById('studioCaptionFormatLabel');
+        const capLangLbl     = document.getElementById('studioCaptionLangLabel');
+        const previewImg     = document.getElementById('studioPreviewImg');
+        const posterTag      = document.getElementById('studioPosterTag');
+        const previewCoupon  = document.getElementById('studioPreviewCoupon');
+        const previewHead    = document.getElementById('studioPreviewHeadline');
+        const previewSub     = document.getElementById('studioPreviewSubline');
+        const posterCta      = document.getElementById('studioPosterCta');
+        const previewLink    = document.getElementById('studioPreviewLink');
+        const previewCap     = document.getElementById('studioPreviewCaption');
+        const previewTags    = document.getElementById('studioPreviewHashtags');
+        const qrWrap         = document.getElementById('phStudioQr');
+        const posterQrWrap   = document.getElementById('studioPosterQr');
+        const qrUrlEl        = document.getElementById('studioQrUrl');
 
-        const copyCouponBtn  = document.getElementById('studioCopyCouponBtn');
         const copyLinkBtn    = document.getElementById('studioCopyLinkBtn');
         const copyCaptionBtn = document.getElementById('studioCopyCaptionBtn');
         const downloadBtn    = document.getElementById('studioDownloadBtn');
+        const shareBtn       = document.getElementById('studioShareBtn');
 
-        if (!mockupCard || !couponInput || !slugInput) return;
+        if (!mockupCard) return;
 
+        const langNames = { en: 'English', hi: 'Hindi', hinglish: 'Hinglish' };
         const state = {
             format: studioData.default_format || 'ig_post',
             creative: studioData.default_creative || 'veggie_box',
+            contentLang: studioData.default_content_lang || 'en',
             coupon: studioData.default_coupon || 'KITCHEN10',
             slug: studioData.default_slug || 'meera-creates',
-            style: studioData.default_caption_style || 'casual',
         };
 
-        function cleanSlug(val) {
-            const cleaned = (val || '').toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return cleaned || studioData.default_slug || 'partner';
-        }
-
-        function cleanCoupon(val) {
-            const cleaned = (val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-            return cleaned || studioData.default_coupon || 'FRESH10';
+        function getActiveContent() {
+            const cr = studioData.creatives[state.creative];
+            if (!cr || !cr.content) return null;
+            return cr.content[state.contentLang] || cr.content.en || null;
         }
 
         function renderStudio(animateTransition) {
-            const fmt = studioData.formats[state.format];
-            const cr  = studioData.creatives[state.creative];
-            if (!fmt || !cr) return;
+            const fmt     = studioData.formats[state.format];
+            const cr      = studioData.creatives[state.creative];
+            const content = getActiveContent();
+            if (!fmt || !cr || !content) return;
 
-            const safeCoupon = cleanCoupon(state.coupon);
-            const safeSlug   = cleanSlug(state.slug);
-            const refLink    = `https://${data.domain || 'partnerhub.demo'}/r/${safeSlug}`;
-            const isReel     = state.format === 'promo_reel';
+            const safeCoupon = state.coupon;
+            const safeSlug   = state.slug;
+            const shortLink  = `${data.domain || 'partnerhub.demo'}/r/${safeSlug}`;
+            const refLink    = `https://${shortLink}`;
 
-            mockupCard.className = `ph-creative-mockup aspect-${fmt.aspect}${isReel ? ' is-reel' : ''}`;
+            mockupCard.className = `ph-creative-mockup aspect-${fmt.aspect}`;
             if (formatLabel) formatLabel.textContent = fmt.label;
             if (capFormatLbl) capFormatLbl.textContent = fmt.label;
-            if (devFormatTag) devFormatTag.textContent = fmt.label;
-            if (devHandle) devHandle.textContent = `@${safeSlug}`;
+            if (capLangLbl) capLangLbl.textContent = langNames[state.contentLang] || 'English';
 
             if (previewImg && previewImg.getAttribute('src') !== cr.image) {
                 previewImg.src = cr.image;
                 previewImg.alt = cr.name;
             }
+            if (posterTag) posterTag.textContent = content.tag || cr.category || '';
             if (previewCoupon) previewCoupon.textContent = safeCoupon;
-            if (previewHead) previewHead.textContent = cr.headline;
-            if (previewSub) previewSub.textContent = cr.subline;
-            if (previewLink) previewLink.textContent = refLink;
+            if (previewHead) previewHead.textContent = content.headline || '';
+            if (previewSub) previewSub.textContent = content.subline || '';
+            if (posterCta) posterCta.textContent = content.cta || '';
+            if (previewLink) previewLink.textContent = shortLink;
             if (qrUrlEl) qrUrlEl.textContent = refLink;
+
             const qrSvgMarkup = buildDemoQrSvg(`${safeCoupon}|${refLink}`);
             if (qrWrap) qrWrap.innerHTML = qrSvgMarkup;
             if (posterQrWrap) posterQrWrap.innerHTML = qrSvgMarkup;
 
-            const captions = cr.captions || {};
-            const tpl = captions[state.style] || captions.casual || '';
-            if (previewCap && tpl) {
-                previewCap.textContent = tpl
+            const rawCaption = content.caption || '';
+            if (previewCap && rawCaption) {
+                previewCap.textContent = rawCaption
                     .replace(/\{coupon\}/g, safeCoupon)
                     .replace(/\{link\}/g, refLink);
+            }
+            if (previewTags) {
+                previewTags.textContent = content.hashtags || '';
             }
 
             if (animateTransition && window.gsap && !prefersReducedMotion) {
@@ -647,51 +690,57 @@
             });
         });
 
-        couponInput.addEventListener('input', () => {
-            state.coupon = couponInput.value;
-            renderStudio(false);
-        });
-
-        slugInput.addEventListener('input', () => {
-            state.slug = slugInput.value;
-            renderStudio(false);
-        });
-
-        presetBtns.forEach((btn) => {
+        langBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
-                const code = btn.dataset.couponPreset || '';
-                couponInput.value = code;
-                state.coupon = code;
-                renderStudio(true);
-            });
-        });
-
-        styleBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                state.style = btn.dataset.captionStyle || 'casual';
-                styleBtns.forEach((b) => {
+                state.contentLang = btn.dataset.contentLang || 'en';
+                langBtns.forEach((b) => {
                     const active = b === btn;
                     b.classList.toggle('is-active', active);
                     b.setAttribute('aria-pressed', active ? 'true' : 'false');
                 });
-                renderStudio(false);
+                renderStudio(true);
             });
         });
 
-        if (copyCouponBtn) {
-            copyCouponBtn.addEventListener('click', () => {
-                copyTextWithFeedback(copyCouponBtn, cleanCoupon(state.coupon));
-            });
-        }
         if (copyLinkBtn) {
             copyLinkBtn.addEventListener('click', () => {
-                const refLink = `https://${data.domain || 'partnerhub.demo'}/r/${cleanSlug(state.slug)}`;
+                const refLink = `https://${data.domain || 'partnerhub.demo'}/r/${state.slug}`;
                 copyTextWithFeedback(copyLinkBtn, refLink);
             });
         }
         if (copyCaptionBtn && previewCap) {
             copyCaptionBtn.addEventListener('click', () => {
-                copyTextWithFeedback(copyCaptionBtn, previewCap.textContent);
+                const tags = previewTags ? previewTags.textContent.trim() : '';
+                const combined = tags ? `${previewCap.textContent}\n\n${tags}` : previewCap.textContent;
+                copyTextWithFeedback(copyCaptionBtn, combined);
+            });
+        }
+        if (shareBtn) {
+            shareBtn.addEventListener('click', async () => {
+                const content = getActiveContent();
+                const refLink = `https://${data.domain || 'partnerhub.demo'}/r/${state.slug}`;
+                const shareText = previewCap ? `${previewCap.textContent}\n${previewTags ? previewTags.textContent : ''}` : refLink;
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: content ? content.headline : 'Fresh Produce Offer',
+                            text: shareText,
+                            url: refLink,
+                        });
+                        return;
+                    } catch (err) {
+                        // Fall through to copy feedback if user cancels or headless blocks Web Share
+                    }
+                }
+                const labelEl = shareBtn.querySelector('[data-copy-label]');
+                const origText = labelEl ? labelEl.textContent : '';
+                copyTextWithFeedback(shareBtn, shareText);
+                if (labelEl && studioData.share_copied_label) {
+                    labelEl.textContent = studioData.share_copied_label;
+                    window.setTimeout(() => {
+                        labelEl.textContent = origText;
+                    }, 1600);
+                }
             });
         }
         if (downloadBtn) {
@@ -701,13 +750,14 @@
         }
 
         function exportDemoPosterPng() {
-            const fmt = studioData.formats[state.format];
-            const cr  = studioData.creatives[state.creative];
-            if (!fmt || !cr) return;
+            const fmt     = studioData.formats[state.format];
+            const cr      = studioData.creatives[state.creative];
+            const content = getActiveContent();
+            if (!fmt || !cr || !content) return;
 
-            const safeCoupon = cleanCoupon(state.coupon);
-            const safeSlug   = cleanSlug(state.slug);
-            const refLink    = `https://${data.domain || 'partnerhub.demo'}/r/${safeSlug}`;
+            const safeCoupon = state.coupon;
+            const safeSlug   = state.slug;
+            const shortLink  = `${data.domain || 'partnerhub.demo'}/r/${safeSlug}`;
 
             const dims = {
                 vertical: { w: 720, h: 1080 },
@@ -738,20 +788,20 @@
                     ctx.drawImage(previewImg, (dims.w - dw) / 2, (imgH - dh) / 2, dw, dh);
                 }
 
-                // Top partner pill & lime coupon badge
+                // Product ad tag & promo code badge
                 ctx.fillStyle = 'rgba(22, 19, 41, 0.85)';
-                ctx.fillRect(28, 28, 178, 42);
+                ctx.fillRect(28, 28, 210, 42);
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = 'bold 20px sans-serif';
-                ctx.fillText('Partner Hub', 48, 56);
+                ctx.font = 'bold 19px sans-serif';
+                ctx.fillText(content.tag || cr.category || 'Fresh Offer', 44, 56, 180);
 
                 ctx.fillStyle = '#D5FA62';
-                ctx.fillRect(dims.w - 252, 28, 224, 42);
+                ctx.fillRect(dims.w - 246, 28, 218, 42);
                 ctx.fillStyle = '#161329';
                 ctx.font = 'bold 20px sans-serif';
-                ctx.fillText(`Code: ${safeCoupon}`, dims.w - 236, 56);
+                ctx.fillText(`Code: ${safeCoupon}`, dims.w - 230, 56);
 
-                // Branded Midnight Footer Band
+                // Branded Product Ad Footer Band
                 const grad = ctx.createLinearGradient(0, imgH, dims.w, dims.h);
                 grad.addColorStop(0, '#161329');
                 grad.addColorStop(1, '#261E52');
@@ -760,17 +810,16 @@
 
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = 'bold 34px sans-serif';
-                ctx.fillText(cr.headline, 36, imgH + 62, dims.w - 72);
+                ctx.fillText(content.headline || cr.name, 36, imgH + 62, dims.w - 72);
 
-                ctx.fillStyle = 'rgba(250, 247, 255, 0.84)';
+                ctx.fillStyle = 'rgba(250, 247, 255, 0.88)';
                 ctx.font = '21px sans-serif';
-                ctx.fillText(cr.subline, 36, imgH + 104, dims.w - 170);
+                ctx.fillText(content.subline || '', 36, imgH + 104, dims.w - 170);
 
                 ctx.fillStyle = '#D5FA62';
                 ctx.font = 'bold 20px monospace';
-                ctx.fillText(refLink, 36, dims.h - 42, dims.w - 170);
+                ctx.fillText(`${content.cta || 'Shop'} · ${shortLink}`, 36, dims.h - 42, dims.w - 170);
 
-                // Demo QR box accent
                 const qx = dims.w - 122;
                 const qy = dims.h - 122;
                 ctx.fillStyle = '#FFFFFF';
@@ -784,13 +833,13 @@
                 ctx.fillRect(qx + 42, qy + 42, 16, 16);
 
                 const link = document.createElement('a');
-                link.download = `partner-hub-${state.format}-${safeSlug}.png`;
+                link.download = `campaign-${state.format}-${state.contentLang}-${safeSlug}.png`;
                 link.href = canvas.toDataURL('image/png');
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
             } catch (err) {
-                // Fallback visual feedback even if headless sandbox restricts download
+                // Fallback visual feedback
             }
 
             const labelEl = downloadBtn.querySelector('[data-copy-label]');

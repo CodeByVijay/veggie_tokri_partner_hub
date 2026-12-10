@@ -16,10 +16,16 @@ $domain        = $app['config']['platform']['domain_placeholder'];
             <p class="ph-section-lead mt-3"><?= e(t($app, 'benefits.lead')) ?></p>
         </div>
 
-        <div class="ph-bento-grid mt-5" data-stagger-group>
-            <?php foreach ($benefits as $benefit): ?>
-                <?php
-                $bId       = $benefit['id'];
+        <div class="ph-bento-grid mt-4 mt-md-5" data-stagger-group>
+            <?php
+            $primaryBenefits = ['free_to_join', 'ready_creatives', 'custom_tools', 'transparent_track'];
+            $secondaryItems = [];
+            foreach ($benefits as $benefit):
+                $bId = $benefit['id'];
+                if (!in_array($bId, $primaryBenefits, true)) {
+                    $secondaryItems[] = $benefit;
+                    continue;
+                }
                 $sizeClass = 'bento-' . $benefit['size'];
                 $variantClass = '';
                 if ($bId === 'free_to_join') {
@@ -79,6 +85,43 @@ $domain        = $app['config']['platform']['domain_placeholder'];
                     <?php endif; ?>
                 </article>
             <?php endforeach; ?>
+
+            <div class="collapse ph-mobile-extra-benefits" id="phBenefitsMore">
+                <?php foreach ($secondaryItems as $benefit): ?>
+                    <?php
+                    $bId       = $benefit['id'];
+                    $sizeClass = 'bento-' . $benefit['size'];
+                    ?>
+                    <article class="ph-bento-card <?= e($sizeClass) ?>" data-stagger-item>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <span class="ph-bento-icon flex-shrink-0">
+                                <?= ph_icon($benefit['icon'], 'ph-icon', 20) ?>
+                            </span>
+                            <span class="ph-bento-tag">
+                                <?= e(t($app, 'benefits.items.' . $bId . '.tag')) ?>
+                            </span>
+                        </div>
+                        <h3 class="ph-bento-title">
+                            <?= e(t($app, 'benefits.items.' . $bId . '.title')) ?>
+                        </h3>
+                        <p class="ph-bento-desc mb-0">
+                            <?= e(t($app, 'benefits.items.' . $bId . '.desc')) ?>
+                        </p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="text-center mt-3 d-md-none">
+            <button type="button"
+                    class="btn ph-btn-outline btn-sm"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#phBenefitsMore"
+                    aria-expanded="false"
+                    aria-controls="phBenefitsMore">
+                <span>See 4 More Zero-Hassle Benefits</span>
+                <?= ph_icon('chevron-down', 'ph-icon ms-1', 15) ?>
+            </button>
         </div>
     </div>
 </section>

@@ -32,7 +32,7 @@ $pillars = $app['config']['trust_pillars'];
 
             <div class="col-lg-7">
                 <div class="ph-clarity-ledger" data-stagger-group>
-                    <?php foreach ($pillars as $idx => $item): ?>
+                    <?php foreach (array_slice($pillars, 0, 3) as $idx => $item): ?>
                         <?php $tId = $item['id']; ?>
                         <div class="ph-ledger-row" data-stagger-item>
                             <span class="ph-ledger-icon flex-shrink-0">
@@ -51,6 +51,40 @@ $pillars = $app['config']['trust_pillars'];
                             </div>
                         </div>
                     <?php endforeach; ?>
+
+                    <div class="collapse ph-mobile-extra-trust" id="phTrustMore">
+                        <?php foreach (array_slice($pillars, 3) as $idx => $item): ?>
+                            <?php $tId = $item['id']; ?>
+                            <div class="ph-ledger-row" data-stagger-item>
+                                <span class="ph-ledger-icon flex-shrink-0">
+                                    <?= ph_icon($item['icon'], 'ph-icon', 20) ?>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="ph-ledger-num"><?= e(sprintf('%02d', $idx + 4)) ?></span>
+                                        <h3 class="h6 fw-bold mb-0">
+                                            <?= e(t($app, 'trust.items.' . $tId . '.title')) ?>
+                                        </h3>
+                                    </div>
+                                    <p class="small ph-muted-text mb-0">
+                                        <?= e(t($app, 'trust.items.' . $tId . '.desc')) ?>
+                                    </p>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="text-center mt-3 d-md-none">
+                    <button type="button"
+                            class="btn ph-btn-outline btn-sm"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#phTrustMore"
+                            aria-expanded="false"
+                            aria-controls="phTrustMore">
+                        <span>Read 3 More Ground Rules</span>
+                        <?= ph_icon('chevron-down', 'ph-icon ms-1', 15) ?>
+                    </button>
                 </div>
             </div>
         </div>

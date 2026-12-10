@@ -28,12 +28,12 @@ $studioCreativesData = [];
 foreach ($cfg['marketing_studio']['creatives'] as $cr) {
     $cid = $cr['id'];
     $studioCreativesData[$cid] = [
-        'id'       => $cid,
-        'image'    => $cr['image'],
-        'name'     => t($app, 'studio.creatives.' . $cid . '.name'),
-        'headline' => t($app, 'studio.creatives.' . $cid . '.headline'),
-        'subline'  => t($app, 'studio.creatives.' . $cid . '.subline'),
-        'captions' => t_array($app, 'studio.creatives.' . $cid . '.captions'),
+        'id'           => $cid,
+        'image'        => $cr['image'],
+        'category_key' => $cr['category_key'],
+        'category'     => t($app, 'studio.categories.' . $cr['category_key']),
+        'name'         => t($app, 'studio.creatives.' . $cid . '.name'),
+        'content'      => t_array($app, 'studio.creatives.' . $cid . '.content'),
     ];
 }
 
@@ -71,13 +71,14 @@ $clientPayload = [
     ],
     'personas' => $personasData,
     'studio' => [
-        'default_format'        => $cfg['marketing_studio']['default_format'],
-        'default_creative'      => $cfg['marketing_studio']['default_creative'],
-        'default_coupon'        => $cfg['marketing_studio']['default_coupon'],
-        'default_slug'          => $cfg['marketing_studio']['default_slug'],
-        'default_caption_style' => $cfg['marketing_studio']['default_caption_style'],
-        'formats'               => $studioFormatsData,
-        'creatives'             => $studioCreativesData,
+        'default_format'       => $cfg['marketing_studio']['default_format'],
+        'default_creative'     => $cfg['marketing_studio']['default_creative'],
+        'default_coupon'       => $cfg['marketing_studio']['default_coupon'],
+        'default_slug'         => $cfg['marketing_studio']['default_slug'],
+        'default_content_lang' => $cfg['marketing_studio']['default_content_lang'],
+        'share_copied_label'   => t($app, 'studio.share_copied'),
+        'formats'              => $studioFormatsData,
+        'creatives'            => $studioCreativesData,
     ],
     'dashboard' => [
         'periods' => $cfg['dashboard_preview']['periods'],

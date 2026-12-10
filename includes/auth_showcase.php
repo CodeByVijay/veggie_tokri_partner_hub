@@ -26,7 +26,7 @@ $points = t_array($app, 'auth.showcase_points');
             </ul>
         </div>
 
-        <div>
+        <div class="ph-auth-media-group mt-auto pt-3">
             <div class="ph-auth-photo-box mb-3">
                 <img src="<?= e($showcaseImg) ?>"
                      alt="<?= e(t($app, 'auth.showcase_alt')) ?>"
