@@ -238,6 +238,10 @@
                     });
                 });
             });
+
+            window.addEventListener('load', () => {
+                ScrollTrigger.refresh();
+            });
         }
     }
 
@@ -258,16 +262,30 @@
         onScroll();
 
         if (document.body.dataset.page === 'home' && navLinks.length && 'IntersectionObserver' in window) {
-            const sections = navLinks
-                .map((link) => document.getElementById(link.dataset.navTarget))
+            const sectionToNav = {
+                'home': 'home',
+                'who-can-join': 'home',
+                'how-it-works': 'how-it-works',
+                'marketing-studio': 'marketing-studio',
+                'benefits': 'benefits',
+                'calculator': 'benefits',
+                'dashboard-preview': 'benefits',
+                'plans': 'plans',
+                'trust': 'plans',
+                'faq': 'faq',
+                'final-cta': 'faq',
+            };
+            const sections = Object.keys(sectionToNav)
+                .map((id) => document.getElementById(id))
                 .filter(Boolean);
 
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
-                        const id = entry.target.id;
+                        const navTarget = sectionToNav[entry.target.id];
+                        if (!navTarget) return;
                         navLinks.forEach((l) => {
-                            l.classList.toggle('is-active', l.dataset.navTarget === id);
+                            l.classList.toggle('is-active', l.dataset.navTarget === navTarget);
                         });
                     }
                 });

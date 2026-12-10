@@ -148,11 +148,11 @@ $rewardPct     = min(100, (int) round(($rewardCurrent / max(1, $rewardTarget)) *
                         <div class="ph-dash-panel h-100">
                             <h3 class="h6 fw-bold mb-3"><?= e(t($app, 'dashboard.share_title')) ?></h3>
                             <div class="ph-dash-copy-row mb-3">
-                                <div>
+                                <div class="min-w-0 flex-grow-1">
                                     <div class="ph-dash-copy-label"><?= e(t($app, 'dashboard.coupon_label')) ?></div>
                                     <div class="ph-coupon-code-light" id="dashDemoCoupon"><?= e($dash['demo_coupon']) ?></div>
                                 </div>
-                                <button type="button" class="btn ph-btn-soft-sm" data-copy-text="<?= e($dash['demo_coupon']) ?>">
+                                <button type="button" class="btn ph-btn-soft-sm flex-shrink-0" data-copy-text="<?= e($dash['demo_coupon']) ?>">
                                     <?= ph_icon('copy', 'ph-icon', 14) ?>
                                     <span data-copy-label><?= e(t($app, 'studio.copy_coupon')) ?></span>
                                 </button>

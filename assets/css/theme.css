@@ -92,6 +92,10 @@ body.ph-body {
     -webkit-font-smoothing: antialiased;
 }
 
+.min-w-0 {
+    min-width: 0 !important;
+}
+
 body.lang-hi {
     line-height: 1.72;
 }
@@ -281,6 +285,11 @@ img {
     background: var(--ph-cream);
 }
 
+.ph-menu-close {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
 .ph-offcanvas {
     max-width: 325px;
     width: 86vw !important;
@@ -288,6 +297,8 @@ img {
 }
 
 .ph-offcanvas-header {
+    justify-content: space-between;
+    gap: 1rem;
     border-bottom: 1px solid var(--ph-border);
     padding: 1rem 1.25rem;
 }
@@ -547,32 +558,38 @@ img {
 
 .ph-mini-pill-green {
     display: inline-block;
-    padding: 0.2rem 0.6rem;
+    padding: 0.2rem 0.56rem;
     border-radius: 999px;
     background: rgba(67, 140, 69, 0.14);
     color: var(--ph-forest);
-    font-size: 0.72rem;
+    font-size: 0.69rem;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .ph-mini-pill-orange {
     display: inline-block;
-    padding: 0.2rem 0.6rem;
+    padding: 0.2rem 0.56rem;
     border-radius: 999px;
     background: rgba(245, 158, 50, 0.22);
     color: var(--ph-amber-accessible);
-    font-size: 0.72rem;
+    font-size: 0.69rem;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .ph-mini-pill-dark {
     display: inline-block;
-    padding: 0.22rem 0.62rem;
+    padding: 0.22rem 0.58rem;
     border-radius: 999px;
     background: rgba(255, 247, 232, 0.12);
     color: var(--ph-orange);
-    font-size: 0.72rem;
+    font-size: 0.69rem;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -835,24 +852,33 @@ img {
    2. WHO CAN JOIN — Interactive Persona Spotlight (Zero Repetitive Grid)
    ========================================================================== */
 .ph-persona-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+@media (max-width: 991.98px) {
+    .ph-persona-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .ph-persona-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.56rem 0.98rem;
+    justify-content: center;
+    gap: 0.42rem;
+    padding: 0.52rem 0.78rem;
     border-radius: 999px;
     background: var(--ph-white);
     border: 1.5px solid var(--ph-border);
     color: var(--ph-ink);
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: 700;
     min-height: 44px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: all 0.2s var(--ph-ease);
 }
 
@@ -1004,6 +1030,8 @@ img {
     border: 1px solid var(--ph-border-dark);
     border-radius: calc(var(--ph-radius-lg) - 6px);
     padding: 1.35rem;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .ph-studio-canvas-pane {
@@ -1011,6 +1039,8 @@ img {
     border: 1px solid var(--ph-border-dark);
     border-radius: calc(var(--ph-radius-lg) - 6px);
     padding: 1.35rem;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .ph-studio-label-dark {
@@ -1146,6 +1176,22 @@ img {
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 247, 232, 0.14);
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.ph-studio-qr-dark > .min-w-0 {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+#studioQrUrl {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .ph-qr-frame {
@@ -1372,7 +1418,22 @@ img {
     padding: 1.35rem;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
     transition: transform 0.24s var(--ph-ease), box-shadow 0.24s ease;
+}
+
+.ph-bento-card > *,
+.ph-bento-card .ph-bento-widget,
+.ph-bento-card .ph-bento-snippet {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ph-bento-card .ph-bento-snippet .text-truncate {
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 .ph-bento-card:hover {
@@ -1556,6 +1617,52 @@ img {
 .ph-range {
     accent-color: var(--ph-forest);
     cursor: pointer;
+}
+
+.ph-range::-webkit-slider-runnable-track {
+    background: rgba(23, 77, 50, 0.14);
+    height: 7px;
+    border-radius: 999px;
+}
+
+.ph-range::-moz-range-track {
+    background: rgba(23, 77, 50, 0.14);
+    height: 7px;
+    border-radius: 999px;
+}
+
+.ph-range::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -6.5px;
+    background-color: var(--ph-forest);
+    border: 2.5px solid var(--ph-white);
+    border-radius: 50%;
+    box-shadow: 0 3px 10px rgba(10, 37, 23, 0.28);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ph-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background-color: var(--ph-forest);
+    border: 2.5px solid var(--ph-white);
+    border-radius: 50%;
+    box-shadow: 0 3px 10px rgba(10, 37, 23, 0.28);
+}
+
+.ph-range:hover::-webkit-slider-thumb,
+.ph-range:active::-webkit-slider-thumb {
+    background-color: var(--ph-orange);
+    transform: scale(1.08);
+}
+
+.ph-range:focus::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgba(245, 158, 50, 0.32);
+}
+
+.ph-range:focus::-moz-range-thumb {
+    box-shadow: 0 0 0 4px rgba(245, 158, 50, 0.32);
 }
 
 .ph-range-limits {
@@ -1784,6 +1891,7 @@ img {
     border: 1px solid var(--ph-border);
     border-radius: 16px;
     padding: 1.25rem;
+    min-width: 0;
 }
 
 .ph-dash-chart-box {
@@ -1821,6 +1929,7 @@ img {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    min-width: 0;
     background: var(--ph-cream);
     border: 1px solid var(--ph-border);
     border-radius: 12px;
@@ -1844,6 +1953,7 @@ img {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    min-width: 0;
     padding: 0.72rem 0.9rem;
     border-radius: 12px;
     background: var(--ph-cream);
@@ -1866,6 +1976,14 @@ img {
 .ph-camp-status.is-upcoming {
     background: rgba(245, 158, 50, 0.22);
     color: var(--ph-amber-accessible);
+}
+
+@media (max-width: 419.98px) {
+    .ph-dash-copy-row,
+    .ph-campaign-item {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
 }
 
 /* ==========================================================================
@@ -2443,10 +2561,16 @@ img {
     }
 
     .ph-persona-pills {
+        display: flex;
         flex-wrap: nowrap;
         overflow-x: auto;
-        padding-bottom: 0.4rem;
+        padding-bottom: 0.45rem;
         -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+    }
+
+    .ph-persona-pill {
+        flex-shrink: 0;
     }
 
     .ph-persona-stage {

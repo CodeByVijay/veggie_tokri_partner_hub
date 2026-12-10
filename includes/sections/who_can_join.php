@@ -55,7 +55,7 @@ $firstId  = $firstCat['id'];
 
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top">
                         <div class="small fw-semibold text-muted d-inline-flex align-items-center gap-2">
-                            <?= ph_icon('globe', 'ph-icon text-success', 16) ?>
+                            <?= ph_icon('globe', 'ph-icon text-success flex-shrink-0', 16) ?>
                             <span><?= e(t($app, 'who_can_join.note')) ?></span>
                         </div>
                         <a href="register.php" class="btn ph-btn-primary">

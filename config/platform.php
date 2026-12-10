@@ -145,7 +145,7 @@ return [
         ['id' => 'transparent_rules', 'icon' => 'shield',      'size' => 'standard'],
         ['id' => 'flexible_promo',    'icon' => 'smartphone',  'size' => 'standard'],
         ['id' => 'optional_upgrades', 'icon' => 'layers',      'size' => 'standard'],
-        ['id' => 'auto_tools',        'icon' => 'wand',        'size' => 'wide'],
+        ['id' => 'auto_tools',        'icon' => 'wand',        'size' => 'standard'],
     ],
 
     'calculator' => [

@@ -83,10 +83,10 @@ $domain = $app['config']['platform']['domain_placeholder'];
 
                     <div class="ph-hero-float-grid">
                         <div class="ph-hero-ui-card ph-hero-ui-earnings" data-hero-float>
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                                <span class="ph-hero-ui-label"><?= e(t($app, 'hero.visual.earnings_label')) ?></span>
+                            <div class="mb-1">
                                 <span class="ph-mini-pill-green"><?= e(t($app, 'brand.demo_badge')) ?></span>
                             </div>
+                            <div class="ph-hero-ui-label"><?= e(t($app, 'hero.visual.earnings_label')) ?></div>
                             <div class="ph-hero-ui-amount">
                                 <?= e(ph_format_inr($heroCfg['demo_earnings_value'], $currency)) ?>
                             </div>
@@ -96,10 +96,10 @@ $domain = $app['config']['platform']['domain_placeholder'];
                         </div>
 
                         <div class="ph-hero-ui-card ph-hero-ui-kit" data-hero-float>
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                <span class="small fw-semibold opacity-75"><?= e(t($app, 'hero.visual.coupon_label')) ?></span>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                 <span class="ph-mini-pill-dark"><?= e(t($app, 'hero.visual.coupon_badge')) ?></span>
                             </div>
+                            <div class="small fw-semibold opacity-75 mb-2"><?= e(t($app, 'hero.visual.coupon_label')) ?></div>
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                                 <span class="ph-coupon-code"><?= e($heroCfg['demo_coupon']) ?></span>
                                 <span class="small fw-semibold text-warning d-inline-flex align-items-center gap-1">
