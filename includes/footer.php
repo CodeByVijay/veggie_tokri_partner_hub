@@ -108,16 +108,16 @@ $yearDisplay = $currentYear > $startYear ? ($startYear . '–' . $currentYear) :
     </div>
 </footer>
 
-<script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-<script src="assets/vendor/jquery/jquery.min.js" defer></script>
-<script src="assets/vendor/gsap/gsap.min.js" defer></script>
-<script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>" defer></script>
+<script src="<?= e(ph_asset_url('assets/vendor/jquery/jquery.min.js')) ?>" defer></script>
+<script src="<?= e(ph_asset_url('assets/vendor/gsap/gsap.min.js')) ?>" defer></script>
+<script src="<?= e(ph_asset_url('assets/vendor/gsap/ScrollTrigger.min.js')) ?>" defer></script>
 <?php if (!empty($includeHomePlugins)): ?>
-<script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
+<script src="<?= e(ph_asset_url('assets/vendor/chartjs/chart.umd.min.js')) ?>" defer></script>
 <?php endif; ?>
-<script src="assets/js/main.js" defer></script>
+<script src="<?= e(ph_asset_url('assets/js/main.js')) ?>" defer></script>
 <?php if (!empty($includeAuthScript)): ?>
-<script src="assets/js/auth.js" defer></script>
+<script src="<?= e(ph_asset_url('assets/js/auth.js')) ?>" defer></script>
 <?php endif; ?>
 </body>
 </html>

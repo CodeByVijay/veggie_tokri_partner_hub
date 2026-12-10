@@ -187,6 +187,7 @@ function ph_icon(string $name, string $class = 'ph-icon', int $size = 20): strin
         'truck'         => '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
         'clock'         => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         'bell'          => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+        'download'      => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
     ];
 
     $inner = $paths[$name] ?? $paths['sparkles'];
@@ -225,4 +226,21 @@ function ph_logo_svg(string $variant = 'light'): string
         . '<span class="ph-logo-sub" style="color:' . $subColor . ';">CREATOR COMMUNITY</span>'
         . '</span>'
         . '</span>';
+}
+
+/**
+ * Append a local file modification timestamp for cache-busting CSS, JS, and icon assets.
+ * Preserves relative URLs so subdirectory and cPanel root deployments both work identically.
+ */
+function ph_asset_url(string $relativePath): string
+{
+    $clean = ltrim($relativePath, '/');
+    $fullPath = __DIR__ . '/../' . $clean;
+    if (is_file($fullPath)) {
+        $mtime = @filemtime($fullPath);
+        if ($mtime !== false) {
+            return $clean . '?v=' . $mtime;
+        }
+    }
+    return $clean;
 }

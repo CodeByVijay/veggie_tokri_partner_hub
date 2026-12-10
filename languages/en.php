@@ -185,6 +185,8 @@ return [
         'copy_coupon'       => 'Copy Coupon',
         'copy_link'         => 'Copy Link',
         'copy_caption'      => 'Copy Caption',
+        'download_poster'   => 'Save Poster',
+        'poster_saved'      => 'Saved!',
         'copied_label'      => 'Copied!',
         'preview_badge'     => 'Demo Creative Preview',
         'use_coupon_cta'    => 'Use Code',

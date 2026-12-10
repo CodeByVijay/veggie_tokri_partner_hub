@@ -160,6 +160,10 @@ $initCaption    = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}'
                                     <?= ph_icon('link', 'ph-icon', 14) ?>
                                     <span data-copy-label><?= e(t($app, 'studio.copy_link')) ?></span>
                                 </button>
+                                <button type="button" class="btn ph-btn-dark-soft" id="studioDownloadBtn" data-saved-label="<?= e(t($app, 'studio.poster_saved')) ?>">
+                                    <?= ph_icon('download', 'ph-icon', 14) ?>
+                                    <span data-copy-label><?= e(t($app, 'studio.download_poster')) ?></span>
+                                </button>
                             </div>
                         </div>
 
@@ -196,16 +200,26 @@ $initCaption    = strtr($initCaptionRaw, ['{coupon}' => $defaultCoupon, '{link}'
                                             <strong id="studioPreviewCoupon"><?= e($defaultCoupon) ?></strong>
                                         </span>
                                     </div>
-                                    <div class="ph-creative-overlay-bottom">
-                                        <h4 class="ph-creative-headline" id="studioPreviewHeadline">
-                                            <?= e(t($app, 'studio.creatives.' . $activeCr['id'] . '.headline')) ?>
-                                        </h4>
-                                        <p class="ph-creative-subline mb-2" id="studioPreviewSubline">
-                                            <?= e(t($app, 'studio.creatives.' . $activeCr['id'] . '.subline')) ?>
-                                        </p>
-                                        <div class="ph-creative-link-strip">
+                                </div>
+                                <div class="ph-creative-poster-band">
+                                    <h4 class="ph-creative-headline" id="studioPreviewHeadline">
+                                        <?= e(t($app, 'studio.creatives.' . $activeCr['id'] . '.headline')) ?>
+                                    </h4>
+                                    <p class="ph-creative-subline mb-2" id="studioPreviewSubline">
+                                        <?= e(t($app, 'studio.creatives.' . $activeCr['id'] . '.subline')) ?>
+                                    </p>
+                                    <div class="ph-creative-poster-foot">
+                                        <div class="ph-creative-link-strip flex-grow-1 min-w-0">
                                             <span class="flex-shrink-0"><?= e(t($app, 'studio.shop_link_cta')) ?></span>
                                             <span class="ph-creative-url text-truncate" id="studioPreviewLink"><?= e($initLink) ?></span>
+                                        </div>
+                                        <div id="studioPosterQr" class="ph-poster-qr-mini flex-shrink-0" aria-hidden="true">
+                                            <svg viewBox="0 0 21 21" width="38" height="38" aria-hidden="true">
+                                                <rect width="21" height="21" fill="#FFFFFF"/>
+                                                <rect x="1" y="1" width="5" height="5" fill="#161329"/>
+                                                <rect x="15" y="1" width="5" height="5" fill="#7545FF"/>
+                                                <rect x="1" y="15" width="5" height="5" fill="#161329"/>
+                                            </svg>
                                         </div>
                                     </div>
                                 </div>

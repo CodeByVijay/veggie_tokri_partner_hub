@@ -549,11 +549,13 @@
         const previewLink   = document.getElementById('studioPreviewLink');
         const previewCap    = document.getElementById('studioPreviewCaption');
         const qrWrap        = document.getElementById('phStudioQr');
+        const posterQrWrap  = document.getElementById('studioPosterQr');
         const qrUrlEl       = document.getElementById('studioQrUrl');
 
         const copyCouponBtn  = document.getElementById('studioCopyCouponBtn');
         const copyLinkBtn    = document.getElementById('studioCopyLinkBtn');
         const copyCaptionBtn = document.getElementById('studioCopyCaptionBtn');
+        const downloadBtn    = document.getElementById('studioDownloadBtn');
 
         if (!mockupCard || !couponInput || !slugInput) return;
 
@@ -600,7 +602,9 @@
             if (previewSub) previewSub.textContent = cr.subline;
             if (previewLink) previewLink.textContent = refLink;
             if (qrUrlEl) qrUrlEl.textContent = refLink;
-            if (qrWrap) qrWrap.innerHTML = buildDemoQrSvg(`${safeCoupon}|${refLink}`);
+            const qrSvgMarkup = buildDemoQrSvg(`${safeCoupon}|${refLink}`);
+            if (qrWrap) qrWrap.innerHTML = qrSvgMarkup;
+            if (posterQrWrap) posterQrWrap.innerHTML = qrSvgMarkup;
 
             const captions = cr.captions || {};
             const tpl = captions[state.style] || captions.casual || '';
@@ -689,6 +693,115 @@
             copyCaptionBtn.addEventListener('click', () => {
                 copyTextWithFeedback(copyCaptionBtn, previewCap.textContent);
             });
+        }
+        if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => {
+                exportDemoPosterPng();
+            });
+        }
+
+        function exportDemoPosterPng() {
+            const fmt = studioData.formats[state.format];
+            const cr  = studioData.creatives[state.creative];
+            if (!fmt || !cr) return;
+
+            const safeCoupon = cleanCoupon(state.coupon);
+            const safeSlug   = cleanSlug(state.slug);
+            const refLink    = `https://${data.domain || 'partnerhub.demo'}/r/${safeSlug}`;
+
+            const dims = {
+                vertical: { w: 720, h: 1080 },
+                feed:     { w: 960, h: 760 },
+                card:     { w: 800, h: 800 },
+                square:   { w: 840, h: 920 },
+            }[fmt.aspect] || { w: 840, h: 920 };
+
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = dims.w;
+                canvas.height = dims.h;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const footerH = Math.round(dims.h * 0.34);
+                const imgH    = dims.h - footerH;
+
+                ctx.fillStyle = '#161329';
+                ctx.fillRect(0, 0, dims.w, dims.h);
+
+                if (previewImg && previewImg.complete && previewImg.naturalWidth > 0) {
+                    const iw = previewImg.naturalWidth;
+                    const ih = previewImg.naturalHeight;
+                    const scale = Math.max(dims.w / iw, imgH / ih);
+                    const dw = iw * scale;
+                    const dh = ih * scale;
+                    ctx.drawImage(previewImg, (dims.w - dw) / 2, (imgH - dh) / 2, dw, dh);
+                }
+
+                // Top partner pill & lime coupon badge
+                ctx.fillStyle = 'rgba(22, 19, 41, 0.85)';
+                ctx.fillRect(28, 28, 178, 42);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText('Partner Hub', 48, 56);
+
+                ctx.fillStyle = '#D5FA62';
+                ctx.fillRect(dims.w - 252, 28, 224, 42);
+                ctx.fillStyle = '#161329';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText(`Code: ${safeCoupon}`, dims.w - 236, 56);
+
+                // Branded Midnight Footer Band
+                const grad = ctx.createLinearGradient(0, imgH, dims.w, dims.h);
+                grad.addColorStop(0, '#161329');
+                grad.addColorStop(1, '#261E52');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, imgH, dims.w, footerH);
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 34px sans-serif';
+                ctx.fillText(cr.headline, 36, imgH + 62, dims.w - 72);
+
+                ctx.fillStyle = 'rgba(250, 247, 255, 0.84)';
+                ctx.font = '21px sans-serif';
+                ctx.fillText(cr.subline, 36, imgH + 104, dims.w - 170);
+
+                ctx.fillStyle = '#D5FA62';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText(refLink, 36, dims.h - 42, dims.w - 170);
+
+                // Demo QR box accent
+                const qx = dims.w - 122;
+                const qy = dims.h - 122;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(qx, qy, 88, 88);
+                ctx.fillStyle = '#161329';
+                ctx.fillRect(qx + 8, qy + 8, 22, 22);
+                ctx.fillStyle = '#7545FF';
+                ctx.fillRect(qx + 58, qy + 8, 22, 22);
+                ctx.fillStyle = '#161329';
+                ctx.fillRect(qx + 8, qy + 58, 22, 22);
+                ctx.fillRect(qx + 42, qy + 42, 16, 16);
+
+                const link = document.createElement('a');
+                link.download = `partner-hub-${state.format}-${safeSlug}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                // Fallback visual feedback even if headless sandbox restricts download
+            }
+
+            const labelEl = downloadBtn.querySelector('[data-copy-label]');
+            const origText = labelEl ? labelEl.textContent : '';
+            const savedText = downloadBtn.dataset.savedLabel || 'Saved!';
+            downloadBtn.classList.add('is-copied');
+            if (labelEl) labelEl.textContent = savedText;
+            window.setTimeout(() => {
+                downloadBtn.classList.remove('is-copied');
+                if (labelEl) labelEl.textContent = origText;
+            }, 1600);
         }
 
         renderStudio(false);

@@ -23,10 +23,10 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
     <meta name="theme-color" content="<?= e($colors['midnight']) ?>">
-    <link rel="icon" type="image/svg+xml" href="<?= e($cfg['platform']['favicon']) ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= e(ph_asset_url($cfg['platform']['favicon'])) ?>">
 
-    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/theme.css')) ?>">
     <style>
         :root {
             --ph-midnight: <?= e($colors['midnight']) ?>;
