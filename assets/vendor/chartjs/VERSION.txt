@@ -1,0 +1,6 @@
+Chart.js v4.4.7
+Source: Locally hosted distribution (assets/vendor/chartjs/)
+Files:
+- chart.umd.min.js
+- chart.umd.js.map
+License: MIT (see LICENSE.txt)

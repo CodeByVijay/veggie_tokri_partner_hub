@@ -1,0 +1,8 @@
+Bootstrap v5.3.8
+Source: Locally hosted distribution (assets/vendor/bootstrap/)
+Files:
+- bootstrap.min.css
+- bootstrap.min.css.map
+- bootstrap.bundle.min.js
+- bootstrap.bundle.min.js.map
+License: MIT

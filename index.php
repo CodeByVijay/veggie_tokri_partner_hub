@@ -1,0 +1,93 @@
+<?php
+define('PH_APP_ENTRY', true);
+require_once __DIR__ . '/includes/functions.php';
+
+$app = ph_bootstrap('home');
+$cfg = $app['config'];
+$includeHomePlugins = true;
+
+require __DIR__ . '/includes/header.php';
+?>
+
+<main id="main-content" class="ph-main">
+    <?php
+    foreach ($cfg['sections']['order'] as $sectionId) {
+        if (!ph_section_visible($app, $sectionId)) {
+            continue;
+        }
+        $sectionFile = __DIR__ . '/includes/sections/' . $sectionId . '.php';
+        if (is_file($sectionFile)) {
+            require $sectionFile;
+        }
+    }
+    ?>
+</main>
+
+<?php
+$studioCreativesData = [];
+foreach ($cfg['marketing_studio']['creatives'] as $cr) {
+    $cid = $cr['id'];
+    $studioCreativesData[$cid] = [
+        'id'         => $cid,
+        'image'      => $cr['image'],
+        'name'       => t($app, 'studio.creatives.' . $cid . '.name'),
+        'headline'   => t($app, 'studio.creatives.' . $cid . '.headline'),
+        'subline'    => t($app, 'studio.creatives.' . $cid . '.subline'),
+        'caption_en' => t($app, 'studio.creatives.' . $cid . '.caption_en'),
+        'caption_hi' => t($app, 'studio.creatives.' . $cid . '.caption_hi'),
+    ];
+}
+
+$studioFormatsData = [];
+foreach ($cfg['marketing_studio']['formats'] as $fmt) {
+    $fid = $fmt['id'];
+    $studioFormatsData[$fid] = [
+        'id'     => $fid,
+        'aspect' => $fmt['aspect'],
+        'label'  => t($app, 'studio.formats.' . $fid),
+    ];
+}
+
+$personasData = [];
+foreach ($cfg['partner_categories'] as $cat) {
+    $pid = $cat['id'];
+    $personasData[$pid] = [
+        'id'          => $pid,
+        'image'       => $cat['image'],
+        'sample_code' => $cat['sample_code'],
+        'title'       => t($app, 'who_can_join.categories.' . $pid . '.title'),
+        'desc'        => t($app, 'who_can_join.categories.' . $pid . '.desc'),
+        'channel'     => t($app, 'who_can_join.categories.' . $pid . '.channel'),
+        'sample_post' => t($app, 'who_can_join.categories.' . $pid . '.sample_post'),
+    ];
+}
+
+$clientPayload = [
+    'lang'     => $app['lang'],
+    'currency' => $cfg['platform']['currency']['symbol'],
+    'domain'   => $cfg['platform']['domain_placeholder'],
+    'labels'   => [
+        'copied'         => t($app, 'studio.copied_label'),
+        'formula_prefix' => t($app, 'calculator.formula_prefix'),
+        'chart_series'   => t($app, 'dashboard.chart_title'),
+    ],
+    'personas' => $personasData,
+    'studio' => [
+        'default_format'   => $cfg['marketing_studio']['default_format'],
+        'default_creative' => $cfg['marketing_studio']['default_creative'],
+        'default_coupon'   => $cfg['marketing_studio']['default_coupon'],
+        'default_slug'     => $cfg['marketing_studio']['default_slug'],
+        'formats'          => $studioFormatsData,
+        'creatives'        => $studioCreativesData,
+    ],
+    'dashboard' => [
+        'periods' => $cfg['dashboard_preview']['periods'],
+    ],
+];
+?>
+<script>
+window.PH_DATA = <?= json_encode($clientPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+</script>
+
+<?php
+require __DIR__ . '/includes/footer.php';

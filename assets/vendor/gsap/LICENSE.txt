@@ -1,0 +1,7 @@
+GSAP (GreenSock Animation Platform) v3.12.7
+Includes:
+- gsap.min.js
+- ScrollTrigger.min.js
+
+Copyright 2025, GreenSock. All rights reserved.
+Subject to the GreenSock Standard No-Charge License: https://gsap.com/standard-license

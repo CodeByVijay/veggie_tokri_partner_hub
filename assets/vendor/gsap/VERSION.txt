@@ -1,0 +1,2 @@
+GSAP v3.12.7 (gsap.min.js + ScrollTrigger.min.js)
+Source: Locally hosted distribution (assets/vendor/gsap/)

@@ -1,0 +1,44 @@
+# Partner Hub — Root Apache 2.4 / cPanel Configuration
+# Compatible with both localhost subdirectory and subdomain root hosting.
+
+DirectoryIndex index.php
+Options -Indexes -MultiViews
+
+<IfModule mod_mime.c>
+    AddDefaultCharset UTF-8
+    AddType image/webp .webp
+    AddType font/ttf .ttf
+    AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block direct HTTP access to private application directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|includes|languages)(/|$) - [F,L]
+</IfModule>
+
+# Block hidden files, backups, SQL dumps, logs, environment files, and README
+<FilesMatch "(^\.|\.(sql|log|bak|old|orig|swp|dist|ini|conf|sh|env)$|^README\.md$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/ttf "access plus 30 days"
+</IfModule>

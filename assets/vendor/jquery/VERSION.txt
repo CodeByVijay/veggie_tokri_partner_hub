@@ -1,0 +1,5 @@
+jQuery v3.7.1
+Source: Locally hosted distribution (assets/vendor/jquery/)
+Files:
+- jquery.min.js
+License: MIT
