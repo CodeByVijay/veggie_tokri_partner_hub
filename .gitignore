@@ -1,4 +1,3 @@
-/config/database.php
 /config/local.php
 .env
 *.log
@@ -7,3 +6,5 @@
 *.bak
 node_modules/
 .DS_Store
+# Reviewed Partner Hub schema files
+/config/reset-mailer.php

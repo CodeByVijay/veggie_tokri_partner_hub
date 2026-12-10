@@ -20,6 +20,9 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <?php if ($pageKey === 'reset_password'): ?>
+        <meta name="referrer" content="no-referrer">
+    <?php endif; ?>
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
     <meta name="theme-color" content="<?= e($colors['midnight']) ?>">

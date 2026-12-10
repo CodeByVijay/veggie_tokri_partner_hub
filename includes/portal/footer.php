@@ -68,7 +68,7 @@ $moreItems = [
     <div class="ph-drawer-header">
         <div class="min-w-0">
             <h2 class="h6 fw-bold mb-0 text-white" id="phPortalMoreTitle">Creator Workspace Menu</h2>
-            <div class="small ph-lime-text text-truncate">@<?= e($creator['handle']) ?> · Code: <?= e($creator['coupon_code']) ?></div>
+            <div class="small ph-lime-text text-truncate"><?= e($creator['full_name']) ?></div>
         </div>
         <button type="button" class="ph-drawer-close" id="phPortalMoreCloseBtn" aria-label="Close workspace menu">
             <?= ph_icon('x', 'ph-icon', 20) ?>
@@ -89,6 +89,7 @@ $moreItems = [
                 <?= ph_icon('wand', 'ph-icon', 16) ?>
                 <span>Open Marketing Studio</span>
             </a>
+            <?= ph_logout_form('../logout.php', 'btn ph-btn-dark-ghost w-100') ?>
             <a href="../index.php" class="btn ph-btn-dark-ghost w-100">
                 <?= ph_icon('external-link', 'ph-icon', 15) ?>
                 <span>Back to Public Website</span>
@@ -99,7 +100,7 @@ $moreItems = [
 
 <?php if (!empty($portalClientPayload)): ?>
 <script>
-window.PH_PORTAL_DATA = <?= json_encode($portalClientPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+window.PH_PORTAL_DATA = <?= json_encode($portalClientPayload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
 
@@ -107,9 +108,6 @@ window.PH_PORTAL_DATA = <?= json_encode($portalClientPayload, JSON_UNESCAPED_UNI
 <script src="<?= e(ph_asset_url('assets/vendor/jquery/jquery.min.js', $prefix)) ?>" defer></script>
 <script src="<?= e(ph_asset_url('assets/vendor/gsap/gsap.min.js', $prefix)) ?>" defer></script>
 <script src="<?= e(ph_asset_url('assets/vendor/gsap/ScrollTrigger.min.js', $prefix)) ?>" defer></script>
-<?php if (!empty($includePortalChart)): ?>
-<script src="<?= e(ph_asset_url('assets/vendor/chartjs/chart.umd.min.js', $prefix)) ?>" defer></script>
-<?php endif; ?>
 <script src="<?= e(ph_asset_url('assets/js/portal.js', $prefix)) ?>" defer></script>
 </body>
 </html>

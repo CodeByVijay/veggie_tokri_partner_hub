@@ -1,9 +1,43 @@
 <?php
 define('PH_APP_ENTRY', true);
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/password_reset.php';
 
 $app = ph_bootstrap('reset_password');
 $includeAuthScript = true;
+$errors = [];
+
+try {
+    ph_start_session();
+    if (ph_is_post()) {
+        if (!ph_csrf_valid()) {
+            http_response_code(403);
+            $errors[] = 'This form expired. Reopen the link from your email and try again.';
+        } else {
+            $token = ph_input($_POST, 'reset_token');
+            if (preg_match('/^[a-f0-9]{64}$/D', $token) === 1) {
+                $_SESSION['reset_digest'] = hash('sha256', $token);
+            }
+            $digest = $_SESSION['reset_digest'] ?? '';
+            $password = ph_input($_POST, 'password');
+            $passwordError = ph_new_password_error($password, ph_input($_POST, 'confirm_password'));
+            if ($digest === '') {
+                $errors[] = 'Open the reset link from your email or request a new link.';
+            } elseif ($passwordError !== '') {
+                $errors[] = $passwordError;
+            } elseif (ph_complete_reset(ph_database(), $digest, $password)) {
+                $_SESSION = [];
+                ph_rotate_session();
+                ph_flash('Your password was updated. Sign in with your new password.');
+                ph_redirect('login.php');
+            } else {
+                unset($_SESSION['reset_digest']);
+                $errors[] = 'This reset link could not be used. Request a new link or try again later.';
+            }
+        }
+    }
+} catch (Throwable $e) {
+    ph_unavailable();
+}
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -16,15 +50,15 @@ require __DIR__ . '/includes/header.php';
 
                 <div class="col-lg-7 order-1 order-lg-2">
                     <div class="ph-auth-form-pane d-flex flex-column justify-content-center h-100">
-                        <div class="ph-demo-alert mb-4" role="note">
-                            <?= ph_icon('info', 'ph-icon ph-violet-icon flex-shrink-0 mt-1', 17) ?>
-                            <span><?= e(t($app, 'auth.demo_notice')) ?></span>
-                        </div>
-
                         <h1 class="h2 fw-bold mb-1"><?= e(t($app, 'auth.reset.title')) ?></h1>
                         <p class="ph-muted-text mb-4"><?= e(t($app, 'auth.reset.subtitle')) ?></p>
 
-                        <form id="phResetForm" class="ph-auth-form" novalidate data-demo-auth="reset">
+                        <?php require __DIR__ . '/includes/auth_feedback.php'; ?>
+
+                        <form id="phResetForm" class="ph-auth-form" method="post" action="reset-password.php" data-auth-form>
+                            <?= ph_csrf_field() ?>
+                            <input type="hidden" name="reset_token" id="phResetToken" value="">
+                            <noscript><p class="alert alert-warning">Enable JavaScript to use the link from your reset email.</p></noscript>
                             <div class="mb-3">
                                 <label for="resetPassword" class="form-label fw-semibold">
                                     <?= e(t($app, 'auth.reset.new_pass_label')) ?> <span class="text-danger" aria-hidden="true">*</span>
@@ -95,14 +129,6 @@ require __DIR__ . '/includes/header.php';
                             </div>
                         </form>
 
-                        <div class="ph-auth-success-box d-none" id="phAuthSuccessBox" role="status" aria-live="polite">
-                            <div class="ph-step-orb mx-auto mb-3">
-                                <?= ph_icon('check', 'ph-icon', 24) ?>
-                            </div>
-                            <h2 class="h4 fw-bold"><?= e(t($app, 'auth.reset.success_title')) ?></h2>
-                            <p class="ph-muted-text small mb-4"><?= e(t($app, 'auth.reset.success_desc')) ?></p>
-                            <a href="login.php" class="btn ph-btn-violet"><?= e(t($app, 'auth.reset.back_login')) ?></a>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -112,7 +138,6 @@ require __DIR__ . '/includes/header.php';
 
 <script>
 window.PH_AUTH_MESSAGES = <?= json_encode([
-    'validation'      => t_array($app, 'auth.validation'),
     'strength_levels' => t_array($app, 'auth.register.strength_levels'),
     'show_password'   => t($app, 'auth.show_password'),
     'hide_password'   => t($app, 'auth.hide_password'),

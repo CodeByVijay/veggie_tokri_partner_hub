@@ -3,13 +3,12 @@ define('PH_APP_ENTRY', true);
 require_once __DIR__ . '/../includes/portal/bootstrap.php';
 require_once __DIR__ . '/../includes/portal/components.php';
 
-$portalApp = ph_portal_bootstrap('marketing_studio', 'Marketing Studio', 'Choose Campaign → Creative → Format & Language → Preview → Download or Share');
+$portalApp = ph_portal_bootstrap('marketing_studio', 'Marketing Studio', 'Choose a sample, creative style, format, and language');
 $portal    = $portalApp['portal'];
 $creator   = $portal['creator'];
-$domain    = $portalApp['config']['platform']['domain_placeholder'];
 
-$campaigns     = $portal['campaigns'];
-$requestedCamp = isset($_GET['campaign']) ? (string) $_GET['campaign'] : '';
+$campaigns     = $portal['studio_samples'];
+$requestedCamp = ph_input($_GET, 'campaign');
 $defaultCampId = $campaigns[0]['id'];
 foreach ($campaigns as $c) {
     if ($c['id'] === $requestedCamp) {
@@ -27,18 +26,13 @@ $studioCampaignsPayload = array_map(
 );
 
 $defaultFormat = 'ig_post';
-$defaultLang   = 'en';
-$refLink       = 'https://' . $domain . '/r/' . $creator['referral_slug'];
-$shortLink     = $domain . '/r/' . $creator['referral_slug'];
+$defaultLang = isset($portal['studio_languages'][$creator['content_language']]) ? $creator['content_language'] : 'en';
 
 $portalClientPayload = [
     'studio' => [
         'default_campaign' => $defaultCampId,
         'default_format'   => $defaultFormat,
         'default_lang'     => $defaultLang,
-        'coupon_code'      => $creator['coupon_code'],
-        'referral_link'    => $refLink,
-        'short_link'       => $shortLink,
         'campaigns'        => $studioCampaignsPayload,
         'formats'          => $portal['studio_formats'],
     ],
@@ -48,7 +42,7 @@ require __DIR__ . '/../includes/portal/header.php';
 ?>
 
 <div class="mb-3">
-    <?= ph_portal_demo_notice('Marketing Studio Demo: Campaigns, posters, captions, hashtags, and QR previews simulate centrally approved Command Center content. Demo QR codes and referral links are non-functional.') ?>
+    <?= ph_portal_demo_notice('Sample creatives for layout preview. Approved campaign assets, referral links, downloads, and sharing are currently unavailable.') ?>
 </div>
 
 <section class="ph-studio-app">
@@ -57,9 +51,9 @@ require __DIR__ . '/../includes/portal/header.php';
         <div class="col-lg-5">
             <div class="ph-studio-dock h-100 d-flex flex-column justify-content-between">
                 <div>
-                    <!-- 1. Category Filter & Choose Campaign -->
+                    <!-- 1. Category Filter & Choose a Sample -->
                     <div class="mb-4">
-                        <span class="ph-studio-label-dark d-block">1. Filter by Campaign Category</span>
+                        <span class="ph-studio-label-dark d-block">Filter by Category</span>
                         <div class="ph-cat-strip mb-3" role="group" aria-label="Campaign category filter">
                             <?php foreach ($portal['studio_categories'] as $catKey => $catLabel): ?>
                                 <button type="button"
@@ -71,8 +65,8 @@ require __DIR__ . '/../includes/portal/header.php';
                             <?php endforeach; ?>
                         </div>
 
-                        <span class="ph-studio-label-dark d-block">Choose Campaign</span>
-                        <div class="ph-creative-grid" role="group" aria-label="Choose campaign">
+                        <span class="ph-studio-label-dark d-block">Choose a Sample</span>
+                        <div class="ph-creative-grid" role="group" aria-label="Choose a sample">
                             <?php foreach ($campaigns as $camp): ?>
                                 <button type="button"
                                         class="ph-creative-btn <?= $camp['id'] === $defaultCampId ? 'is-active' : '' ?>"
@@ -91,7 +85,7 @@ require __DIR__ . '/../includes/portal/header.php';
 
                     <!-- 2. Choose Creative Variation -->
                     <div class="mb-4">
-                        <span class="ph-studio-label-dark d-block">2. Choose Creative Style</span>
+                        <span class="ph-studio-label-dark d-block">Choose Creative Style</span>
                         <div class="d-flex flex-column gap-2" role="group" aria-label="Creative style variation">
                             <?php foreach ($portal['studio_variations'] as $idx => $var): ?>
                                 <button type="button"
@@ -105,9 +99,9 @@ require __DIR__ . '/../includes/portal/header.php';
                         </div>
                     </div>
 
-                    <!-- 3. Select Format & Content Language -->
+                    <!-- Select Format & Content Language -->
                     <div class="mb-4">
-                        <span class="ph-studio-label-dark d-block">3. Select Format</span>
+                        <span class="ph-studio-label-dark d-block">Select Format</span>
                         <div class="ph-format-grid" role="group" aria-label="Select social format">
                             <?php foreach ($portal['studio_formats'] as $fmt): ?>
                                 <button type="button"
@@ -139,16 +133,8 @@ require __DIR__ . '/../includes/portal/header.php';
                     </div>
                 </div>
 
-                <!-- Read-Only Creator Assignment -->
                 <div class="ph-studio-qr-dark">
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="ph-studio-label-dark mb-1">Auto-Embedded Creator Kit (Read-Only)</div>
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <span class="ph-assigned-pill">Code: <strong><?= e($creator['coupon_code']) ?></strong></span>
-                            <span class="small text-white">@<?= e($creator['handle']) ?></span>
-                        </div>
-                        <div class="small ph-lime-text text-truncate"><?= e($refLink) ?></div>
-                    </div>
+                    <span class="small text-white">Creator coupon and referral kit unavailable</span>
                 </div>
             </div>
         </div>
@@ -163,15 +149,15 @@ require __DIR__ . '/../includes/portal/header.php';
                         <span class="small ph-text-soft-light">Sample Product Ad Preview</span>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn ph-btn-lime-sm" id="studioDownloadBtn">
+                        <button type="button" class="btn ph-btn-lime-sm" disabled>
                             <?= ph_icon('download', 'ph-icon', 14) ?>
                             <span data-copy-label>Download Poster</span>
                         </button>
-                        <button type="button" class="btn ph-btn-dark-soft" id="studioCopyLinkBtn">
+                        <button type="button" class="btn ph-btn-dark-soft" disabled>
                             <?= ph_icon('link', 'ph-icon', 14) ?>
                             <span data-copy-label>Copy Referral Link</span>
                         </button>
-                        <button type="button" class="btn ph-btn-dark-soft" id="studioShareBtn">
+                        <button type="button" class="btn ph-btn-dark-soft" disabled>
                             <?= ph_icon('share', 'ph-icon', 14) ?>
                             <span data-copy-label>Share</span>
                         </button>
@@ -191,7 +177,7 @@ require __DIR__ . '/../includes/portal/header.php';
                             <div class="ph-creative-overlay-top">
                                 <span class="ph-creative-brand-chip" id="studioPosterTag"></span>
                                 <span class="ph-creative-code-pill">
-                                    Code: <strong id="studioPreviewCoupon"><?= e($creator['coupon_code']) ?></strong>
+                                    Sample Preview
                                 </span>
                             </div>
                         </div>
@@ -201,9 +187,7 @@ require __DIR__ . '/../includes/portal/header.php';
                             <div class="ph-creative-poster-foot">
                                 <div class="ph-creative-link-strip flex-grow-1 min-w-0">
                                     <span class="flex-shrink-0 ph-poster-cta-pill" id="studioPosterCta"></span>
-                                    <span class="ph-creative-url text-truncate" id="studioPreviewLink"><?= e($shortLink) ?></span>
                                 </div>
-                                <div id="studioPosterQr" class="ph-poster-qr-mini flex-shrink-0" aria-hidden="true"></div>
                             </div>
                         </div>
                     </article>
@@ -216,11 +200,11 @@ require __DIR__ . '/../includes/portal/header.php';
                             Instagram Post · English
                         </span>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn ph-btn-lime-sm" id="studioCopyCaptionBtn">
+                            <button type="button" class="btn ph-btn-lime-sm" disabled>
                                 <?= ph_icon('copy', 'ph-icon', 14) ?>
                                 <span data-copy-label>Copy Caption</span>
                             </button>
-                            <button type="button" class="btn ph-btn-dark-soft" id="studioCopyTagsBtn">
+                            <button type="button" class="btn ph-btn-dark-soft" disabled>
                                 <?= ph_icon('copy', 'ph-icon', 14) ?>
                                 <span data-copy-label>Copy Hashtags</span>
                             </button>
@@ -233,7 +217,6 @@ require __DIR__ . '/../includes/portal/header.php';
                     </div>
                     <div class="d-flex flex-wrap gap-3 mt-2 pt-2 border-top border-white border-opacity-10 small ph-text-soft-light">
                         <span><strong>Audience:</strong> <span id="studioCampaignAudience"></span></span>
-                        <span><strong>Validity:</strong> <span id="studioCampaignValidity"></span></span>
                     </div>
                 </div>
             </div>

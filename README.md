@@ -1,8 +1,8 @@
-# Partner Hub — Phase 1 Public Frontend (V4)
+# Partner Hub
 
 An English-only, mobile-first creator & community partner frontend prototype for **Partner Hub**, built with Core PHP, local Bootstrap 5.3.8, local GSAP 3.12.7 + ScrollTrigger, local Chart.js 4.4.7, and local jQuery 3.7.1.
 
-> **Phase 1 Scope Note:** This repository contains only the public frontend UI, centralized mock configuration, and client-side interactive previews. No database connectivity, authentication backend, payment processing, or real coupon/commission generation is implemented in this phase.
+Phase 3 connects the creator account and portal to the shared MySQL database. The public site and Marketing Studio retain their sample previews. See [database setup and the Phase 4 handover](database/README.md).
 
 ---
 
@@ -11,10 +11,14 @@ An English-only, mobile-first creator & community partner frontend prototype for
 ```text
 Partner_Hub/
 ├── index.php                 # Main single-page landing website (11 storytelling sections)
-├── login.php                 # Demo Login UI
-├── register.php              # Demo Registration UI
-├── forgot-password.php       # Demo Forgot Password UI
-├── reset-password.php        # Demo Reset Password UI
+├── login.php                 # Creator sign-in
+├── register.php              # Creator registration
+├── forgot-password.php       # Password reset request
+├── reset-password.php        # Password reset
+├── account-status.php        # Creator approval and access status
+├── logout.php                # CSRF-protected sign-out
+├── portal/                   # Protected creator workspace
+├── database/                 # Private, numbered SQL migrations and admin handover
 ├── policy.php                # Legal & program policy draft previews
 ├── .htaccess                 # Apache 2.4 root security & directory rules
 ├── config/
@@ -53,15 +57,9 @@ Partner_Hub/
 2. Ensure PHP 7.3+ / PHP 8.3+ is enabled for Apache and `AllowOverride All` is enabled on your web root (see **Security & Apache Requirements** below).
 3. Open `http://localhost/Partner_Hub/` in your browser. No `/public/` path or build step is required.
 
-### Option 2: PHP Built-in Server (Quick Local Preview)
+### PHP Built-in Server
 
-Requires PHP 7.3 or PHP 8.3+. From the project root:
-
-```bash
-php -S 127.0.0.1:8080
-```
-
-Then open `http://127.0.0.1:8080/` in your browser. *(Note: PHP's built-in development server does not process `.htaccess` files; private PHP files are still protected by the `PH_APP_ENTRY` guard.)*
+Use Apache for HTTP verification. PHP's built-in server ignores `.htaccess` and can serve private static files from the document root.
 
 ---
 
@@ -76,13 +74,11 @@ No terminal commands, Composer installs, Node.js builds, or installation wizards
 
 ---
 
-## Future Database Configuration (Phase 2+)
+## Database Configuration
 
-When database integration is added in a later phase:
-
-- Place manual MySQL credentials in `config/database.php` (pointing to the existing shared MySQL database).
-- Do not create an automated database installer or setup wizard.
-- All files inside `config/` are blocked over HTTP by `.htaccess` and guarded via `PH_APP_ENTRY`.
+1. Review the [schema and execution instructions](database/README.md) and apply the numbered SQL files manually.
+2. Copy `config/local.example.php` to the ignored `config/local.php`. Enter the database connection details and review the session settings.
+3. Confirm the private directory checks and open `login.php` or `register.php`.
 
 ---
 
@@ -103,10 +99,10 @@ This project operates **100% free of external CDN dependencies**:
 
 ## Security & Apache Requirements
 
-The root `.htaccess` and subfolder `.htaccess` files inside `config/`, `includes/`, and `languages/`:
+The root `.htaccess` and subfolder `.htaccess` files inside `config/`, `includes/`, `languages/`, and `database/`:
 
 - Set `DirectoryIndex index.php` and `Options -Indexes -MultiViews` (disabling directory listings).
-- Block direct HTTP access to `config/`, `includes/`, and `languages/` (`RewriteRule` + `Require all denied`).
+- Block direct HTTP access to `config/`, `includes/`, `languages/`, and `database/` (`RewriteRule` + `Require all denied`).
 - Block direct HTTP access to dotfiles, `.sql`, `.log`, `.bak`, `.old`, `.orig`, `.swp`, `.env`, `.ini`, `.conf`, `.sh`, and `README.md`.
 - Keep all public files inside `assets/` accessible with proper MIME types and cache headers.
 - Every private PHP file checks `defined('PH_APP_ENTRY')` and responds with HTTP `403` if requested directly.
@@ -121,7 +117,7 @@ The root `.htaccess` and subfolder `.htaccess` files inside `config/`, `includes
     Require all granted
 </Directory>
 
-<DirectoryMatch "^/var/www/html/Partner_Hub/(config|includes|languages)">
+<DirectoryMatch "^/var/www/html/Partner_Hub/(config|includes|languages|database)(/|$)">
     Require all denied
 </DirectoryMatch>
 ```

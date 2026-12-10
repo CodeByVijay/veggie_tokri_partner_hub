@@ -1,90 +1,140 @@
 <?php
 define('PH_APP_ENTRY', true);
 require_once __DIR__ . '/../includes/portal/bootstrap.php';
-require_once __DIR__ . '/../includes/portal/components.php';
+require_once __DIR__ . '/../includes/creator_account.php';
 
-$portalApp   = ph_portal_bootstrap('profile', 'My Profile & Settings', 'Manage creator details, content preferences, and feature permissions');
-$portal      = $portalApp['portal'];
-$creator     = $portal['creator'];
-$categories  = $portalApp['config']['partner_categories'];
-$pubStr      = $portalApp['public_str'];
-$permissions = $portal['feature_permissions'];
+$portalApp = ph_portal_bootstrap('profile', 'My Profile & Settings', 'Manage your creator profile, preferences, and password');
+$creator = $portalApp['portal']['creator'];
+$permissions = $portalApp['portal']['feature_permissions'];
+$categories = $portalApp['config']['partner_categories'];
+$languages = $portalApp['portal']['studio_languages'];
+$profile = $creator;
+$notifications = (bool) $creator['email_notifications'];
+$marketing = $creator['marketing_consent_at'] !== null;
+$errors = [];
+$notice = ph_take_flash();
+
+if (ph_is_post()) {
+    try {
+        if (!ph_csrf_valid()) {
+            http_response_code(403);
+            $errors[] = 'This form expired. Please try again.';
+        } elseif (ph_input($_POST, 'action') === 'profile') {
+            $profile = ph_profile_input($_POST);
+            $notifications = ph_input($_POST, 'email_notifications') === '1';
+            $marketing = ph_input($_POST, 'marketing') === '1';
+            $errors = ph_profile_errors($profile, $portalApp['config']);
+            if (!$errors) {
+                if (!ph_save_profile(ph_database(), (string) $creator['id'], $profile, $notifications, $marketing)) {
+                    ph_redirect('profile.php');
+                }
+                ph_flash('Your profile was updated.');
+                ph_redirect('profile.php');
+            }
+        } elseif (ph_input($_POST, 'action') === 'password') {
+            $password = ph_input($_POST, 'new_password');
+            $error = ph_new_password_error($password, ph_input($_POST, 'confirm_password'));
+            if ($error === '') {
+                $error = ph_change_password(ph_database(), (string) $creator['id'], ph_input($_POST, 'current_password'), $password);
+            }
+            if ($error === '') {
+                ph_flash('Your password was updated. Other Partner Hub sessions have been signed out.');
+                ph_redirect('profile.php');
+            }
+            $errors[] = $error;
+        } else {
+            $errors[] = 'Choose a profile or password action.';
+        }
+    } catch (Throwable $e) {
+        ph_unavailable(true);
+    }
+}
 
 require __DIR__ . '/../includes/portal/header.php';
+require __DIR__ . '/../includes/auth_feedback.php';
 ?>
-
-<div class="mb-4">
-    <?= ph_portal_demo_notice('Frontend Demo Mode: Profile and password changes are validated in your browser only and are not saved or transmitted to any server.') ?>
-</div>
 
 <div class="row g-4">
     <div class="col-lg-7">
         <section class="ph-portal-card mb-4">
             <h2 class="h5 fw-bold mb-3">Creator Profile Details</h2>
-            <form class="row g-3" novalidate data-portal-demo-form>
-                <div class="col-12 d-none" data-demo-feedback>
-                    <div class="alert alert-success mb-0 small fw-semibold" role="status">
-                        Profile changes validated in browser preview (not persisted).
-                    </div>
-                </div>
+            <form class="row g-3" method="post" action="profile.php">
+                <?= ph_csrf_field() ?>
+                <input type="hidden" name="action" value="profile">
                 <div class="col-md-6">
                     <label for="profName" class="form-label small fw-bold">Full Name *</label>
-                    <input type="text" id="profName" class="form-control ph-form-control" value="<?= e($creator['name']) ?>" required>
+                    <input type="text" id="profName" name="full_name" class="form-control ph-form-control" value="<?= e($profile['full_name']) ?>" maxlength="120" autocomplete="name" required>
                 </div>
                 <div class="col-md-6">
                     <label for="profCity" class="form-label small fw-bold">City / Audience Area *</label>
-                    <input type="text" id="profCity" class="form-control ph-form-control" value="<?= e($creator['city']) ?>" required>
+                    <input type="text" id="profCity" name="city" class="form-control ph-form-control" value="<?= e($profile['city']) ?>" maxlength="100" required>
                 </div>
                 <div class="col-md-6">
                     <label for="profCategory" class="form-label small fw-bold">Creator Category</label>
-                    <select id="profCategory" class="form-select ph-form-control">
-                        <?php foreach ($categories as $cat): ?>
-                            <option value="<?= e($cat['id']) ?>" <?= $cat['id'] === $creator['category'] ? 'selected' : '' ?>>
-                                <?= e($pubStr['who_can_join']['categories'][$cat['id']]['title']) ?>
+                    <select id="profCategory" name="category" class="form-select ph-form-control" required>
+                        <?php foreach ($categories as $category): ?>
+                            <option value="<?= e($category['id']) ?>" <?= $category['id'] === $profile['category'] ? 'selected' : '' ?>>
+                                <?= e($portalApp['public_str']['who_can_join']['categories'][$category['id']]['title']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-6">
                     <label for="profLang" class="form-label small fw-bold">Default Content Language</label>
-                    <select id="profLang" class="form-select ph-form-control">
-                        <option value="en" <?= $creator['content_lang_pref'] === 'en' ? 'selected' : '' ?>>English</option>
-                        <option value="hi" <?= $creator['content_lang_pref'] === 'hi' ? 'selected' : '' ?>>Hindi</option>
-                        <option value="hinglish" <?= $creator['content_lang_pref'] === 'hinglish' ? 'selected' : '' ?>>Hinglish</option>
+                    <select id="profLang" name="content_language" class="form-select ph-form-control" required>
+                        <?php foreach ($languages as $key => $label): ?>
+                            <option value="<?= e($key) ?>" <?= $key === $profile['content_language'] ? 'selected' : '' ?>><?= e($label) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label for="profIg" class="form-label small fw-bold">Instagram Handle</label>
-                    <input type="text" id="profIg" class="form-control ph-form-control" value="<?= e($creator['social_instagram']) ?>">
+                    <label for="profIg" class="form-label small fw-bold">Instagram Handle or Link</label>
+                    <input type="text" id="profIg" name="instagram" class="form-control ph-form-control" value="<?= e($profile['instagram']) ?>" maxlength="255">
                 </div>
                 <div class="col-md-6">
-                    <label for="profYt" class="form-label small fw-bold">YouTube Channel (Optional)</label>
-                    <input type="url" id="profYt" class="form-control ph-form-control" placeholder="https://youtube.com/@yourchannel">
+                    <label for="profYt" class="form-label small fw-bold">YouTube Channel</label>
+                    <input type="url" id="profYt" name="youtube" class="form-control ph-form-control" value="<?= e($profile['youtube']) ?>" maxlength="255" placeholder="https://youtube.com/@yourchannel">
                 </div>
                 <div class="col-12">
-                    <button type="submit" class="btn ph-btn-violet">Save Profile Preview (Demo)</button>
+                    <label for="profSocial" class="form-label small fw-bold">Other Social Links or Handles</label>
+                    <input type="text" id="profSocial" name="social_details" class="form-control ph-form-control" value="<?= e($profile['social_details']) ?>" maxlength="255">
+                </div>
+                <fieldset class="col-12">
+                    <legend class="small fw-bold mb-2">Notification Preferences</legend>
+                    <div class="form-check">
+                        <input type="checkbox" id="profNotifications" name="email_notifications" value="1" class="form-check-input" <?= $notifications ? 'checked' : '' ?>>
+                        <label for="profNotifications" class="form-check-label small">Email me about creator activity</label>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" id="profMarketing" name="marketing" value="1" class="form-check-input" <?= $marketing ? 'checked' : '' ?>>
+                        <label for="profMarketing" class="form-check-label small">Send me optional marketing updates</label>
+                    </div>
+                </fieldset>
+                <div class="col-12">
+                    <button type="submit" class="btn ph-btn-violet">Save Profile</button>
                 </div>
             </form>
         </section>
 
         <section class="ph-portal-card">
             <h2 class="h5 fw-bold mb-3">Password &amp; Security</h2>
-            <form class="row g-3" novalidate data-portal-demo-form>
-                <div class="col-12 d-none" data-demo-feedback>
-                    <div class="alert alert-success mb-0 small fw-semibold" role="status">
-                        Password format validated in browser preview only.
-                    </div>
+            <form class="row g-3" method="post" action="profile.php">
+                <?= ph_csrf_field() ?>
+                <input type="hidden" name="action" value="password">
+                <div class="col-12">
+                    <label for="profCurrentPass" class="form-label small fw-bold">Current Password *</label>
+                    <input type="password" id="profCurrentPass" name="current_password" class="form-control ph-form-control" autocomplete="current-password" required>
                 </div>
                 <div class="col-md-6">
                     <label for="profNewPass" class="form-label small fw-bold">New Password *</label>
-                    <input type="password" id="profNewPass" class="form-control ph-form-control" minlength="8" placeholder="Minimum 8 characters" required>
+                    <input type="password" id="profNewPass" name="new_password" class="form-control ph-form-control" autocomplete="new-password" minlength="8" required>
                 </div>
                 <div class="col-md-6">
                     <label for="profConfirmPass" class="form-label small fw-bold">Confirm New Password *</label>
-                    <input type="password" id="profConfirmPass" class="form-control ph-form-control" minlength="8" placeholder="Re-enter password" required>
+                    <input type="password" id="profConfirmPass" name="confirm_password" class="form-control ph-form-control" autocomplete="new-password" minlength="8" required>
                 </div>
                 <div class="col-12">
-                    <button type="submit" class="btn ph-btn-outline">Update Password (Demo)</button>
+                    <button type="submit" class="btn ph-btn-outline">Update Password</button>
                 </div>
             </form>
         </section>
@@ -92,23 +142,32 @@ require __DIR__ . '/../includes/portal/header.php';
 
     <div class="col-lg-5">
         <section class="ph-portal-card mb-4">
+            <h2 class="h5 fw-bold mb-3">Account Details</h2>
+            <dl class="small mb-0">
+                <dt>Email</dt>
+                <dd class="text-break"><?= e($creator['email']) ?></dd>
+                <dt>Mobile</dt>
+                <dd><?= e($creator['mobile']) ?></dd>
+                <dt>Status</dt>
+                <dd class="mb-0"><?= e(ucfirst($creator['status'])) ?></dd>
+            </dl>
+        </section>
+        <section class="ph-portal-card mb-4">
             <h2 class="h5 fw-bold mb-3">Platform Feature Availability</h2>
-            <p class="small ph-muted-text mb-3">
-                Feature access is controlled centrally by platform configuration. Video generation is disabled by default.
-            </p>
             <div class="d-flex flex-column gap-2">
-                <?php foreach ($permissions as $perm): ?>
+                <?php foreach ($permissions as $feature): ?>
                     <?php
-                    $st = $perm['status'];
-                    $badge = $st === 'enabled' ? 'ph-badge-lime-ink' : ($st === 'preview_only' ? 'ph-badge-lavender-light' : 'ph-badge-coral-light');
-                    $label = $st === 'enabled' ? 'Enabled' : ($st === 'preview_only' ? 'Preview Only' : 'Disabled');
+                    $preview = $feature['status'] === 'preview_only';
+                    $enabled = $feature['status'] === 'enabled';
+                    $badge = $enabled ? 'ph-badge-lime-ink' : ($preview ? 'ph-badge-lavender-light' : 'ph-badge-coral-light');
+                    $label = $enabled ? 'Enabled' : ($preview ? 'Preview Only' : 'Unavailable');
                     ?>
                     <div class="p-2 px-3 rounded-3 border bg-light">
                         <div class="d-flex align-items-center justify-content-between gap-2">
-                            <strong class="small"><?= e($perm['label']) ?></strong>
+                            <strong class="small"><?= e($feature['label']) ?></strong>
                             <span class="<?= e($badge) ?> flex-shrink-0"><?= e($label) ?></span>
                         </div>
-                        <div class="small ph-muted-text mt-1" style="font-size:0.75rem;"><?= e($perm['note']) ?></div>
+                        <div class="small ph-muted-text mt-1"><?= e($feature['note']) ?></div>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -126,4 +185,4 @@ require __DIR__ . '/../includes/portal/header.php';
     </div>
 </div>
 
-<?php require __DIR__ . '/../includes/portal/footer.php';
+<?php require __DIR__ . '/../includes/portal/footer.php'; ?>

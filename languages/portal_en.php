@@ -9,11 +9,9 @@ if (!defined('PH_APP_ENTRY')) {
 
 return [
     'portal' => [
-        'demo_banner'    => 'Phase 2 Creator Portal Preview — Demonstration mode using local mock data. No live database, payments, or tracking are connected.',
-        'exit_portal'    => 'Public Website',
         'open_studio'    => 'Open Marketing Studio',
         'video_disabled_title' => 'Video & Reels Rendering Disabled',
-        'video_disabled_desc'  => 'Automated AI video and Reels rendering are disabled by platform configuration. Use ready-made image posters or text-only Reel Script Ideas instead.',
+        'video_disabled_desc'  => 'Video generation and automated Reels rendering are unavailable. Text-only script examples are available when AI marketing previews are enabled.',
     ],
 
     'ai_tools' => [
@@ -54,34 +52,26 @@ return [
         ],
     ],
 
-    'earnings_guide' => [
-        ['status' => 'Pending Commission',   'tone' => 'lavender', 'desc' => 'Recorded after a customer places an eligible order using your coupon or link, waiting for delivery and return-window completion.'],
-        ['status' => 'Available Balance',    'tone' => 'lime',     'desc' => 'Verified earnings from completed non-cancelled orders ready for withdrawal once minimum payout conditions are met.'],
-        ['status' => 'On-Hold Commission',   'tone' => 'coral',    'desc' => 'Temporarily paused for routine order verification or policy review before release.'],
-        ['status' => 'Paid Earnings',        'tone' => 'midnight', 'desc' => 'Total settled payouts already transferred to your verified payout destination.'],
-        ['status' => 'Adjustments/Reversals','tone' => 'muted',    'desc' => 'Deductions applied automatically if a customer cancels, returns, or receives a refund on an order.'],
-    ],
-
     'help_guides' => [
         [
             'id'    => 'getting-started',
             'title' => 'Getting Started as a New Creator',
             'icon'  => 'sparkles',
             'items' => [
-                'Start completely free on Starter — zero registration or renewal fee is needed.',
+                'Create a free Partner Hub account. The creator workspace opens after approval.',
                 'You do not need thousands of followers or graphic design skills to participate.',
-                'Everything runs digitally: pick a ready poster in Marketing Studio and share your link or code.',
+                'Review your creator category, social details, and content preferences in My Profile.',
             ],
         ],
         [
             'id'    => 'marketing-studio',
-            'title' => 'Using Marketing Studio in 4 Steps',
+            'title' => 'Using Marketing Studio',
             'icon'  => 'wand',
             'items' => [
-                'Step 1: Choose a campaign by category (Product, Seasonal, Quick Meal, or Ready-to-Share).',
-                'Step 2: Pick a visual style variation, social format (1080×1080, 1080×1350, Story, Facebook, or WhatsApp), and language (English, Hindi, or Hinglish).',
-                'Step 3: Your assigned coupon, referral link, and sample QR appear automatically on the poster.',
-                'Step 4: Click Download Poster, Copy Caption, Copy Referral Link, or Share.',
+                'Choose a creative sample by category.',
+                'Pick a visual style and a format for your social channel.',
+                'Switch the content language to see how the layout adapts.',
+                'Downloads and sharing will open when approved campaign assets are available.',
             ],
         ],
         [
@@ -89,9 +79,8 @@ return [
             'title' => 'Coupons, Referral Links & Attribution',
             'icon'  => 'ticket',
             'items' => [
-                'Your assigned coupon code and referral link are read-only so offer terms stay accurate.',
-                'Orders are attributed only when buyers apply your valid coupon or order through your link.',
-                'The store handles all fresh produce packing, cold-chain delivery, and customer support.',
+                'Creator codes and links are currently unavailable.',
+                'You can check My Coupons & Links for availability.',
             ],
         ],
         [
@@ -99,9 +88,8 @@ return [
             'title' => 'Earnings & Payouts Explained',
             'icon'  => 'wallet',
             'items' => [
-                'Commissions accrue strictly on genuine delivered, non-cancelled eligible product sales.',
-                'If a customer cancels or receives a refund, the pending commission reverses automatically.',
-                'Once your Available Balance meets threshold rules and payout verification is active (in backend phase), you can request a payout.',
+                'Earnings and payout activity will appear after commission tracking is available.',
+                'Refer to the commission and payout policies for the program terms.',
             ],
         ],
     ],

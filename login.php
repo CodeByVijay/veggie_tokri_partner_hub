@@ -1,9 +1,32 @@
 <?php
 define('PH_APP_ENTRY', true);
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/auth.php';
 
 $app = ph_bootstrap('login');
 $includeAuthScript = true;
+$email = '';
+$errors = [];
+
+try {
+    ph_start_session();
+    if (ph_is_post()) {
+        $email = trim(ph_input($_POST, 'email'));
+        if (!ph_csrf_valid()) {
+            http_response_code(403);
+            $errors[] = 'This form expired. Please try again.';
+        } else {
+            $creator = ph_login(ph_database(), ph_normalize_email($email), ph_input($_POST, 'password'));
+            if ($creator) {
+                ph_sign_in($creator);
+                ph_redirect($creator['status'] === 'active' ? 'portal/' : 'account-status.php');
+            }
+            $errors[] = 'Unable to sign in with those details. Check your email and password, or try again later.';
+        }
+    }
+    $notice = ph_take_flash();
+} catch (Throwable $e) {
+    ph_unavailable();
+}
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -16,15 +39,13 @@ require __DIR__ . '/includes/header.php';
 
                 <div class="col-lg-7 order-1 order-lg-2">
                     <div class="ph-auth-form-pane">
-                        <div class="ph-demo-alert mb-4" role="note">
-                            <?= ph_icon('info', 'ph-icon ph-violet-icon flex-shrink-0 mt-1', 17) ?>
-                            <span><?= e(t($app, 'auth.demo_notice')) ?></span>
-                        </div>
-
                         <h1 class="h2 fw-bold mb-1"><?= e(t($app, 'auth.login.title')) ?></h1>
                         <p class="ph-muted-text mb-4"><?= e(t($app, 'auth.login.subtitle')) ?></p>
 
-                        <form id="phLoginForm" class="ph-auth-form" novalidate data-demo-auth="login">
+                        <?php require __DIR__ . '/includes/auth_feedback.php'; ?>
+
+                        <form id="phLoginForm" class="ph-auth-form" method="post" action="login.php" data-auth-form>
+                            <?= ph_csrf_field() ?>
                             <div class="mb-3">
                                 <label for="loginEmail" class="form-label fw-semibold">
                                     <?= e(t($app, 'auth.email_label')) ?> <span class="text-danger" aria-hidden="true">*</span>
@@ -32,7 +53,7 @@ require __DIR__ . '/includes/header.php';
                                 <input type="email"
                                        class="form-control ph-form-control"
                                        id="loginEmail"
-                                       name="email"
+                                       name="email" maxlength="254" value="<?= e($email) ?>"
                                        autocomplete="email"
                                        placeholder="<?= e(t($app, 'auth.email_placeholder')) ?>"
                                        required>
@@ -55,7 +76,6 @@ require __DIR__ . '/includes/header.php';
                                            name="password"
                                            autocomplete="current-password"
                                            placeholder="<?= e(t($app, 'auth.password_placeholder')) ?>"
-                                           minlength="8"
                                            required>
                                     <button class="btn ph-pass-toggle"
                                             type="button"
@@ -66,13 +86,6 @@ require __DIR__ . '/includes/header.php';
                                     </button>
                                 </div>
                                 <div class="invalid-feedback d-block" id="loginPasswordError"></div>
-                            </div>
-
-                            <div class="form-check mb-4">
-                                <input class="form-check-input" type="checkbox" id="loginRemember">
-                                <label class="form-check-label small" for="loginRemember">
-                                    <?= e(t($app, 'auth.login.remember')) ?>
-                                </label>
                             </div>
 
                             <button type="submit" class="btn ph-btn-violet w-100 ph-btn-lg" data-submit-btn>
@@ -88,20 +101,6 @@ require __DIR__ . '/includes/header.php';
                             </p>
                         </form>
 
-                        <!-- Demo Success State -->
-                        <div class="ph-auth-success-box d-none" id="phAuthSuccessBox" role="status" aria-live="polite">
-                            <div class="ph-step-orb mx-auto mb-3">
-                                <?= ph_icon('check', 'ph-icon', 24) ?>
-                            </div>
-                            <h2 class="h4 fw-bold"><?= e(t($app, 'auth.login.success_title')) ?></h2>
-                            <p class="ph-muted-text small mb-4"><?= e(t($app, 'auth.login.success_desc')) ?></p>
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <a href="index.php" class="btn ph-btn-violet"><?= e(t($app, 'auth.login.success_cta')) ?></a>
-                                <button type="button" class="btn ph-btn-outline" data-demo-reset>
-                                    <?= e(t($app, 'auth.register.success_reset')) ?>
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -111,7 +110,6 @@ require __DIR__ . '/includes/header.php';
 
 <script>
 window.PH_AUTH_MESSAGES = <?= json_encode([
-    'validation'      => t_array($app, 'auth.validation'),
     'strength_levels' => t_array($app, 'auth.register.strength_levels'),
     'show_password'   => t($app, 'auth.show_password'),
     'hide_password'   => t($app, 'auth.hide_password'),

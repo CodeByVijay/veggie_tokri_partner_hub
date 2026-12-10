@@ -13,8 +13,6 @@ $pageId    = $portalApp['page_id'];
 $pageTitle = $portalApp['page_title'];
 $prefix    = $portalApp['asset_prefix'];
 $colors    = $cfg['colors'];
-$notifs    = $portal['notifications'];
-$unread    = count(array_filter($notifs, static function ($n) { return !empty($n['unread']); }));
 ?>
 <!doctype html>
 <html lang="en">
@@ -64,11 +62,6 @@ $unread    = count(array_filter($notifs, static function ($n) { return !empty($n
                                         <?= ph_icon($item['icon'], 'ph-icon', 18) ?>
                                     </span>
                                     <span class="ph-sidebar-text text-truncate"><?= e($item['label']) ?></span>
-                                    <?php if (!empty($item['badge'])): ?>
-                                        <span class="ph-sidebar-badge ms-auto"><?= e($item['badge']) ?></span>
-                                    <?php elseif (!empty($item['badge_count'])): ?>
-                                        <span class="ph-sidebar-count ms-auto"><?= e($item['badge_count']) ?></span>
-                                    <?php endif; ?>
                                 </a>
                             </li>
                         <?php endforeach; ?>
@@ -81,8 +74,8 @@ $unread    = count(array_filter($notifs, static function ($n) { return !empty($n
             <a href="profile.php" class="ph-sidebar-creator-card text-decoration-none">
                 <span class="ph-avatar-badge flex-shrink-0"><?= e($creator['initials']) ?></span>
                 <span class="ph-sidebar-text min-w-0">
-                    <span class="d-block fw-bold text-white text-truncate small"><?= e($creator['name']) ?></span>
-                    <span class="d-block ph-lime-text text-truncate" style="font-size:0.72rem;">@<?= e($creator['handle']) ?> · <?= e($creator['coupon_code']) ?></span>
+                    <span class="d-block fw-bold text-white text-truncate small"><?= e($creator['full_name']) ?></span>
+                    <span class="d-block ph-lime-text text-truncate" style="font-size:0.72rem;"><?= e($creator['category_label']) ?></span>
                 </span>
             </a>
         </div>
@@ -119,30 +112,15 @@ $unread    = count(array_filter($notifs, static function ($n) { return !empty($n
                                 class="ph-topbar-icon-btn position-relative"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
-                                aria-label="Notifications (<?= e($unread) ?> unread)">
+                                aria-label="Notifications">
                             <?= ph_icon('bell', 'ph-icon', 18) ?>
-                            <?php if ($unread > 0): ?>
-                                <span class="ph-notif-dot" aria-hidden="true"></span>
-                            <?php endif; ?>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end ph-topbar-dropdown shadow-lg p-0">
                             <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
-                                <span class="fw-bold small">Notifications (Demo)</span>
+                                <span class="fw-bold small">Notifications</span>
                                 <a href="notifications.php" class="small fw-semibold text-decoration-none ph-violet-ink">View all</a>
                             </div>
-                            <div class="ph-topbar-notif-list">
-                                <?php foreach (array_slice($notifs, 0, 3) as $nf): ?>
-                                    <a href="<?= e($nf['href']) ?>" class="dropdown-item ph-topbar-notif-item">
-                                        <div class="d-flex align-items-center justify-content-between gap-2">
-                                            <span class="fw-semibold small text-wrap"><?= e($nf['title']) ?></span>
-                                            <?php if (!empty($nf['unread'])): ?>
-                                                <span class="ph-unread-pip flex-shrink-0"></span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div class="small ph-muted-text text-wrap mt-1"><?= e($nf['time']) ?></div>
-                                    </a>
-                                <?php endforeach; ?>
-                            </div>
+                            <p class="small ph-muted-text mb-0 p-3">No notifications to show.</p>
                         </div>
                     </div>
 
@@ -154,35 +132,34 @@ $unread    = count(array_filter($notifs, static function ($n) { return !empty($n
                                 aria-expanded="false"
                                 aria-label="Creator account menu">
                             <span class="ph-avatar-badge-sm"><?= e($creator['initials']) ?></span>
-                            <span class="d-none d-md-inline fw-bold small text-truncate" style="max-width:120px;"><?= e($creator['name']) ?></span>
+                            <span class="d-none d-md-inline fw-bold small text-truncate" style="max-width:120px;"><?= e($creator['full_name']) ?></span>
                             <?= ph_icon('chevron-down', 'ph-icon d-none d-md-inline', 14) ?>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end ph-topbar-dropdown shadow-lg">
                             <li class="px-3 py-2 border-bottom">
-                                <div class="fw-bold small"><?= e($creator['name']) ?></div>
-                                <div class="small ph-muted-text">@<?= e($creator['handle']) ?> · <?= e($creator['plan_label']) ?></div>
+                                <div class="fw-bold small"><?= e($creator['full_name']) ?></div>
+                                <div class="small ph-muted-text"><?= e($creator['category_label']) ?></div>
                             </li>
                             <li><a class="dropdown-item py-2 small fw-semibold" href="profile.php">My Profile &amp; Settings</a></li>
-                            <li><a class="dropdown-item py-2 small fw-semibold" href="coupons.php">Assigned Code: <?= e($creator['coupon_code']) ?></a></li>
                             <li><a class="dropdown-item py-2 small fw-semibold" href="membership.php">Membership &amp; Billing</a></li>
                             <li><a class="dropdown-item py-2 small fw-semibold" href="help.php">Help &amp; Support</a></li>
                             <li><hr class="dropdown-divider my-1"></li>
-                            <li><a class="dropdown-item py-2 small fw-semibold text-danger" href="../index.php">Exit to Public Website</a></li>
+                            <li><?= ph_logout_form('../logout.php', 'dropdown-item py-2 small fw-semibold text-danger') ?></li>
                         </ul>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- Preview Environment Strip -->
+        <!-- Account status -->
         <div class="ph-portal-env-bar">
             <div class="container-fluid px-3 px-lg-4">
                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
                     <span class="small d-inline-flex align-items-center gap-2">
                         <span class="ph-announcement-dot" aria-hidden="true"></span>
-                        <span><?= e($portalApp['strings']['portal']['demo_banner']) ?></span>
+                        <span>Creator account active</span>
                     </span>
-                    <span class="ph-env-code-pill">Code: <strong><?= e($creator['coupon_code']) ?></strong></span>
+                    <span class="ph-env-code-pill"><?= e($creator['category_label']) ?></span>
                 </div>
             </div>
         </div>

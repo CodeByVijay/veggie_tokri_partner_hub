@@ -9,8 +9,17 @@ $ai = $portalApp['strings']['ai_tools'];
 require __DIR__ . '/../includes/portal/header.php';
 ?>
 
+<?php if ($portalApp['portal']['feature_permissions']['ai_marketing_tools']['status'] !== 'preview_only'): ?>
+    <section class="ph-portal-card mb-4">
+        <?= ph_portal_empty_state('sparkles', 'AI marketing previews are unavailable', 'You can explore sample layouts in Marketing Studio.', 'Open Marketing Studio', 'marketing-studio.php') ?>
+    </section>
+    <?= ph_portal_video_disabled_banner($portalApp) ?>
+    <?php require __DIR__ . '/../includes/portal/footer.php'; ?>
+    <?php return; ?>
+<?php endif; ?>
+
 <div class="mb-3">
-    <?= ph_portal_demo_notice('Frontend Preview Only: Outputs shown below are illustrative sample recommendations. No live AI API requests are performed in Phase 2.') ?>
+    <?= ph_portal_demo_notice('Explore guided marketing examples using preset text.') ?>
 </div>
 
 <div class="mb-4">
@@ -94,13 +103,8 @@ require __DIR__ . '/../includes/portal/header.php';
         <section class="ph-portal-card" style="background:var(--ph-midnight); color:var(--ph-white);">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
-                    <span class="ph-badge-lime-mini mb-1">Illustrative Demo Output</span>
                     <h2 class="h5 fw-bold text-white mb-0" id="aiOutputTitle">Caption Generator · Demo Preview</h2>
                 </div>
-                <button type="button" class="btn ph-btn-lime-sm" id="aiCopyOutputBtn">
-                    <?= ph_icon('copy', 'ph-icon', 14) ?>
-                    <span data-copy-label>Copy Output</span>
-                </button>
             </div>
             <pre class="p-3 rounded-3 mb-3 text-white" id="aiOutputBody" style="background:rgba(255,255,255,0.08); white-space:pre-wrap; font-family:var(--ph-font-body); font-size:0.94rem;"></pre>
             <div class="small ph-lime-text font-monospace" id="aiOutputHashtags"></div>

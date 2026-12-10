@@ -1,16 +1,65 @@
 <?php
 define('PH_APP_ENTRY', true);
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/creator_account.php';
 
 $app = ph_bootstrap('register');
 $includeAuthScript = true;
 $categories = $app['config']['partner_categories'];
+$values = [];
+$errors = [];
 
-$termsLink   = '<a href="policy.php?section=terms#policy-terms" target="_blank" rel="noopener" class="fw-bold ph-violet-ink">' . e(t($app, 'footer.policies.terms')) . '</a>';
-$privacyLink = '<a href="policy.php?section=privacy#policy-privacy" target="_blank" rel="noopener" class="fw-bold ph-violet-ink">' . e(t($app, 'footer.policies.privacy')) . '</a>';
-$termsHtml   = strtr(e(t($app, 'auth.register.terms_label')), [
-    '{terms}'   => $termsLink,
-    '{privacy}' => $privacyLink,
+try {
+    ph_start_session();
+    if (ph_is_post()) {
+        if (!ph_csrf_valid()) {
+            http_response_code(403);
+            $errors[] = 'This form expired. Please try again.';
+        } else {
+            // Consume this form token before any account write, including on a failed submission.
+            unset($_SESSION['csrf']);
+            $values = $_POST;
+            $profile = ph_profile_input($_POST);
+            $profile['social_details'] = trim(ph_input($_POST, 'social'));
+            $profile['content_language'] = 'en';
+            $errors = ph_profile_errors($profile, $app['config']);
+            $email = ph_normalize_email(ph_input($_POST, 'email'));
+            $mobile = ph_normalize_mobile(ph_input($_POST, 'mobile'));
+            $password = ph_input($_POST, 'password');
+            $passwordError = ph_new_password_error($password, ph_input($_POST, 'confirm_password'));
+            if ($email === '') {
+                $errors[] = 'Enter a valid email address.';
+            }
+            if ($mobile === '') {
+                $errors[] = 'Enter a valid 10-digit Indian mobile number.';
+            }
+            if ($passwordError !== '') {
+                $errors[] = $passwordError;
+            }
+            if (ph_input($_POST, 'terms') !== '1') {
+                $errors[] = 'Accept the Terms and Conditions and Privacy Policy to continue.';
+            }
+            if (!$errors) {
+                $pdo = ph_database();
+                if (!ph_rate_limit($pdo, 'register', '', 8, 0, 1800)) {
+                    $errors[] = 'Too many registration attempts. Please try again later.';
+                } else {
+                    $creator = ph_register_creator($pdo, $profile, $email, $mobile, $password, ph_input($_POST, 'marketing') === '1');
+                    if ($creator) {
+                        ph_sign_in($creator);
+                        ph_redirect($creator['status'] === 'active' ? 'portal/' : 'account-status.php');
+                    }
+                    $errors[] = 'We could not create an account with those details. If you already registered, sign in.';
+                }
+            }
+        }
+    }
+} catch (Throwable $e) {
+    ph_unavailable();
+}
+
+$termsHtml = strtr(e(t($app, 'auth.register.terms_label')), [
+    '{terms}' => '<a href="policy.php?section=terms#policy-terms" target="_blank" rel="noopener" class="fw-semibold ph-violet-ink">Terms and Conditions</a>',
+    '{privacy}' => '<a href="policy.php?section=privacy#policy-privacy" target="_blank" rel="noopener" class="fw-semibold ph-violet-ink">Privacy Policy</a>',
 ]);
 
 require __DIR__ . '/includes/header.php';
@@ -24,15 +73,13 @@ require __DIR__ . '/includes/header.php';
 
                 <div class="col-lg-7 order-1 order-lg-2">
                     <div class="ph-auth-form-pane">
-                        <div class="ph-demo-alert mb-4" role="note">
-                            <?= ph_icon('info', 'ph-icon ph-violet-icon flex-shrink-0 mt-1', 17) ?>
-                            <span><?= e(t($app, 'auth.demo_notice')) ?></span>
-                        </div>
-
                         <h1 class="h2 fw-bold mb-1"><?= e(t($app, 'auth.register.title')) ?></h1>
                         <p class="ph-muted-text mb-4"><?= e(t($app, 'auth.register.subtitle')) ?></p>
 
-                        <form id="phRegisterForm" class="ph-auth-form" novalidate data-demo-auth="register">
+                        <?php require __DIR__ . '/includes/auth_feedback.php'; ?>
+
+                        <form id="phRegisterForm" class="ph-auth-form" method="post" action="register.php" data-auth-form>
+                            <?= ph_csrf_field() ?>
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label for="regName" class="form-label fw-semibold">
@@ -41,7 +88,7 @@ require __DIR__ . '/includes/header.php';
                                     <input type="text"
                                            class="form-control ph-form-control"
                                            id="regName"
-                                           name="full_name"
+                                           name="full_name" maxlength="120" value="<?= e(ph_input($values, 'full_name')) ?>"
                                            autocomplete="name"
                                            placeholder="<?= e(t($app, 'auth.register.name_placeholder')) ?>"
                                            required>
@@ -55,9 +102,8 @@ require __DIR__ . '/includes/header.php';
                                     <input type="tel"
                                            class="form-control ph-form-control"
                                            id="regMobile"
-                                           name="mobile"
+                                           name="mobile" maxlength="24" value="<?= e(ph_input($values, 'mobile')) ?>"
                                            inputmode="numeric"
-                                           maxlength="14"
                                            placeholder="<?= e(t($app, 'auth.register.mobile_placeholder')) ?>"
                                            required>
                                     <div class="invalid-feedback"></div>
@@ -70,7 +116,7 @@ require __DIR__ . '/includes/header.php';
                                     <input type="email"
                                            class="form-control ph-form-control"
                                            id="regEmail"
-                                           name="email"
+                                           name="email" maxlength="254" value="<?= e(ph_input($values, 'email')) ?>"
                                            autocomplete="email"
                                            placeholder="<?= e(t($app, 'auth.email_placeholder')) ?>"
                                            required>
@@ -84,7 +130,7 @@ require __DIR__ . '/includes/header.php';
                                     <input type="text"
                                            class="form-control ph-form-control"
                                            id="regCity"
-                                           name="city"
+                                           name="city" maxlength="100" value="<?= e(ph_input($values, 'city')) ?>"
                                            placeholder="<?= e(t($app, 'auth.register.city_placeholder')) ?>"
                                            required>
                                     <div class="invalid-feedback"></div>
@@ -97,7 +143,7 @@ require __DIR__ . '/includes/header.php';
                                     <select id="regCategory" name="category" class="form-select ph-form-control" required>
                                         <option value=""><?= e(t($app, 'auth.register.category_select')) ?></option>
                                         <?php foreach ($categories as $cat): ?>
-                                            <option value="<?= e($cat['id']) ?>">
+                                            <option value="<?= e($cat['id']) ?>" <?= ph_input($values, 'category') === $cat['id'] ? 'selected' : '' ?>>
                                                 <?= e(t($app, 'who_can_join.categories.' . $cat['id'] . '.title')) ?>
                                             </option>
                                         <?php endforeach; ?>
@@ -113,7 +159,7 @@ require __DIR__ . '/includes/header.php';
                                     <input type="text"
                                            class="form-control ph-form-control"
                                            id="regSocial"
-                                           name="social"
+                                           name="social" maxlength="255" value="<?= e(ph_input($values, 'social')) ?>"
                                            placeholder="<?= e(t($app, 'auth.register.social_placeholder')) ?>">
                                 </div>
 
@@ -177,7 +223,7 @@ require __DIR__ . '/includes/header.php';
 
                                 <div class="col-12 mt-3">
                                     <div class="form-check mb-2">
-                                        <input class="form-check-input" type="checkbox" id="regTerms" required>
+                                        <input class="form-check-input" type="checkbox" id="regTerms" name="terms" value="1" required <?= ph_input($values, 'terms') === '1' ? 'checked' : '' ?>>
                                         <label class="form-check-label small" for="regTerms">
                                             <?= $termsHtml ?> <span class="text-danger" aria-hidden="true">*</span>
                                         </label>
@@ -185,7 +231,7 @@ require __DIR__ . '/includes/header.php';
                                     </div>
 
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="regMarketing">
+                                        <input class="form-check-input" type="checkbox" id="regMarketing" name="marketing" value="1" <?= ph_input($values, 'marketing') === '1' ? 'checked' : '' ?>>
                                         <label class="form-check-label small ph-muted-text" for="regMarketing">
                                             <?= e(t($app, 'auth.register.marketing_label')) ?>
                                         </label>
@@ -208,20 +254,6 @@ require __DIR__ . '/includes/header.php';
                             </p>
                         </form>
 
-                        <!-- Demo Success State -->
-                        <div class="ph-auth-success-box d-none" id="phAuthSuccessBox" role="status" aria-live="polite">
-                            <div class="ph-step-orb mx-auto mb-3">
-                                <?= ph_icon('badge-check', 'ph-icon', 24) ?>
-                            </div>
-                            <h2 class="h4 fw-bold"><?= e(t($app, 'auth.register.success_title')) ?></h2>
-                            <p class="ph-muted-text small mb-4"><?= e(t($app, 'auth.register.success_desc')) ?></p>
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <a href="index.php" class="btn ph-btn-violet"><?= e(t($app, 'auth.login.success_cta')) ?></a>
-                                <button type="button" class="btn ph-btn-outline" data-demo-reset>
-                                    <?= e(t($app, 'auth.register.success_reset')) ?>
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -231,7 +263,6 @@ require __DIR__ . '/includes/header.php';
 
 <script>
 window.PH_AUTH_MESSAGES = <?= json_encode([
-    'validation'      => t_array($app, 'auth.validation'),
     'strength_levels' => t_array($app, 'auth.register.strength_levels'),
     'show_password'   => t($app, 'auth.show_password'),
     'hide_password'   => t($app, 'auth.hide_password'),

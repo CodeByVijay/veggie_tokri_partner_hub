@@ -1,8 +1,4 @@
-/**
- * Partner Hub V4 — Frontend-Only Auth & Password Strength UX (Phase 1)
- * Uses local jQuery cleanly for validation, password toggles,
- * password strength bar, and non-submitting demo confirmation states.
- */
+/* Partner Hub form feedback and password controls. */
 
 (function ($) {
     'use strict';
@@ -10,26 +6,6 @@
     if (!$) return;
 
     const msgs = window.PH_AUTH_MESSAGES || {};
-    const valMsgs = msgs.validation || {};
-
-    function setFieldError($input, message) {
-        const $group = $input.closest('.input-group');
-        const $container = $group.length ? $group.parent() : $input.parent();
-        const $feedback = $container.find('.invalid-feedback');
-
-        if (message) {
-            $input.addClass('is-invalid').removeClass('is-valid');
-            $feedback.text(message).show();
-        } else {
-            $input.removeClass('is-invalid').addClass('is-valid');
-            $feedback.text('').hide();
-        }
-    }
-
-    function clearFormValidation($form) {
-        $form.find('.is-invalid, .is-valid').removeClass('is-invalid is-valid');
-        $form.find('.invalid-feedback').text('').hide();
-    }
 
     function evaluatePasswordStrength(pass) {
         if (!pass || pass.length < 8) {
@@ -83,160 +59,27 @@
             $wrap.find('[data-strength-text]').text(val ? (levels[res.score] || levels[0]) : '—');
         });
 
-        // Demo form validation & submission simulation (zero data storage/transmission)
-        $('[data-demo-auth]').on('submit', function (e) {
-            e.preventDefault();
-            const $form = $(this);
-            const mode = $form.data('demo-auth');
-            let valid = true;
+        // The fragment is supplied by the email and stays out of HTTP request URLs.
+        const resetInput = document.getElementById('phResetToken');
+        const fragment = window.location.hash.match(/^#token=([a-f0-9]{64})$/);
+        if (resetInput && fragment) {
+            resetInput.value = fragment[1];
+            window.history.replaceState(null, '', window.location.pathname);
+        }
 
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-            const mobilePattern = /^\d{10}$/;
-
-            function checkEmail($el) {
-                const v = $.trim($el.val());
-                if (!v) {
-                    setFieldError($el, valMsgs.required || 'Required.');
-                    valid = false;
-                } else if (!emailPattern.test(v)) {
-                    setFieldError($el, valMsgs.invalid_email || 'Invalid email.');
-                    valid = false;
-                } else {
-                    setFieldError($el, '');
-                }
-            }
-
-            if (mode === 'login') {
-                checkEmail($('#loginEmail'));
-                const $pass = $('#loginPassword');
-                if (!($pass.val() || '').trim()) {
-                    setFieldError($pass, valMsgs.required || 'Required.');
-                    valid = false;
-                } else if ($pass.val().length < 8) {
-                    setFieldError($pass, valMsgs.password_min || 'Minimum 8 characters.');
-                    valid = false;
-                } else {
-                    setFieldError($pass, '');
-                }
-            } else if (mode === 'forgot') {
-                checkEmail($('#forgotEmail'));
-            } else if (mode === 'reset') {
-                const $p1 = $('#resetPassword');
-                const $p2 = $('#resetConfirmPassword');
-                if (($p1.val() || '').length < 8) {
-                    setFieldError($p1, valMsgs.password_min || 'Minimum 8 characters.');
-                    valid = false;
-                } else {
-                    setFieldError($p1, '');
-                }
-                if (!$p2.val() || $p2.val() !== $p1.val()) {
-                    setFieldError($p2, valMsgs.password_mismatch || 'Passwords do not match.');
-                    valid = false;
-                } else {
-                    setFieldError($p2, '');
-                }
-            } else if (mode === 'register') {
-                const $name = $('#regName');
-                if (!$.trim($name.val())) {
-                    setFieldError($name, valMsgs.required || 'Required.');
-                    valid = false;
-                } else {
-                    setFieldError($name, '');
-                }
-
-                const $mobile = $('#regMobile');
-                const digits = ($mobile.val() || '').replace(/\D/g, '');
-                if (!digits) {
-                    setFieldError($mobile, valMsgs.required || 'Required.');
-                    valid = false;
-                } else if (!mobilePattern.test(digits)) {
-                    setFieldError($mobile, valMsgs.invalid_mobile || 'Invalid 10-digit number.');
-                    valid = false;
-                } else {
-                    setFieldError($mobile, '');
-                }
-
-                checkEmail($('#regEmail'));
-
-                const $city = $('#regCity');
-                if (!$.trim($city.val())) {
-                    setFieldError($city, valMsgs.required || 'Required.');
-                    valid = false;
-                } else {
-                    setFieldError($city, '');
-                }
-
-                const $cat = $('#regCategory');
-                if (!$cat.val()) {
-                    setFieldError($cat, valMsgs.category_required || 'Please choose a category.');
-                    valid = false;
-                } else {
-                    setFieldError($cat, '');
-                }
-
-                const $p1 = $('#regPassword');
-                const $p2 = $('#regConfirmPassword');
-                if (($p1.val() || '').length < 8) {
-                    setFieldError($p1, valMsgs.password_min || 'Minimum 8 characters.');
-                    valid = false;
-                } else {
-                    setFieldError($p1, '');
-                }
-                if (!$p2.val() || $p2.val() !== $p1.val()) {
-                    setFieldError($p2, valMsgs.password_mismatch || 'Passwords do not match.');
-                    valid = false;
-                } else {
-                    setFieldError($p2, '');
-                }
-
-                const $terms = $('#regTerms');
-                if (!$terms.is(':checked')) {
-                    $terms.addClass('is-invalid');
-                    $terms.closest('.form-check').find('.invalid-feedback').text(valMsgs.terms_required || 'Required.').show();
-                    valid = false;
-                } else {
-                    $terms.removeClass('is-invalid');
-                    $terms.closest('.form-check').find('.invalid-feedback').text('').hide();
-                }
-            }
-
-            if (!valid) {
-                const $firstInvalid = $form.find('.is-invalid').first();
-                if ($firstInvalid.length) $firstInvalid.trigger('focus');
-                return;
-            }
-
-            const $btn = $form.find('[data-submit-btn]');
-            $btn.prop('disabled', true);
-            $btn.find('[data-spinner]').removeClass('d-none');
-            if (msgs.submitting_text) {
-                $btn.find('[data-btn-text]').text(msgs.submitting_text);
-            }
-
-            window.setTimeout(() => {
-                $btn.prop('disabled', false);
-                $btn.find('[data-spinner]').addClass('d-none');
-                if (msgs.submit_text) {
-                    $btn.find('[data-btn-text]').text(msgs.submit_text);
-                }
-                $form.addClass('d-none');
-                const $success = $('#phAuthSuccessBox').removeClass('d-none');
-                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (window.gsap && !reduced && $success.length) {
-                    window.gsap.fromTo($success[0], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out' });
-                }
-            }, 400);
+        $('[data-auth-form]').on('submit', function () {
+            const $button = $(this).find('[data-submit-btn]');
+            $button.prop('disabled', true);
+            $button.find('[data-spinner]').removeClass('d-none');
+            $button.find('[data-btn-text]').text(msgs.submitting_text || 'Submitting…');
         });
 
-        $(document).on('click', '[data-demo-reset]', function () {
-            const $form = $('[data-demo-auth]');
-            if (!$form.length) return;
-            $form[0].reset();
-            clearFormValidation($form);
-            $('[data-strength-bar]').css('width', '0%');
-            $('[data-strength-text]').text('—');
-            $('#phAuthSuccessBox').addClass('d-none');
-            $form.removeClass('d-none');
+        $(window).on('pageshow', function (event) {
+            if (!event.originalEvent || !event.originalEvent.persisted) return;
+            const $button = $('[data-auth-form] [data-submit-btn]');
+            $button.prop('disabled', false);
+            $button.find('[data-spinner]').addClass('d-none');
+            $button.find('[data-btn-text]').text(msgs.submit_text);
         });
     });
 })(window.jQuery);
