@@ -10,6 +10,8 @@ $hasSocial = $creator['instagram'] !== '' || $creator['youtube'] !== '' || $crea
 $assignedCoupon = trim((string) ($creator['coupon_code'] ?? ''));
 $assignedLink = trim((string) ($creator['referral_link'] ?? ''));
 $membershipName = trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator['plan_name'] : 'Basic Plan (Free)';
+$salesSummary = $creator['sales_summary'] ?? ['total_orders' => 0, 'delivered_orders' => 0];
+$recentOrders = ph_portal_attributed_orders(ph_database(), (string) $creator['id'], 5);
 
 $onboarding = [
     ['title' => 'Partner application approved', 'done' => true, 'href' => 'profile.php', 'label' => 'View account'],
@@ -57,15 +59,15 @@ require __DIR__ . '/../includes/portal/header.php';
         <div class="col-6 col-xl-3">
             <div class="ph-stat-card h-100">
                 <span class="ph-stat-label">Total Referred Orders</span>
-                <div class="ph-stat-value">0</div>
-                <span class="small ph-muted-text">No orders recorded yet</span>
+                <div class="ph-stat-value"><?= (int) ($salesSummary['total_orders'] ?? 0) ?></div>
+                <span class="small ph-muted-text"><?= (int) ($salesSummary['total_orders'] ?? 0) > 0 ? 'Attributed via coupon or link' : 'No orders recorded yet' ?></span>
             </div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="ph-stat-card h-100">
                 <span class="ph-stat-label">Successful Referrals</span>
-                <div class="ph-stat-value">0</div>
-                <span class="small ph-muted-text">Verified delivered orders</span>
+                <div class="ph-stat-value"><?= (int) ($salesSummary['delivered_orders'] ?? 0) ?></div>
+                <span class="small ph-muted-text">Delivered attributed orders</span>
             </div>
         </div>
         <div class="col-6 col-xl-3">
@@ -136,7 +138,32 @@ require __DIR__ . '/../includes/portal/header.php';
                 <h2 class="h5 fw-bold mb-0">Recent Sales</h2>
                 <a href="sales.php" class="small fw-bold ph-violet-ink text-decoration-none">View all &rarr;</a>
             </div>
-            <?= ph_portal_empty_state('shopping-bag', 'No referred sales yet', 'Eligible orders attributed to your coupon or referral link will appear here.', 'Go to My Sales', 'sales.php') ?>
+            <?php if ($recentOrders !== []): ?>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="small ph-muted-text">
+                                <th>Order #</th>
+                                <th>Source</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            <?php foreach ($recentOrders as $ord): ?>
+                                <tr>
+                                    <td class="fw-semibold"><?= e((string) $ord['order_number']) ?></td>
+                                    <td><?= e(ucfirst((string) $ord['attribution_source'])) ?></td>
+                                    <td><?= e($currency) ?><?= e(number_format((float) $ord['grand_total'], 2)) ?></td>
+                                    <td><?= e(ucfirst((string) $ord['order_status'])) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <?= ph_portal_empty_state('shopping-bag', 'No referred sales yet', 'Eligible orders attributed to your coupon or referral link will appear here.', 'Go to My Sales', 'sales.php') ?>
+            <?php endif; ?>
         </section>
     </div>
 

@@ -5,7 +5,9 @@ require_once __DIR__ . '/../includes/portal/components.php';
 
 $portalApp = ph_portal_bootstrap('coupons', 'My Coupon', 'Your assigned promotional coupon code and usage conditions');
 $creator = $portalApp['portal']['creator'];
+$currency = $portalApp['config']['platform']['currency']['symbol'] ?? '₹';
 $assignedCoupon = trim((string) ($creator['coupon_code'] ?? ''));
+$details = is_array($creator['coupon_details'] ?? null) ? $creator['coupon_details'] : null;
 
 require __DIR__ . '/../includes/portal/header.php';
 ?>
@@ -14,11 +16,17 @@ require __DIR__ . '/../includes/portal/header.php';
     <div class="col-lg-7">
         <section class="ph-portal-card h-100">
             <h2 class="h5 fw-bold mb-3">Assigned Promotional Coupon</h2>
-            <?php if ($assignedCoupon !== ''): ?>
+            <?php if ($assignedCoupon !== '' && $details !== null):
+                $discText = ($details['discount_type'] ?? '') === 'percent'
+                    ? ((float) $details['discount_value'] . '% OFF')
+                    : ($currency . number_format((float) $details['discount_value'], 0) . ' OFF');
+                $isActive = !empty($details['is_active']);
+            ?>
                 <div class="p-4 rounded-4 border bg-light mb-3 text-center">
                     <div class="small ph-muted-text mb-1">Personal Coupon Code</div>
                     <div class="display-6 fw-bold mb-2"><?= e($assignedCoupon) ?></div>
-                    <span class="ph-badge-lime-ink">Active</span>
+                    <div class="fw-semibold mb-2"><?= e($discText) ?></div>
+                    <span class="ph-badge-lime-ink"><?= $isActive ? 'Active' : 'Inactive' ?></span>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>">
@@ -39,10 +47,27 @@ require __DIR__ . '/../includes/portal/header.php';
     <div class="col-lg-5">
         <section class="ph-portal-card h-100">
             <h2 class="h5 fw-bold mb-3">Coupon Conditions &amp; Availability</h2>
+            <?php if ($details !== null): ?>
+                <ul class="small mb-3 ps-3 d-flex flex-column gap-2">
+                    <li><strong>Discount:</strong> <?= ($details['discount_type'] ?? '') === 'percent' ? e((float) $details['discount_value'] . '%') : e($currency . number_format((float) $details['discount_value'], 2)) ?></li>
+                    <li><strong>Minimum Cart:</strong> <?= $details['min_cart_value'] !== null ? e($currency . number_format((float) $details['min_cart_value'], 0)) : 'No minimum' ?></li>
+                    <?php if ($details['max_discount'] !== null): ?>
+                        <li><strong>Maximum Discount:</strong> <?= e($currency . number_format((float) $details['max_discount'], 0)) ?></li>
+                    <?php endif; ?>
+                    <li><strong>Validity:</strong>
+                        <?= !empty($details['starts_at']) ? e((string) $details['starts_at']) : 'Immediate' ?>
+                        to
+                        <?= !empty($details['ends_at']) ? e((string) $details['ends_at']) : 'No expiry' ?>
+                    </li>
+                    <?php if (!empty($details['first_order_only'])): ?>
+                        <li><strong>Eligibility:</strong> Customer first order only</li>
+                    <?php endif; ?>
+                </ul>
+            <?php endif; ?>
             <ul class="small ph-muted-text mb-0 ps-3 d-flex flex-column gap-2">
                 <li>Coupon codes are assigned centrally and cannot be edited by partners.</li>
                 <li>Share your coupon in your own Reels, Stories, WhatsApp messages, and posts once assigned.</li>
-                <li>Only eligible, delivered, non-cancelled orders using your valid coupon qualify for attribution.</li>
+                <li>Partners cannot use their own coupon for self-purchases.</li>
             </ul>
         </section>
     </div>

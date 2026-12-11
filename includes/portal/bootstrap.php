@@ -42,6 +42,12 @@ function ph_portal_bootstrap(string $pageId, string $pageTitle, string $pageSubt
 
     $creator['initials'] = ph_creator_initials($creator['full_name']);
     $creator['category_label'] = $public['who_can_join']['categories'][$creator['category']]['title'] ?? 'Creator';
+    $assets = ph_portal_partner_assets(ph_database(), (string) $creator['id']);
+    $creator['coupon_code'] = $assets['coupon_code'];
+    $creator['coupon_details'] = $assets['coupon_details'];
+    $creator['referral_code'] = $assets['referral_code'];
+    $creator['referral_link'] = $assets['referral_link'];
+    $creator['sales_summary'] = $assets['sales_summary'];
     $portal['creator'] = $creator;
 
     return [
@@ -100,4 +106,110 @@ function ph_feature_mode(string $key, array $rule, string $status, bool $integra
 
     $allowed = $rule['creator_allowed'] ?? $rule['plan_allowed'] ?? 0;
     return (string) $allowed === '1' ? 'enabled' : 'disabled';
+}
+
+function ph_step_b_tables_ready(PDO $pdo): bool
+{
+    static $ready = null;
+    if ($ready !== null) {
+        return $ready;
+    }
+    try {
+        $stmt = $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME IN ('partner_coupon_assignments', 'partner_referral_links', 'partner_order_attributions')"
+        );
+        $ready = ((int) $stmt->fetchColumn()) === 3;
+    } catch (Throwable $e) {
+        $ready = false;
+    }
+    return $ready;
+}
+
+function ph_portal_partner_assets(PDO $pdo, string $creatorId): array
+{
+    $out = [
+        'coupon_code' => '',
+        'coupon_details' => null,
+        'referral_code' => '',
+        'referral_link' => '',
+        'sales_summary' => ['total_orders' => 0, 'delivered_orders' => 0],
+    ];
+    if (!ph_step_b_tables_ready($pdo)) {
+        return $out;
+    }
+
+    $cStmt = $pdo->prepare(
+        'SELECT cp.code, cp.discount_type, cp.discount_value, cp.min_cart_value, cp.max_discount,
+                cp.usage_limit, cp.used_count, cp.per_customer_limit, cp.starts_at, cp.ends_at,
+                cp.is_active, cp.first_order_only
+         FROM partner_coupon_assignments pca
+         INNER JOIN coupons cp ON cp.id = pca.coupon_id
+         WHERE pca.creator_id = ? AND pca.is_active = 1
+         LIMIT 1'
+    );
+    $cStmt->execute([$creatorId]);
+    $coupon = $cStmt->fetch(PDO::FETCH_ASSOC);
+    if ($coupon) {
+        $out['coupon_code'] = (string) $coupon['code'];
+        $out['coupon_details'] = $coupon;
+    }
+
+    $rStmt = $pdo->prepare(
+        'SELECT referral_code FROM partner_referral_links WHERE creator_id = ? AND is_active = 1 LIMIT 1'
+    );
+    $rStmt->execute([$creatorId]);
+    $refCode = (string) ($rStmt->fetchColumn() ?: '');
+    if ($refCode !== '') {
+        $out['referral_code'] = $refCode;
+        $urlStmt = $pdo->query(
+            "SELECT setting_value FROM partner_settings WHERE setting_key = 'storefront_canonical_url' LIMIT 1"
+        );
+        $baseUrl = rtrim(trim((string) ($urlStmt->fetchColumn() ?: '')), '/');
+        $out['referral_link'] = $baseUrl !== '' ? ($baseUrl . '/?ref=' . rawurlencode($refCode)) : ('/?ref=' . rawurlencode($refCode));
+    }
+
+    $sStmt = $pdo->prepare(
+        "SELECT COUNT(*) AS total_orders,
+                SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN 1 ELSE 0 END) AS delivered_orders
+         FROM partner_order_attributions poa
+         INNER JOIN orders o ON o.id = poa.order_id
+         WHERE poa.creator_id = ?"
+    );
+    $sStmt->execute([$creatorId]);
+    $sRow = $sStmt->fetch(PDO::FETCH_ASSOC);
+    if ($sRow) {
+        $out['sales_summary'] = [
+            'total_orders' => (int) ($sRow['total_orders'] ?? 0),
+            'delivered_orders' => (int) ($sRow['delivered_orders'] ?? 0),
+        ];
+    }
+
+    return $out;
+}
+
+/**
+ * Strictly scoped to authenticated creator ID. Never selects customer PII.
+ */
+function ph_portal_attributed_orders(PDO $pdo, string $creatorId, int $limit = 50): array
+{
+    if (!ph_step_b_tables_ready($pdo)) {
+        return [];
+    }
+    $stmt = $pdo->prepare(
+        'SELECT poa.attribution_source, poa.coupon_code_snapshot, poa.referral_code_snapshot,
+                poa.attributed_at,
+                o.order_number, o.grand_total, o.payment_status, o.status AS order_status, o.placed_at
+         FROM partner_order_attributions poa
+         INNER JOIN orders o ON o.id = poa.order_id
+         WHERE poa.creator_id = ?
+         ORDER BY o.placed_at DESC, poa.order_id DESC
+         LIMIT ?'
+    );
+    $stmt->bindValue(1, $creatorId);
+    $stmt->bindValue(2, max(1, min(100, $limit)), PDO::PARAM_INT);
+    $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    return is_array($rows) ? $rows : [];
 }
