@@ -245,6 +245,16 @@ function ph_portal_attributed_orders(PDO $pdo, string $creatorId, int $limit = 5
     if (!ph_step_b_tables_ready($pdo)) {
         return [];
     }
+    $hasRefundItems = false;
+    try {
+        $hasRefundItems = (bool) $pdo->query("SHOW TABLES LIKE 'refund_request_items'")->fetchColumn();
+    } catch (Throwable $e) {
+        $hasRefundItems = false;
+    }
+    $refundSub = $hasRefundItems
+        ? ", COALESCE((SELECT SUM(ROUND(rri.amount_inr * 100)) FROM refund_request_items rri INNER JOIN refund_requests rr ON rr.id = rri.refund_request_id WHERE rr.order_id = o.id AND LOWER(rr.status) = 'refunded'), 0) AS confirmed_refund_paise"
+        : ', 0 AS confirmed_refund_paise';
+
     $hasComm = ph_step_c_tables_ready($pdo);
     $commSelect = $hasComm
         ? ', pc.eligible_amount_paise, pc.rate_percent, pc.commission_paise, pc.reversed_paise, pc.status AS commission_status'
@@ -253,7 +263,7 @@ function ph_portal_attributed_orders(PDO $pdo, string $creatorId, int $limit = 5
     $stmt = $pdo->prepare(
         "SELECT poa.attribution_source, poa.coupon_code_snapshot, poa.referral_code_snapshot,
                 poa.attributed_at,
-                o.order_number, o.grand_total, o.payment_status, o.status AS order_status, o.placed_at{$commSelect}
+                o.order_number, o.subtotal, o.discount_total, o.grand_total, o.payment_status, o.status AS order_status, o.placed_at{$refundSub}{$commSelect}
          FROM partner_order_attributions poa
          INNER JOIN orders o ON o.id = poa.order_id{$commJoin}
          WHERE poa.creator_id = ?
@@ -264,7 +274,23 @@ function ph_portal_attributed_orders(PDO $pdo, string $creatorId, int $limit = 5
     $stmt->bindValue(2, max(1, min(100, $limit)), PDO::PARAM_INT);
     $stmt->execute();
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    return is_array($rows) ? $rows : [];
+    if (!is_array($rows)) {
+        return [];
+    }
+    foreach ($rows as &$r) {
+        $ost = strtolower(trim((string) ($r['order_status'] ?? '')));
+        $pst = strtolower(trim((string) ($r['payment_status'] ?? '')));
+        if ($ost === 'cancelled' || $ost === 'refunded' || $pst === 'refunded') {
+            $r['net_product_sales_paise'] = 0;
+        } else {
+            $basePaise = max(0, (int) round(((float) ($r['subtotal'] ?? 0) - (float) ($r['discount_total'] ?? 0)) * 100));
+            $refPaise = max(0, (int) ($r['confirmed_refund_paise'] ?? 0));
+            $r['net_product_sales_paise'] = max(0, $basePaise - $refPaise);
+        }
+    }
+    unset($r);
+
+    return $rows;
 }
 
 function ph_paise_to_inr(int $paise): string
@@ -302,15 +328,19 @@ function ph_portal_financial_summary(PDO $pdo, string $creatorId, bool $forUpdat
         'reserved_paise' => 0,
         'paid_paise' => 0,
         'adjustments_paise' => 0,
+        'reversed_total_paise' => 0,
+        'commission_enabled' => false,
+        'holding_days' => 7,
         'payout_enabled' => false,
         'min_withdrawal_paise' => 20000,
+        'payout_processing_days' => '',
     ];
     if (!ph_step_c_tables_ready($pdo)) {
         return $out;
     }
     $lock = $forUpdate ? ' FOR UPDATE' : '';
     $cStmt = $pdo->prepare(
-        "SELECT status, GREATEST(0, commission_paise - reversed_paise) AS net_paise
+        "SELECT status, reversed_paise, GREATEST(0, commission_paise - reversed_paise) AS net_paise
          FROM partner_commissions WHERE creator_id = ?$lock"
     );
     $cStmt->execute([$creatorId]);
@@ -318,6 +348,7 @@ function ph_portal_financial_summary(PDO $pdo, string $creatorId, bool $forUpdat
     while ($row = $cStmt->fetch(PDO::FETCH_ASSOC)) {
         $st = (string) ($row['status'] ?? '');
         $net = (int) ($row['net_paise'] ?? 0);
+        $out['reversed_total_paise'] += max(0, (int) ($row['reversed_paise'] ?? 0));
         if ($st === 'pending') {
             $out['pending_paise'] += $net;
         } elseif ($st === 'on_hold') {
@@ -351,11 +382,134 @@ function ph_portal_financial_summary(PDO $pdo, string $creatorId, bool $forUpdat
 
     $sRows = $pdo->query(
         "SELECT setting_key, setting_value FROM partner_settings
-         WHERE setting_key IN ('payout_enabled', 'min_withdrawal_inr')"
+         WHERE setting_key IN ('commission_enabled', 'commission_holding_days', 'payout_enabled', 'min_withdrawal_inr', 'payout_processing_days')"
     )->fetchAll(PDO::FETCH_KEY_PAIR);
+    $out['commission_enabled'] = trim((string) ($sRows['commission_enabled'] ?? '0')) === '1';
+    $out['holding_days'] = max(0, (int) ($sRows['commission_holding_days'] ?? 7));
     $out['payout_enabled'] = trim((string) ($sRows['payout_enabled'] ?? '0')) === '1';
     $minInr = (float) ($sRows['min_withdrawal_inr'] ?? 200);
     $out['min_withdrawal_paise'] = max(100, (int) round($minInr * 100));
+    $out['payout_processing_days'] = trim((string) ($sRows['payout_processing_days'] ?? ''));
+
+    return $out;
+}
+
+function ph_utc_to_ist(?string $utc, string $format = 'd M Y, h:i A \I\S\T'): string
+{
+    if ($utc === null || trim($utc) === '') {
+        return '—';
+    }
+    try {
+        return (new DateTimeImmutable($utc, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone('Asia/Kolkata'))
+            ->format($format);
+    } catch (Throwable $e) {
+        return $utc;
+    }
+}
+
+/**
+ * Upcoming commission release schedule strictly scoped to authenticated creatorId.
+ *
+ * @return array{
+ *   next_release: ?array<string, mixed>,
+ *   grouped_dates: list<array<string, mixed>>,
+ *   order_rows: list<array<string, mixed>>
+ * }
+ */
+function ph_portal_release_schedule(PDO $pdo, string $creatorId): array
+{
+    $out = ['next_release' => null, 'grouped_dates' => [], 'order_rows' => []];
+    if (!ph_step_c_tables_ready($pdo)) {
+        return $out;
+    }
+    $hasReviewCol = (int) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'partner_commissions' AND COLUMN_NAME = 'refund_review_required'"
+    )->fetchColumn() > 0;
+    $revCol = $hasReviewCol ? 'pc.refund_review_required' : '0 AS refund_review_required';
+
+    $stmt = $pdo->prepare(
+        "SELECT pc.id, pc.status, pc.commission_paise, pc.reversed_paise, pc.holding_ends_at,
+                {$revCol}, o.order_number, o.status AS order_status
+         FROM partner_commissions pc
+         INNER JOIN orders o ON o.id = pc.order_id
+         WHERE pc.creator_id = ?
+           AND pc.status IN ('pending', 'on_hold')
+           AND (pc.commission_paise - pc.reversed_paise) > 0
+         ORDER BY (pc.holding_ends_at IS NULL) ASC, pc.holding_ends_at ASC, pc.id ASC"
+    );
+    $stmt->execute([$creatorId]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    $nowTs = time();
+    $grouped = [];
+    $tzUtc = new DateTimeZone('UTC');
+    $tzIst = new DateTimeZone('Asia/Kolkata');
+
+    foreach ($rows as $r) {
+        $netPaise = max(0, (int) $r['commission_paise'] - (int) $r['reversed_paise']);
+        $st = (string) $r['status'];
+        $reviewReq = !empty($r['refund_review_required']);
+        $holdUtc = isset($r['holding_ends_at']) ? trim((string) $r['holding_ends_at']) : '';
+
+        $releaseLabel = 'Pending delivery — eligible after delivery';
+        $releaseEpoch = null;
+        $awaitingCron = false;
+
+        if ($reviewReq) {
+            $releaseLabel = 'Held — Refund / Manual Review';
+        } elseif ($st === 'on_hold' && $holdUtc !== '') {
+            $epoch = (int) strtotime($holdUtc . ' UTC');
+            $releaseEpoch = $epoch;
+            if ($epoch <= $nowTs) {
+                $awaitingCron = true;
+                $releaseLabel = 'Awaiting Release Processing';
+            } else {
+                $releaseLabel = ph_utc_to_ist($holdUtc);
+            }
+
+            $istDateKey = (new DateTimeImmutable($holdUtc, $tzUtc))->setTimezone($tzIst)->format('Y-m-d');
+            $istDateLabel = (new DateTimeImmutable($holdUtc, $tzUtc))->setTimezone($tzIst)->format('d M Y');
+            if (!isset($grouped[$istDateKey])) {
+                $grouped[$istDateKey] = [
+                    'date_key' => $istDateKey,
+                    'date_label' => $istDateLabel,
+                    'orders_count' => 0,
+                    'amount_paise' => 0,
+                    'awaiting_processing' => $awaitingCron,
+                ];
+            }
+            $grouped[$istDateKey]['orders_count']++;
+            $grouped[$istDateKey]['amount_paise'] += $netPaise;
+            if ($awaitingCron) {
+                $grouped[$istDateKey]['awaiting_processing'] = true;
+            }
+
+            if ($out['next_release'] === null) {
+                $out['next_release'] = [
+                    'amount_paise' => $netPaise,
+                    'release_ist' => $releaseLabel,
+                    'release_epoch' => $epoch,
+                    'awaiting_processing' => $awaitingCron,
+                    'orders_count' => 1,
+                ];
+            } elseif ((int) $out['next_release']['release_epoch'] === $epoch) {
+                $out['next_release']['amount_paise'] += $netPaise;
+                $out['next_release']['orders_count']++;
+            }
+        }
+
+        $out['order_rows'][] = [
+            'order_number' => (string) $r['order_number'],
+            'order_status' => ucwords(str_replace('_', ' ', (string) $r['order_status'])),
+            'commission_status' => $reviewReq ? 'Under Review' : ($st === 'pending' ? 'Pending Delivery' : ($awaitingCron ? 'Awaiting Release Processing' : 'On Hold')),
+            'net_commission_paise' => $netPaise,
+            'release_label' => $releaseLabel,
+        ];
+    }
+
+    $out['grouped_dates'] = array_values($grouped);
 
     return $out;
 }
@@ -387,8 +541,8 @@ function ph_portal_payout_history(PDO $pdo, string $creatorId, int $limit = 50):
         return [];
     }
     $stmt = $pdo->prepare(
-        'SELECT request_number, amount_paise, payment_method, status, transaction_reference, paid_date,
-                rejection_reason, requested_at
+        'SELECT request_number, amount_paise, payment_method, payout_snapshot_json, status,
+                transaction_reference, paid_date, paid_at, reviewed_at, rejection_reason, requested_at
          FROM partner_payout_requests
          WHERE creator_id = ?
          ORDER BY requested_at DESC, id DESC

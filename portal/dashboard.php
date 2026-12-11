@@ -17,6 +17,7 @@ $membershipName = trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator
 $salesSummary = $creator['sales_summary'] ?? ['total_orders' => 0, 'delivered_orders' => 0];
 $recentOrders = ph_portal_attributed_orders(ph_database(), (string) $creator['id'], 5);
 $finSummary = ph_portal_financial_summary(ph_database(), (string) $creator['id']);
+$relSchedule = ph_portal_release_schedule(ph_database(), (string) $creator['id']);
 
 $onboarding = [
     ['title' => 'Partner application approved', 'done' => true, 'href' => 'profile.php', 'label' => 'View account'],
@@ -85,16 +86,22 @@ require __DIR__ . '/../includes/portal/header.php';
         </div>
         <div class="col-6 col-xl-3">
             <div class="ph-stat-card h-100">
-                <span class="ph-stat-label">Pending &amp; On-Hold</span>
+                <span class="ph-stat-label">Pending &amp; Hold Release</span>
                 <div class="ph-stat-value"><?= e($currency) ?><?= e(ph_paise_to_inr((int) $finSummary['pending_paise'] + (int) $finSummary['on_hold_paise'])) ?></div>
-                <span class="small ph-muted-text">Awaiting delivery or holding period</span>
+                <span class="small ph-muted-text">
+                    <?php if (!empty($relSchedule['next_release'])): ?>
+                        Next release: <?= e($currency) ?><?= e(ph_paise_to_inr((int) $relSchedule['next_release']['amount_paise'])) ?> (<?= e((string) $relSchedule['next_release']['release_ist']) ?>)
+                    <?php else: ?>
+                        Awaiting delivery or holding period
+                    <?php endif; ?>
+                </span>
             </div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="ph-stat-card h-100">
-                <span class="ph-stat-label">Available Earnings</span>
+                <span class="ph-stat-label">Available for Withdrawal</span>
                 <div class="ph-stat-value"><?= e($currency) ?><?= e(ph_paise_to_inr((int) $finSummary['available_paise'])) ?></div>
-                <span class="small ph-muted-text"><a href="earnings.php" class="ph-violet-ink text-decoration-none fw-semibold">View earnings &rarr;</a></span>
+                <span class="small ph-muted-text"><a href="earnings.php" class="ph-violet-ink text-decoration-none fw-semibold">Release schedule &amp; earnings &rarr;</a></span>
             </div>
         </div>
     </div>
@@ -164,7 +171,7 @@ require __DIR__ . '/../includes/portal/header.php';
                             <tr class="small ph-muted-text">
                                 <th>Order #</th>
                                 <th>Source</th>
-                                <th>Amount</th>
+                                <th>Net Sales</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -173,7 +180,7 @@ require __DIR__ . '/../includes/portal/header.php';
                                 <tr>
                                     <td class="fw-semibold"><?= e((string) $ord['order_number']) ?></td>
                                     <td><?= e(ucfirst((string) $ord['attribution_source'])) ?></td>
-                                    <td><?= e($currency) ?><?= e(number_format((float) $ord['grand_total'], 2)) ?></td>
+                                    <td><?= e($currency) ?><?= e(ph_paise_to_inr((int) ($ord['net_product_sales_paise'] ?? 0))) ?></td>
                                     <td><?= e(ucfirst((string) $ord['order_status'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>

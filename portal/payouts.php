@@ -39,8 +39,13 @@ require __DIR__ . '/../includes/auth_feedback.php';
             <h2 class="h5 fw-bold mb-2">Available Balance</h2>
             <div class="display-6 fw-bold mb-1"><?= e($currency) ?><?= e(ph_paise_to_inr($fin['available_paise'])) ?></div>
             <p class="small ph-muted-text mb-3">
-                Reserved in pending/approved requests: <?= e($currency) ?><?= e(ph_paise_to_inr($fin['reserved_paise'])) ?>
-                · Total paid: <?= e($currency) ?><?= e(ph_paise_to_inr($fin['paid_paise'])) ?>
+                Withdrawal in progress: <?= e($currency) ?><?= e(ph_paise_to_inr($fin['reserved_paise'])) ?>
+                &middot; Total withdrawn: <?= e($currency) ?><?= e(ph_paise_to_inr($fin['paid_paise'])) ?><br>
+                Minimum withdrawal: <?= e($currency) ?><?= e(ph_paise_to_inr($fin['min_withdrawal_paise'])) ?>
+                &middot; Holding period: <?= (int) $fin['holding_days'] ?> day(s)
+                <?php if (!empty($fin['payout_processing_days'])): ?>
+                    &middot; Processing timeframe: <?= e((string) $fin['payout_processing_days']) ?> business day(s)
+                <?php endif; ?>
             </p>
 
             <?php if (!$fin['payout_enabled']): ?>
@@ -83,21 +88,42 @@ require __DIR__ . '/../includes/auth_feedback.php';
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr class="small ph-muted-text">
-                                <th>Request #</th>
+                                <th>Request # &amp; Requested (IST)</th>
                                 <th>Amount</th>
-                                <th>Method</th>
-                                <th>Status</th>
-                                <th>Reference</th>
+                                <th>Destination</th>
+                                <th>Status &amp; Timeline</th>
                             </tr>
                         </thead>
                         <tbody class="small">
-                            <?php foreach ($payouts as $p): ?>
+                            <?php foreach ($payouts as $p):
+                                $snap = json_decode((string) ($p['payout_snapshot_json'] ?? ''), true);
+                                $dest = $p['payment_method'] === 'upi'
+                                    ? ('UPI: ' . (string) ($snap['upi_id'] ?? 'Saved UPI'))
+                                    : ('Bank: ' . (string) ($snap['account_number_masked'] ?? 'Saved Bank'));
+                                $st = strtolower((string) ($p['status'] ?? 'pending'));
+                                $timeline = ['Requested: ' . ph_utc_to_ist((string) ($p['requested_at'] ?? ''))];
+                                if (!empty($p['reviewed_at'])) {
+                                    $revLabel = $st === 'rejected' ? 'Rejected' : 'Approved';
+                                    $timeline[] = $revLabel . ': ' . ph_utc_to_ist((string) $p['reviewed_at']);
+                                }
+                                if ($st === 'paid') {
+                                    $paidWhen = !empty($p['paid_at']) ? ph_utc_to_ist((string) $p['paid_at']) : (string) ($p['paid_date'] ?? '');
+                                    $timeline[] = 'Paid: ' . $paidWhen . (!empty($p['transaction_reference']) ? (' (Ref: ' . (string) $p['transaction_reference'] . ')') : '');
+                                } elseif ($st === 'rejected' && !empty($p['rejection_reason'])) {
+                                    $timeline[] = 'Reason: ' . (string) $p['rejection_reason'];
+                                }
+                            ?>
                                 <tr>
-                                    <td class="font-monospace fw-semibold"><?= e((string) $p['request_number']) ?></td>
-                                    <td><?= e($currency) ?><?= e(ph_paise_to_inr((int) $p['amount_paise'])) ?></td>
-                                    <td><?= e($p['payment_method'] === 'upi' ? 'UPI' : 'Bank') ?></td>
-                                    <td><?= e(ucfirst((string) $p['status'])) ?></td>
-                                    <td><?= e((string) ($p['transaction_reference'] ?? ($p['rejection_reason'] ?? '—'))) ?></td>
+                                    <td>
+                                        <div class="font-monospace fw-semibold"><?= e((string) $p['request_number']) ?></div>
+                                        <div class="ph-muted-text"><?= e(ph_utc_to_ist((string) ($p['requested_at'] ?? ''))) ?></div>
+                                    </td>
+                                    <td class="fw-bold"><?= e($currency) ?><?= e(ph_paise_to_inr((int) $p['amount_paise'])) ?></td>
+                                    <td><?= e($dest) ?></td>
+                                    <td>
+                                        <div class="fw-semibold mb-1"><?= e(ucfirst($st)) ?></div>
+                                        <div class="ph-muted-text"><?= e(implode(' · ', $timeline)) ?></div>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

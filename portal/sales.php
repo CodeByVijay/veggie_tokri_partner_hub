@@ -28,7 +28,7 @@ require __DIR__ . '/../includes/portal/header.php';
                         <th>Date</th>
                         <th>Source</th>
                         <th>Code / Link</th>
-                        <th>Amount</th>
+                        <th>Net Product Sales</th>
                         <th>Eligible</th>
                         <th>Rate</th>
                         <th>Commission</th>
@@ -50,7 +50,7 @@ require __DIR__ . '/../includes/portal/header.php';
                             <td><?= e((string) ($ord['placed_at'] ?? $ord['attributed_at'])) ?></td>
                             <td><?= e(ucfirst((string) $ord['attribution_source'])) ?></td>
                             <td class="font-monospace"><?= e($codeUsed) ?></td>
-                            <td><?= e($currency) ?><?= e(number_format((float) $ord['grand_total'], 2)) ?></td>
+                            <td><?= e($currency) ?><?= e(ph_paise_to_inr((int) ($ord['net_product_sales_paise'] ?? 0))) ?></td>
                             <td><?= $ord['eligible_amount_paise'] !== null ? e($currency . ph_paise_to_inr((int) $ord['eligible_amount_paise'])) : '—' ?></td>
                             <td><?= $ord['rate_percent'] !== null ? e(number_format((float) $ord['rate_percent'], 2) . '%') : '—' ?></td>
                             <td class="fw-semibold"><?= $hasComm ? e($currency . ph_paise_to_inr($netCommPaise)) : '—' ?></td>
