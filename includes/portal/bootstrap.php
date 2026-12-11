@@ -44,6 +44,7 @@ function ph_portal_bootstrap(string $pageId, string $pageTitle, string $pageSubt
     $creator['category_label'] = $public['who_can_join']['categories'][$creator['category']]['title'] ?? 'Creator';
     $assets = ph_portal_partner_assets(ph_database(), (string) $creator['id']);
     $creator['coupon_code'] = $assets['coupon_code'];
+    $creator['coupon_is_active'] = $assets['coupon_is_active'];
     $creator['coupon_details'] = $assets['coupon_details'];
     $creator['referral_code'] = $assets['referral_code'];
     $creator['referral_link'] = $assets['referral_link'];
@@ -131,6 +132,7 @@ function ph_portal_partner_assets(PDO $pdo, string $creatorId): array
 {
     $out = [
         'coupon_code' => '',
+        'coupon_is_active' => false,
         'coupon_details' => null,
         'referral_code' => '',
         'referral_link' => '',
@@ -152,7 +154,11 @@ function ph_portal_partner_assets(PDO $pdo, string $creatorId): array
     $cStmt->execute([$creatorId]);
     $coupon = $cStmt->fetch(PDO::FETCH_ASSOC);
     if ($coupon) {
+        $nowTs = time();
+        $startsOk = empty($coupon['starts_at']) || strtotime((string) $coupon['starts_at']) <= $nowTs;
+        $endsOk = empty($coupon['ends_at']) || strtotime((string) $coupon['ends_at']) >= $nowTs;
         $out['coupon_code'] = (string) $coupon['code'];
+        $out['coupon_is_active'] = !empty($coupon['is_active']) && $startsOk && $endsOk;
         $out['coupon_details'] = $coupon;
     }
 

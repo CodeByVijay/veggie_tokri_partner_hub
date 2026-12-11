@@ -8,6 +8,7 @@ $creator = $portalApp['portal']['creator'];
 $currency = $portalApp['config']['platform']['currency']['symbol'] ?? '₹';
 $hasSocial = $creator['instagram'] !== '' || $creator['youtube'] !== '' || $creator['social_details'] !== '';
 $assignedCoupon = trim((string) ($creator['coupon_code'] ?? ''));
+$couponIsActive = !empty($creator['coupon_is_active']);
 $assignedLink = trim((string) ($creator['referral_link'] ?? ''));
 $membershipName = trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator['plan_name'] : 'Basic Plan (Free)';
 $salesSummary = $creator['sales_summary'] ?? ['total_orders' => 0, 'delivered_orders' => 0];
@@ -96,7 +97,7 @@ require __DIR__ . '/../includes/portal/header.php';
                 <h2 class="h5 fw-bold mb-0">Personal Coupon</h2>
                 <a href="coupons.php" class="small fw-bold ph-violet-ink text-decoration-none">Details &rarr;</a>
             </div>
-            <?php if ($assignedCoupon !== ''): ?>
+            <?php if ($assignedCoupon !== '' && $couponIsActive): ?>
                 <div class="p-3 rounded-4 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
                     <span class="fw-bold fs-5"><?= e($assignedCoupon) ?></span>
                     <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>">
@@ -104,6 +105,12 @@ require __DIR__ . '/../includes/portal/header.php';
                         <span>Copy</span>
                     </button>
                 </div>
+            <?php elseif ($assignedCoupon !== ''): ?>
+                <div class="p-3 rounded-4 border bg-light mb-2 d-flex align-items-center justify-content-between gap-2">
+                    <span class="fw-bold fs-5"><?= e($assignedCoupon) ?></span>
+                    <span class="ph-badge-lavender-light">Activation Pending</span>
+                </div>
+                <p class="small ph-muted-text mb-0">Cannot be used or shared until activated by our team.</p>
             <?php else: ?>
                 <?= ph_portal_empty_state('ticket', 'Coupon not assigned yet', 'Your personal coupon code will appear here once assigned to your account.', 'Open My Coupon', 'coupons.php') ?>
             <?php endif; ?>
