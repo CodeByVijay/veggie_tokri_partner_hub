@@ -26,7 +26,7 @@ $yearDisplay = $currentYear > $startYear ? ($startYear . '–' . $currentYear) :
     <div class="container">
         <div class="row g-4 gy-5 pb-5">
             <div class="col-lg-4 col-md-6">
-                <a href="index.php#home" class="d-inline-block text-decoration-none mb-3" aria-label="<?= e($cfg['platform']['name']) ?>">
+                <a href="index.php#home" class="d-inline-block text-decoration-none mb-3" aria-label="<?= e(ph_portal_brand_name($cfg['platform']['name'])) ?>">
                     <?= ph_logo_svg('light') ?>
                 </a>
                 <p class="ph-footer-desc mb-3">

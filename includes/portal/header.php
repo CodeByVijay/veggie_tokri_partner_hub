@@ -19,9 +19,9 @@ $colors    = $cfg['colors'];
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title><?= e($pageTitle) ?> — <?= e($cfg['platform']['name']) ?> Creator Portal</title>
+    <title><?= e($pageTitle) ?> — <?= e(ph_portal_brand_name($cfg['platform']['name'])) ?> Creator Portal</title>
     <meta name="theme-color" content="<?= e($colors['midnight']) ?>">
-    <link rel="icon" type="image/svg+xml" href="<?= e(ph_asset_url($cfg['platform']['favicon'], $prefix)) ?>">
+    <link rel="icon" href="<?= e(ph_favicon_href($cfg['platform']['favicon'], $prefix)) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.min.css', $prefix)) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/theme.css', $prefix)) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/portal.css', $prefix)) ?>">
@@ -34,7 +34,7 @@ $colors    = $cfg['colors'];
     <aside class="ph-portal-sidebar d-none d-lg-flex flex-column" id="phPortalSidebar" aria-label="Creator Portal Navigation">
         <div class="ph-sidebar-head">
             <a href="dashboard.php" class="ph-sidebar-brand text-decoration-none">
-                <?= ph_logo_svg('light') ?>
+                <?= ph_logo_svg('light', $prefix) ?>
             </a>
             <button type="button"
                     class="ph-sidebar-collapse-btn"

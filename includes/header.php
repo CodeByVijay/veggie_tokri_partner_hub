@@ -37,10 +37,10 @@ $navDashLabel = ($navIsLoggedIn && ($navCreator['status'] ?? '') === 'active') ?
     <?php if ($pageKey === 'reset_password'): ?>
         <meta name="referrer" content="no-referrer">
     <?php endif; ?>
-    <title><?= e($pageTitle) ?></title>
+    <title><?= e(str_replace('Partner Hub', ph_portal_brand_name($cfg['platform']['name']), $pageTitle)) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
     <meta name="theme-color" content="<?= e($colors['midnight']) ?>">
-    <link rel="icon" type="image/svg+xml" href="<?= e(ph_asset_url($cfg['platform']['favicon'])) ?>">
+    <link rel="icon" href="<?= e(ph_favicon_href($cfg['platform']['favicon'])) ?>">
 
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/theme.css')) ?>">
@@ -79,7 +79,7 @@ $navDashLabel = ($navIsLoggedIn && ($navCreator['status'] ?? '') === 'active') ?
 <header class="ph-header sticky-top" id="siteHeader">
     <nav class="navbar navbar-expand-xl ph-navbar" aria-label="Primary navigation">
         <div class="container ph-nav-container">
-            <a class="navbar-brand ph-brand-link" href="index.php#home" aria-label="<?= e($cfg['platform']['name']) ?>">
+            <a class="navbar-brand ph-brand-link" href="index.php#home" aria-label="<?= e(ph_portal_brand_name($cfg['platform']['name'])) ?>">
                 <?= ph_logo_svg('dark') ?>
             </a>
 

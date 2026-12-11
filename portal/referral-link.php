@@ -24,12 +24,12 @@ require __DIR__ . '/../includes/portal/header.php';
                     <div class="fw-bold text-break" id="phAssignedReferralUrl"><?= e($assignedLink) ?></div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedLink) ?>">
+                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedLink) ?>" data-copy-success="Referral link copied">
                         <?= ph_icon('copy', 'ph-icon', 15) ?>
                         <span>Copy Referral Link</span>
                     </button>
                     <?php if ($shareMsg !== ''): ?>
-                        <button type="button" class="btn ph-btn-outline btn-sm" data-copy-text="<?= e($shareMsg) ?>">
+                        <button type="button" class="btn ph-btn-outline btn-sm" data-copy-text="<?= e($shareMsg) ?>" data-copy-success="Share message copied">
                             <?= ph_icon('copy', 'ph-icon', 15) ?>
                             <span>Copy Share Message</span>
                         </button>

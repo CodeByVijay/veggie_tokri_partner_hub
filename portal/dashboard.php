@@ -118,7 +118,7 @@ require __DIR__ . '/../includes/portal/header.php';
             <?php if ($assignedCoupon !== '' && $couponIsActive): ?>
                 <div class="p-3 rounded-4 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
                     <span class="fw-bold fs-5"><?= e($assignedCoupon) ?></span>
-                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>">
+                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>" data-copy-success="Coupon code copied">
                         <?= ph_icon('copy', 'ph-icon', 14) ?>
                         <span>Copy</span>
                     </button>
@@ -144,7 +144,7 @@ require __DIR__ . '/../includes/portal/header.php';
             <?php if ($assignedLink !== ''): ?>
                 <div class="p-3 rounded-4 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
                     <span class="small fw-semibold text-truncate"><?= e($assignedLink) ?></span>
-                    <button type="button" class="btn ph-btn-violet btn-sm flex-shrink-0" data-copy-text="<?= e($assignedLink) ?>">
+                    <button type="button" class="btn ph-btn-violet btn-sm flex-shrink-0" data-copy-text="<?= e($assignedLink) ?>" data-copy-success="Referral link copied">
                         <?= ph_icon('copy', 'ph-icon', 14) ?>
                         <span>Copy</span>
                     </button>

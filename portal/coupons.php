@@ -32,12 +32,12 @@ require __DIR__ . '/../includes/portal/header.php';
                     <span class="ph-badge-lime-ink">Active</span>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>">
+                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>" data-copy-success="Coupon code copied">
                         <?= ph_icon('copy', 'ph-icon', 15) ?>
                         <span>Copy Coupon Code</span>
                     </button>
                     <?php if ($shareMsg !== ''): ?>
-                        <button type="button" class="btn ph-btn-outline btn-sm" data-copy-text="<?= e($shareMsg) ?>">
+                        <button type="button" class="btn ph-btn-outline btn-sm" data-copy-text="<?= e($shareMsg) ?>" data-copy-success="Share message copied">
                             <?= ph_icon('copy', 'ph-icon', 15) ?>
                             <span>Copy Share Message</span>
                         </button>

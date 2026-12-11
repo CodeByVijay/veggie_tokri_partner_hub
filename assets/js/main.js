@@ -63,28 +63,28 @@
     }
 
     function copyTextWithFeedback(btn, text) {
-        if (!btn || !text) return;
-        const labelEl = btn.querySelector('[data-copy-label]');
+        if (!btn || !text || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+        const labelEl = btn.querySelector('[data-copy-label]') || btn.querySelector('span:last-child');
         const originalText = labelEl ? labelEl.textContent : '';
-        const copiedText = (data.labels && data.labels.copied) ? data.labels.copied : 'Copied!';
+        const copiedText = btn.getAttribute('data-copy-success') || ((data.labels && data.labels.copied) ? data.labels.copied : 'Copied!');
 
-        const applySuccess = () => {
-            btn.classList.add('is-copied');
-            if (labelEl) labelEl.textContent = copiedText;
+        const applyFeedback = (msg, ok) => {
+            btn.classList.toggle('is-copied', ok);
+            if (labelEl) labelEl.textContent = msg;
             window.setTimeout(() => {
                 btn.classList.remove('is-copied');
                 if (labelEl) labelEl.textContent = originalText;
             }, 1600);
         };
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(applySuccess).catch(() => {
-                fallbackCopy(text);
-                applySuccess();
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => applyFeedback(copiedText, true)).catch(() => {
+                const ok = fallbackCopy(text);
+                applyFeedback(ok ? copiedText : 'Copy failed', ok);
             });
         } else {
-            fallbackCopy(text);
-            applySuccess();
+            const ok = fallbackCopy(text);
+            applyFeedback(ok ? copiedText : 'Copy failed', ok);
         }
     }
 
@@ -93,15 +93,22 @@
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
+        ta.focus();
         ta.select();
         try {
-            document.execCommand('copy');
+            ta.setSelectionRange(0, text.length);
+        } catch (err) {}
+        let ok = false;
+        try {
+            ok = document.execCommand('copy') === true;
         } catch (err) {
-            // Ignore clipboard fallback failures
+            ok = false;
         }
         document.body.removeChild(ta);
+        return ok;
     }
 
     /* ----------------------------------------------------------------------
@@ -1060,12 +1067,6 @@
             });
         });
 
-        document.querySelectorAll('[data-copy-text]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                copyTextWithFeedback(btn, btn.dataset.copyText);
-            });
-        });
-
         applyPeriod('30d');
     }
 
@@ -1104,6 +1105,11 @@
        Bootstrap
        ---------------------------------------------------------------------- */
     document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                copyTextWithFeedback(btn, btn.dataset.copyText);
+            });
+        });
         initHeaderAndDrawer();
         initMotionSystem();
         initPersonaSpotlight();

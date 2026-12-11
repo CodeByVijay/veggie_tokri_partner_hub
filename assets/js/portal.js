@@ -368,7 +368,76 @@
         generateSample();
     }
 
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+            ta.setSelectionRange(0, text.length);
+        } catch (err) {}
+        let ok = false;
+        try {
+            ok = document.execCommand('copy') === true;
+        } catch (err) {
+            ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+    }
+
+    function initCopyButtons() {
+        document.addEventListener('click', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest('[data-copy-text]') : null;
+            if (!btn) return;
+            if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+            const text = btn.getAttribute('data-copy-text') || '';
+            if (!text) return;
+
+            const labelEl = btn.querySelector('[data-copy-label]') || btn.querySelector('span:last-child');
+            const origText = labelEl ? labelEl.textContent : btn.textContent;
+            const successMsg = btn.getAttribute('data-copy-success') || 'Copied!';
+            const failMsg = 'Copy failed';
+
+            const showFeedback = (msg, ok) => {
+                btn.classList.toggle('is-copied', ok);
+                if (labelEl) {
+                    labelEl.textContent = msg;
+                } else {
+                    btn.textContent = msg;
+                }
+                window.setTimeout(() => {
+                    btn.classList.remove('is-copied');
+                    if (labelEl) {
+                        labelEl.textContent = origText;
+                    } else {
+                        btn.textContent = origText;
+                    }
+                }, 1800);
+            };
+
+            if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(() => {
+                    showFeedback(successMsg, true);
+                }).catch(() => {
+                    const ok = fallbackCopy(text);
+                    showFeedback(ok ? successMsg : failMsg, ok);
+                });
+            } else {
+                const ok = fallbackCopy(text);
+                showFeedback(ok ? successMsg : failMsg, ok);
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        initCopyButtons();
         initSidebar();
         initMobileMoreDrawer();
         initPortalStudio();

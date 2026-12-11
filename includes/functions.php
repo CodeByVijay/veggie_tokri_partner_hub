@@ -219,7 +219,61 @@ function ph_icon(string $name, string $class = 'ph-icon', int $size = 20): strin
 /**
  * Render the custom Partner Hub V4 geometric emblem & wordmark.
  */
-function ph_logo_svg(string $variant = 'light'): string
+function ph_portal_branding(): array
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+    $cached = [
+        'brand_name' => 'Partner Hub',
+        'logo_path' => '',
+        'favicon_path' => '',
+    ];
+    try {
+        if (!function_exists('ph_database') && is_file(__DIR__ . '/auth.php')) {
+            require_once __DIR__ . '/auth.php';
+        }
+        if (function_exists('ph_database')) {
+            $pdo = ph_database();
+            $rows = $pdo->query(
+                "SELECT setting_key, setting_value FROM partner_settings
+                 WHERE setting_key IN ('portal_brand_name', 'portal_logo_path', 'portal_favicon_path')"
+            )->fetchAll(PDO::FETCH_KEY_PAIR);
+            if (is_array($rows)) {
+                $bn = trim((string) ($rows['portal_brand_name'] ?? ''));
+                if ($bn !== '') {
+                    $cached['brand_name'] = $bn;
+                }
+                $cached['logo_path'] = trim((string) ($rows['portal_logo_path'] ?? ''));
+                $cached['favicon_path'] = trim((string) ($rows['portal_favicon_path'] ?? ''));
+            }
+        }
+    } catch (Throwable $e) {
+        // Fallback to defaults if DB unavailable
+    }
+
+    return $cached;
+}
+
+function ph_portal_brand_name(string $fallback = 'Partner Hub'): string
+{
+    $b = ph_portal_branding();
+    return $b['brand_name'] !== '' ? $b['brand_name'] : $fallback;
+}
+
+function ph_favicon_href(string $defaultRel, string $prefix = ''): string
+{
+    $b = ph_portal_branding();
+    $rel = $b['favicon_path'];
+    if ($rel !== '' && is_file(dirname(__DIR__) . '/' . ltrim($rel, '/'))) {
+        return ph_asset_url(ltrim($rel, '/'), $prefix);
+    }
+
+    return ph_asset_url($defaultRel, $prefix);
+}
+
+function ph_logo_svg(string $variant = 'light', string $prefix = ''): string
 {
     $isLight     = ($variant === 'light');
     $textColor   = $isLight ? '#FFFFFF' : '#161329';
@@ -227,6 +281,20 @@ function ph_logo_svg(string $variant = 'light'): string
     $badgeBg     = $isLight ? '#231E44' : '#161329';
     $badgeStroke = $isLight ? 'rgba(213,250,98,0.34)' : 'rgba(117,69,255,0.24)';
     $gradId      = 'phLogoV4_' . ($isLight ? 'l' : 'd');
+    $branding    = ph_portal_branding();
+    $brandName   = $branding['brand_name'] !== '' ? $branding['brand_name'] : 'Partner Hub';
+    $logoRel     = $branding['logo_path'];
+
+    if ($logoRel !== '' && is_file(dirname(__DIR__) . '/' . ltrim($logoRel, '/'))) {
+        $src = ph_asset_url(ltrim($logoRel, '/'), $prefix);
+        return '<span class="ph-logo-wrap d-inline-flex align-items-center gap-2">'
+            . '<img src="' . e($src) . '" alt="' . e($brandName) . '" style="max-height:38px;width:auto;object-fit:contain;border-radius:8px;">'
+            . '<span class="ph-logo-text-group d-flex flex-column lh-1">'
+            . '<span class="ph-logo-title" style="color:' . $textColor . ';">' . e($brandName) . '</span>'
+            . '<span class="ph-logo-sub" style="color:' . $subColor . ';">CREATOR COMMUNITY</span>'
+            . '</span>'
+            . '</span>';
+    }
 
     return '<span class="ph-logo-wrap d-inline-flex align-items-center gap-2">'
         . '<svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
@@ -237,7 +305,7 @@ function ph_logo_svg(string $variant = 'light'): string
         . '<circle cx="27.5" cy="27.5" r="3.6" fill="#D5FA62"/>'
         . '</svg>'
         . '<span class="ph-logo-text-group d-flex flex-column lh-1">'
-        . '<span class="ph-logo-title" style="color:' . $textColor . ';">Partner Hub</span>'
+        . '<span class="ph-logo-title" style="color:' . $textColor . ';">' . e($brandName) . '</span>'
         . '<span class="ph-logo-sub" style="color:' . $subColor . ';">CREATOR COMMUNITY</span>'
         . '</span>'
         . '</span>';
