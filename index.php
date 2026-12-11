@@ -1,10 +1,16 @@
 <?php
 define('PH_APP_ENTRY', true);
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/auth.php';
 
 $app = ph_bootstrap('home');
 $cfg = $app['config'];
 $includeHomePlugins = true;
+
+try {
+    ph_start_session();
+} catch (Throwable $e) {
+    // Keep public homepage accessible even if session/DB is temporarily unavailable
+}
 
 require __DIR__ . '/includes/header.php';
 ?>

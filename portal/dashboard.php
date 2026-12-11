@@ -9,7 +9,10 @@ $currency = $portalApp['config']['platform']['currency']['symbol'] ?? '₹';
 $hasSocial = $creator['instagram'] !== '' || $creator['youtube'] !== '' || $creator['social_details'] !== '';
 $assignedCoupon = trim((string) ($creator['coupon_code'] ?? ''));
 $couponIsActive = !empty($creator['coupon_is_active']);
+$couponStatusKey = (string) ($creator['coupon_status_key'] ?? 'none');
 $assignedLink = trim((string) ($creator['referral_link'] ?? ''));
+$shareMsg = ph_portal_build_share_message($creator, $currency, (string) ($portalApp['config']['platform']['name'] ?? 'Apni Tokri'));
+$waHref = $shareMsg !== '' ? ('https://wa.me/?text=' . rawurlencode($shareMsg)) : '';
 $membershipName = trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator['plan_name'] : 'Basic Plan (Free)';
 $salesSummary = $creator['sales_summary'] ?? ['total_orders' => 0, 'delivered_orders' => 0];
 $recentOrders = ph_portal_attributed_orders(ph_database(), (string) $creator['id'], 5);
@@ -40,6 +43,14 @@ require __DIR__ . '/../includes/portal/header.php';
                 <a href="referral-link.php" class="btn ph-btn-dark-ghost">
                     <?= ph_icon('link', 'ph-icon', 16) ?>
                     <span>Referral Link</span>
+                </a>
+                <?php if ($shareMsg !== ''): ?>
+                    <a href="<?= e($waHref) ?>" target="_blank" rel="noopener" class="btn ph-btn-dark-ghost">
+                        <span>Share on WhatsApp</span>
+                    </a>
+                <?php endif; ?>
+                <a href="help.php" class="btn ph-btn-dark-ghost">
+                    <span>Need Help?</span>
                 </a>
             </div>
         </div>
@@ -108,9 +119,9 @@ require __DIR__ . '/../includes/portal/header.php';
             <?php elseif ($assignedCoupon !== ''): ?>
                 <div class="p-3 rounded-4 border bg-light mb-2 d-flex align-items-center justify-content-between gap-2">
                     <span class="fw-bold fs-5"><?= e($assignedCoupon) ?></span>
-                    <span class="ph-badge-lavender-light">Activation Pending</span>
+                    <span class="ph-badge-lavender-light"><?= e($couponStatusKey === 'expired' ? 'Expired' : ($couponStatusKey === 'limit_reached' ? 'Limit Reached' : 'Activation Pending')) ?></span>
                 </div>
-                <p class="small ph-muted-text mb-0">Cannot be used or shared until activated by our team.</p>
+                <p class="small ph-muted-text mb-0">This coupon is not currently active for checkout.</p>
             <?php else: ?>
                 <?= ph_portal_empty_state('ticket', 'Coupon not assigned yet', 'Your personal coupon code will appear here once assigned to your account.', 'Open My Coupon', 'coupons.php') ?>
             <?php endif; ?>

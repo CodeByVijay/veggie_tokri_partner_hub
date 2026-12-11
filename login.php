@@ -9,6 +9,10 @@ $errors = [];
 
 try {
     ph_start_session();
+    $currentCreator = ph_current_creator();
+    if ($currentCreator) {
+        ph_redirect($currentCreator['status'] === 'active' ? 'portal/' : 'account-status.php');
+    }
     if (ph_is_post()) {
         $email = trim(ph_input($_POST, 'email'));
         if (!ph_csrf_valid()) {

@@ -14,6 +14,20 @@ $pageTitle  = t($app, $seoCfg['title_key']);
 $pageDesc   = t($app, $seoCfg['desc_key']);
 $colors     = $cfg['colors'];
 $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset_password'], true);
+$navCreator = null;
+if (function_exists('ph_current_creator')) {
+    try {
+        if (session_status() === PHP_SESSION_NONE) {
+            ph_start_session();
+        }
+        $navCreator = ph_current_creator();
+    } catch (Throwable $e) {
+        $navCreator = null;
+    }
+}
+$navIsLoggedIn = is_array($navCreator);
+$navDashHref = ($navIsLoggedIn && ($navCreator['status'] ?? '') === 'active') ? 'portal/' : 'account-status.php';
+$navDashLabel = ($navIsLoggedIn && ($navCreator['status'] ?? '') === 'active') ? 'Go to Dashboard' : 'Application Status';
 ?>
 <!doctype html>
 <html lang="en">
@@ -71,12 +85,18 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
 
             <!-- Mobile & Tablet Controls (< 1200px) -->
             <div class="d-flex align-items-center gap-2 d-xl-none">
-                <a href="login.php" class="btn ph-btn-nav-ghost-light d-none d-md-inline-flex <?= $pageKey === 'login' ? 'is-active' : '' ?>">
-                    <?= e(t($app, 'nav.login')) ?>
-                </a>
-                <a href="register.php" class="btn ph-btn-midnight-sm d-none d-sm-inline-flex <?= $pageKey === 'register' ? 'is-active' : '' ?>">
-                    <span><?= e(t($app, 'nav.join_cta')) ?></span>
-                </a>
+                <?php if ($navIsLoggedIn): ?>
+                    <a href="<?= e($navDashHref) ?>" class="btn ph-btn-midnight-sm d-none d-sm-inline-flex">
+                        <span><?= e($navDashLabel) ?></span>
+                    </a>
+                <?php else: ?>
+                    <a href="login.php" class="btn ph-btn-nav-ghost-light d-none d-md-inline-flex <?= $pageKey === 'login' ? 'is-active' : '' ?>">
+                        <?= e(t($app, 'nav.login')) ?>
+                    </a>
+                    <a href="register.php" class="btn ph-btn-midnight-sm d-none d-sm-inline-flex <?= $pageKey === 'register' ? 'is-active' : '' ?>">
+                        <span><?= e(t($app, 'nav.join_cta')) ?></span>
+                    </a>
+                <?php endif; ?>
 
                 <button class="ph-burger-btn"
                         type="button"
@@ -107,13 +127,20 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 ph-nav-actions">
-                    <a href="login.php" class="btn ph-btn-nav-ghost-light <?= $pageKey === 'login' ? 'is-active' : '' ?>">
-                        <?= e(t($app, 'nav.login')) ?>
-                    </a>
-                    <a href="register.php" class="btn ph-btn-midnight-sm <?= $pageKey === 'register' ? 'is-active' : '' ?>">
-                        <span><?= e(t($app, 'nav.join_cta')) ?></span>
-                        <span class="ph-btn-dot" aria-hidden="true"></span>
-                    </a>
+                    <?php if ($navIsLoggedIn): ?>
+                        <a href="<?= e($navDashHref) ?>" class="btn ph-btn-midnight-sm">
+                            <span><?= e($navDashLabel) ?></span>
+                            <span class="ph-btn-dot" aria-hidden="true"></span>
+                        </a>
+                    <?php else: ?>
+                        <a href="login.php" class="btn ph-btn-nav-ghost-light <?= $pageKey === 'login' ? 'is-active' : '' ?>">
+                            <?= e(t($app, 'nav.login')) ?>
+                        </a>
+                        <a href="register.php" class="btn ph-btn-midnight-sm <?= $pageKey === 'register' ? 'is-active' : '' ?>">
+                            <span><?= e(t($app, 'nav.join_cta')) ?></span>
+                            <span class="ph-btn-dot" aria-hidden="true"></span>
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -172,13 +199,20 @@ $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset
                 <span><?= e(t($app, 'brand.tagline')) ?></span>
             </p>
             <div class="d-grid gap-2">
-                <a href="register.php" class="btn ph-btn-lime ph-btn-lg w-100" data-mobile-nav="true">
-                    <span><?= e(t($app, 'nav.join_cta')) ?></span>
-                    <?= ph_icon('arrow-right', 'ph-icon', 18) ?>
-                </a>
-                <a href="login.php" class="btn ph-btn-dark-ghost ph-btn-lg w-100" data-mobile-nav="true">
-                    <?= e(t($app, 'nav.login')) ?>
-                </a>
+                <?php if ($navIsLoggedIn): ?>
+                    <a href="<?= e($navDashHref) ?>" class="btn ph-btn-lime ph-btn-lg w-100" data-mobile-nav="true">
+                        <span><?= e($navDashLabel) ?></span>
+                        <?= ph_icon('arrow-right', 'ph-icon', 18) ?>
+                    </a>
+                <?php else: ?>
+                    <a href="register.php" class="btn ph-btn-lime ph-btn-lg w-100" data-mobile-nav="true">
+                        <span><?= e(t($app, 'nav.join_cta')) ?></span>
+                        <?= ph_icon('arrow-right', 'ph-icon', 18) ?>
+                    </a>
+                    <a href="login.php" class="btn ph-btn-dark-ghost ph-btn-lg w-100" data-mobile-nav="true">
+                        <?= e(t($app, 'nav.login')) ?>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>

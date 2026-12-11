@@ -62,7 +62,7 @@ try {
                         ph_sign_in($creator);
                         ph_redirect($creator['status'] === 'active' ? 'portal/' : 'account-status.php');
                     }
-                    $errors[] = 'We could not create an account with those details. If you already registered, sign in.';
+                    $errors[] = 'We could not create an account with those details. If you already have a Partner Hub account, please sign in or use Forgot Password to recover access.';
                 }
             }
         }

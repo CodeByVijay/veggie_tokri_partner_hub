@@ -133,11 +133,39 @@ function ph_portal_partner_assets(PDO $pdo, string $creatorId): array
     $out = [
         'coupon_code' => '',
         'coupon_is_active' => false,
+        'coupon_status_key' => 'none',
         'coupon_details' => null,
         'referral_code' => '',
         'referral_link' => '',
+        'referral_tracking_enabled' => false,
         'sales_summary' => ['total_orders' => 0, 'delivered_orders' => 0],
+        'program_settings' => [
+            'support_email' => '',
+            'support_phone' => '',
+            'commission_enabled' => false,
+            'payout_enabled' => false,
+            'holding_days' => 7,
+        ],
     ];
+
+    try {
+        $sRows = $pdo->query(
+            "SELECT setting_key, setting_value FROM partner_settings
+             WHERE setting_key IN ('storefront_canonical_url', 'referral_validity_days', 'support_email', 'support_phone', 'commission_enabled', 'payout_enabled', 'commission_holding_days')"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (Throwable $e) {
+        $sRows = [];
+    }
+    $refValidityDays = (int) ($sRows['referral_validity_days'] ?? 0);
+    $out['referral_tracking_enabled'] = $refValidityDays > 0;
+    $out['program_settings'] = [
+        'support_email' => trim((string) ($sRows['support_email'] ?? '')),
+        'support_phone' => trim((string) ($sRows['support_phone'] ?? '')),
+        'commission_enabled' => ($sRows['commission_enabled'] ?? '0') === '1',
+        'payout_enabled' => ($sRows['payout_enabled'] ?? '0') === '1',
+        'holding_days' => max(0, (int) ($sRows['commission_holding_days'] ?? 7)),
+    ];
+
     if (!ph_step_b_tables_ready($pdo)) {
         return $out;
     }
@@ -155,25 +183,39 @@ function ph_portal_partner_assets(PDO $pdo, string $creatorId): array
     $coupon = $cStmt->fetch(PDO::FETCH_ASSOC);
     if ($coupon) {
         $nowTs = time();
+        $isEnabled = !empty($coupon['is_active']);
         $startsOk = empty($coupon['starts_at']) || strtotime((string) $coupon['starts_at']) <= $nowTs;
         $endsOk = empty($coupon['ends_at']) || strtotime((string) $coupon['ends_at']) >= $nowTs;
+        $limitOk = $coupon['usage_limit'] === null || (int) $coupon['used_count'] < (int) $coupon['usage_limit'];
+
+        $statusKey = 'active';
+        if (!$isEnabled) {
+            $statusKey = 'pending_activation';
+        } elseif (!$startsOk) {
+            $statusKey = 'scheduled';
+        } elseif (!$endsOk) {
+            $statusKey = 'expired';
+        } elseif (!$limitOk) {
+            $statusKey = 'limit_reached';
+        }
+
         $out['coupon_code'] = (string) $coupon['code'];
-        $out['coupon_is_active'] = !empty($coupon['is_active']) && $startsOk && $endsOk;
+        $out['coupon_status_key'] = $statusKey;
+        $out['coupon_is_active'] = ($statusKey === 'active');
         $out['coupon_details'] = $coupon;
     }
 
-    $rStmt = $pdo->prepare(
-        'SELECT referral_code FROM partner_referral_links WHERE creator_id = ? AND is_active = 1 LIMIT 1'
-    );
-    $rStmt->execute([$creatorId]);
-    $refCode = (string) ($rStmt->fetchColumn() ?: '');
-    if ($refCode !== '') {
-        $out['referral_code'] = $refCode;
-        $urlStmt = $pdo->query(
-            "SELECT setting_value FROM partner_settings WHERE setting_key = 'storefront_canonical_url' LIMIT 1"
+    if ($out['referral_tracking_enabled']) {
+        $rStmt = $pdo->prepare(
+            'SELECT referral_code FROM partner_referral_links WHERE creator_id = ? AND is_active = 1 LIMIT 1'
         );
-        $baseUrl = rtrim(trim((string) ($urlStmt->fetchColumn() ?: '')), '/');
-        $out['referral_link'] = $baseUrl !== '' ? ($baseUrl . '/?ref=' . rawurlencode($refCode)) : ('/?ref=' . rawurlencode($refCode));
+        $rStmt->execute([$creatorId]);
+        $refCode = (string) ($rStmt->fetchColumn() ?: '');
+        if ($refCode !== '') {
+            $out['referral_code'] = $refCode;
+            $baseUrl = rtrim(trim((string) ($sRows['storefront_canonical_url'] ?? '')), '/');
+            $out['referral_link'] = $baseUrl !== '' ? ($baseUrl . '/?ref=' . rawurlencode($refCode)) : ('/?ref=' . rawurlencode($refCode));
+        }
     }
 
     $sStmt = $pdo->prepare(
@@ -203,15 +245,20 @@ function ph_portal_attributed_orders(PDO $pdo, string $creatorId, int $limit = 5
     if (!ph_step_b_tables_ready($pdo)) {
         return [];
     }
+    $hasComm = ph_step_c_tables_ready($pdo);
+    $commSelect = $hasComm
+        ? ', pc.eligible_amount_paise, pc.rate_percent, pc.commission_paise, pc.reversed_paise, pc.status AS commission_status'
+        : ', NULL AS eligible_amount_paise, NULL AS rate_percent, NULL AS commission_paise, NULL AS reversed_paise, NULL AS commission_status';
+    $commJoin = $hasComm ? ' LEFT JOIN partner_commissions pc ON pc.order_id = poa.order_id AND pc.creator_id = poa.creator_id' : '';
     $stmt = $pdo->prepare(
-        'SELECT poa.attribution_source, poa.coupon_code_snapshot, poa.referral_code_snapshot,
+        "SELECT poa.attribution_source, poa.coupon_code_snapshot, poa.referral_code_snapshot,
                 poa.attributed_at,
-                o.order_number, o.grand_total, o.payment_status, o.status AS order_status, o.placed_at
+                o.order_number, o.grand_total, o.payment_status, o.status AS order_status, o.placed_at{$commSelect}
          FROM partner_order_attributions poa
-         INNER JOIN orders o ON o.id = poa.order_id
+         INNER JOIN orders o ON o.id = poa.order_id{$commJoin}
          WHERE poa.creator_id = ?
          ORDER BY o.placed_at DESC, poa.order_id DESC
-         LIMIT ?'
+         LIMIT ?"
     );
     $stmt->bindValue(1, $creatorId);
     $stmt->bindValue(2, max(1, min(100, $limit)), PDO::PARAM_INT);

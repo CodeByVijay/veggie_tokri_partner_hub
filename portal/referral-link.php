@@ -5,7 +5,11 @@ require_once __DIR__ . '/../includes/portal/components.php';
 
 $portalApp = ph_portal_bootstrap('referral_link', 'Referral Link', 'Your personal sharing URL and attribution overview');
 $creator = $portalApp['portal']['creator'];
+$currency = $portalApp['config']['platform']['currency']['symbol'] ?? '₹';
 $assignedLink = trim((string) ($creator['referral_link'] ?? ''));
+$refEnabled = !empty($creator['referral_tracking_enabled']);
+$shareMsg = ph_portal_build_share_message($creator, $currency, (string) ($portalApp['config']['platform']['name'] ?? 'Apni Tokri'));
+$waHref = $shareMsg !== '' ? ('https://wa.me/?text=' . rawurlencode($shareMsg)) : '';
 
 require __DIR__ . '/../includes/portal/header.php';
 ?>
@@ -24,7 +28,22 @@ require __DIR__ . '/../includes/portal/header.php';
                         <?= ph_icon('copy', 'ph-icon', 15) ?>
                         <span>Copy Referral Link</span>
                     </button>
+                    <?php if ($shareMsg !== ''): ?>
+                        <button type="button" class="btn ph-btn-outline btn-sm" data-copy-text="<?= e($shareMsg) ?>">
+                            <?= ph_icon('copy', 'ph-icon', 15) ?>
+                            <span>Copy Share Message</span>
+                        </button>
+                        <a href="<?= e($waHref) ?>" target="_blank" rel="noopener" class="btn ph-btn-outline btn-sm">
+                            <span>Share on WhatsApp</span>
+                        </a>
+                    <?php endif; ?>
                 </div>
+            <?php elseif (!$refEnabled): ?>
+                <?= ph_portal_empty_state(
+                    'link',
+                    'Referral link tracking is currently paused',
+                    'Referral link tracking is not active right now. Share your personal coupon if active, or check back once referral tracking is enabled.'
+                ) ?>
             <?php else: ?>
                 <?= ph_portal_empty_state(
                     'link',

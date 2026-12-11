@@ -46,3 +46,31 @@ function ph_portal_video_disabled_banner(array $portalApp): string
         . '</div>'
         . '</div>';
 }
+
+/**
+ * Build a shareable promotional message using only active, valid coupon and referral assets.
+ */
+function ph_portal_build_share_message(array $creator, string $currency, string $brandName): string
+{
+    $couponCode = trim((string) ($creator['coupon_code'] ?? ''));
+    $couponActive = !empty($creator['coupon_is_active']);
+    $details = is_array($creator['coupon_details'] ?? null) ? $creator['coupon_details'] : null;
+    $refLink = trim((string) ($creator['referral_link'] ?? ''));
+    $refEnabled = !empty($creator['referral_tracking_enabled']);
+
+    $parts = [];
+    if ($couponActive && $couponCode !== '' && $details !== null) {
+        $disc = ($details['discount_type'] ?? '') === 'percent'
+            ? ((float) $details['discount_value'] . '% OFF')
+            : ($currency . number_format((float) $details['discount_value'], 0) . ' OFF');
+        $minPart = ($details['min_cart_value'] !== null && (float) $details['min_cart_value'] > 0)
+            ? (' on orders above ' . $currency . number_format((float) $details['min_cart_value'], 0))
+            : '';
+        $parts[] = "Use my code {$couponCode} for {$disc}{$minPart} on {$brandName}!";
+    }
+    if ($refEnabled && $refLink !== '') {
+        $parts[] = ($parts !== [] ? 'Shop here: ' : "Shop {$brandName} using my link: ") . $refLink;
+    }
+
+    return implode(' ', $parts);
+}

@@ -49,8 +49,35 @@ if (ph_is_post()) {
                 ph_redirect('profile.php#payoutDetails');
             }
             $errors[] = $res['message'];
+        } elseif (ph_input($_POST, 'action') === 'request_contact_change') {
+            $channel = ph_input($_POST, 'channel');
+            $res = ph_request_contact_change(
+                ph_database(),
+                (string) $creator['id'],
+                $channel,
+                ph_input($_POST, 'new_value'),
+                ph_input($_POST, 'current_password')
+            );
+            if ($res['ok']) {
+                ph_flash($res['message']);
+                ph_redirect('profile.php#contactSecurity');
+            }
+            $errors[] = $res['message'];
+        } elseif (ph_input($_POST, 'action') === 'verify_contact_change') {
+            $channel = ph_input($_POST, 'channel');
+            $res = ph_verify_contact_change(
+                ph_database(),
+                (string) $creator['id'],
+                $channel,
+                ph_input($_POST, 'otp_code')
+            );
+            if ($res['ok']) {
+                ph_flash($res['message']);
+                ph_redirect('../login.php');
+            }
+            $errors[] = $res['message'];
         } else {
-            $errors[] = 'Choose a profile, payout details, or password action.';
+            $errors[] = 'Choose a profile, payout details, contact verification, or password action.';
         }
     } catch (Throwable $e) {
         ph_unavailable(true);
@@ -162,6 +189,79 @@ require __DIR__ . '/../includes/auth_feedback.php';
             </form>
         </section>
 
+        <section class="ph-portal-card mb-4" id="contactSecurity">
+            <h2 class="h5 fw-bold mb-2">Email &amp; Mobile Verification</h2>
+            <p class="small ph-muted-text mb-3">Changing your registered email or mobile requires your current password and ownership verification of the new contact. Active sessions are signed out after any change.</p>
+            <?php
+            $pendingContact = [];
+            try {
+                if (ph_has_contact_verifications_table(ph_database())) {
+                    $pcStmt = ph_database()->prepare(
+                        'SELECT channel, new_value, expires_at FROM partner_contact_verifications
+                         WHERE creator_id = ? AND consumed_at IS NULL AND expires_at >= UTC_TIMESTAMP()
+                         ORDER BY id DESC'
+                    );
+                    $pcStmt->execute([(string) $creator['id']]);
+                    foreach ($pcStmt->fetchAll(PDO::FETCH_ASSOC) as $pcRow) {
+                        if (!isset($pendingContact[$pcRow['channel']])) {
+                            $pendingContact[$pcRow['channel']] = $pcRow;
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+                $pendingContact = [];
+            }
+            ?>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <form class="p-3 rounded-3 border bg-light h-100" method="post" action="profile.php">
+                        <?= ph_csrf_field() ?>
+                        <input type="hidden" name="action" value="request_contact_change">
+                        <input type="hidden" name="channel" value="email">
+                        <div class="fw-bold small mb-2">Change Registered Email</div>
+                        <div class="mb-2">
+                            <label for="newEmailVal" class="form-label small mb-1">New Email *</label>
+                            <input type="email" id="newEmailVal" name="new_value" class="form-control form-control-sm ph-form-control" maxlength="254" required>
+                        </div>
+                        <div class="mb-2">
+                            <label for="emailCurPass" class="form-label small mb-1">Current Password *</label>
+                            <input type="password" id="emailCurPass" name="current_password" class="form-control form-control-sm ph-form-control" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-sm ph-btn-outline w-100">Send Verification Code</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <form class="p-3 rounded-3 border bg-light h-100" method="post" action="profile.php">
+                        <?= ph_csrf_field() ?>
+                        <input type="hidden" name="action" value="request_contact_change">
+                        <input type="hidden" name="channel" value="mobile">
+                        <div class="fw-bold small mb-2">Change Registered Mobile</div>
+                        <div class="mb-2">
+                            <label for="newMobileVal" class="form-label small mb-1">New Mobile (+91) *</label>
+                            <input type="tel" id="newMobileVal" name="new_value" class="form-control form-control-sm ph-form-control" maxlength="16" placeholder="10-digit mobile" required>
+                        </div>
+                        <div class="mb-2">
+                            <label for="mobileCurPass" class="form-label small mb-1">Current Password *</label>
+                            <input type="password" id="mobileCurPass" name="current_password" class="form-control form-control-sm ph-form-control" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-sm ph-btn-outline w-100">Send OTP Code</button>
+                    </form>
+                </div>
+            </div>
+            <?php foreach ($pendingContact as $ch => $pRow): ?>
+                <form class="mt-3 p-3 rounded-3 border border-primary-subtle bg-white" method="post" action="profile.php">
+                    <?= ph_csrf_field() ?>
+                    <input type="hidden" name="action" value="verify_contact_change">
+                    <input type="hidden" name="channel" value="<?= e($ch) ?>">
+                    <div class="small fw-bold mb-2">Verify Pending <?= e(ucfirst($ch)) ?>: <code><?= e($pRow['new_value']) ?></code></div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input type="text" name="otp_code" class="form-control form-control-sm ph-form-control" style="max-width:180px;" pattern="\d{6}" maxlength="6" placeholder="6-digit code" required>
+                        <button type="submit" class="btn btn-sm ph-btn-violet">Confirm &amp; Update <?= e(ucfirst($ch)) ?></button>
+                    </div>
+                </form>
+            <?php endforeach; ?>
+        </section>
+
         <section class="ph-portal-card">
             <h2 class="h5 fw-bold mb-3">Password &amp; Security</h2>
             <form class="row g-3" method="post" action="profile.php">
@@ -257,6 +357,79 @@ require __DIR__ . '/../includes/auth_feedback.php';
                     <button type="submit" class="btn ph-btn-violet">Save Payout Details</button>
                 </div>
             </form>
+        </section>
+
+        <section class="ph-portal-card mb-4" id="contactSecurity">
+            <h2 class="h5 fw-bold mb-2">Email &amp; Mobile Verification</h2>
+            <p class="small ph-muted-text mb-3">Changing your registered email or mobile requires your current password and ownership verification of the new contact. Active sessions are signed out after any change.</p>
+            <?php
+            $pendingContact = [];
+            try {
+                if (ph_has_contact_verifications_table(ph_database())) {
+                    $pcStmt = ph_database()->prepare(
+                        'SELECT channel, new_value, expires_at FROM partner_contact_verifications
+                         WHERE creator_id = ? AND consumed_at IS NULL AND expires_at >= UTC_TIMESTAMP()
+                         ORDER BY id DESC'
+                    );
+                    $pcStmt->execute([(string) $creator['id']]);
+                    foreach ($pcStmt->fetchAll(PDO::FETCH_ASSOC) as $pcRow) {
+                        if (!isset($pendingContact[$pcRow['channel']])) {
+                            $pendingContact[$pcRow['channel']] = $pcRow;
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+                $pendingContact = [];
+            }
+            ?>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <form class="p-3 rounded-3 border bg-light h-100" method="post" action="profile.php">
+                        <?= ph_csrf_field() ?>
+                        <input type="hidden" name="action" value="request_contact_change">
+                        <input type="hidden" name="channel" value="email">
+                        <div class="fw-bold small mb-2">Change Registered Email</div>
+                        <div class="mb-2">
+                            <label for="newEmailVal" class="form-label small mb-1">New Email *</label>
+                            <input type="email" id="newEmailVal" name="new_value" class="form-control form-control-sm ph-form-control" maxlength="254" required>
+                        </div>
+                        <div class="mb-2">
+                            <label for="emailCurPass" class="form-label small mb-1">Current Password *</label>
+                            <input type="password" id="emailCurPass" name="current_password" class="form-control form-control-sm ph-form-control" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-sm ph-btn-outline w-100">Send Verification Code</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <form class="p-3 rounded-3 border bg-light h-100" method="post" action="profile.php">
+                        <?= ph_csrf_field() ?>
+                        <input type="hidden" name="action" value="request_contact_change">
+                        <input type="hidden" name="channel" value="mobile">
+                        <div class="fw-bold small mb-2">Change Registered Mobile</div>
+                        <div class="mb-2">
+                            <label for="newMobileVal" class="form-label small mb-1">New Mobile (+91) *</label>
+                            <input type="tel" id="newMobileVal" name="new_value" class="form-control form-control-sm ph-form-control" maxlength="16" placeholder="10-digit mobile" required>
+                        </div>
+                        <div class="mb-2">
+                            <label for="mobileCurPass" class="form-label small mb-1">Current Password *</label>
+                            <input type="password" id="mobileCurPass" name="current_password" class="form-control form-control-sm ph-form-control" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-sm ph-btn-outline w-100">Send OTP Code</button>
+                    </form>
+                </div>
+            </div>
+            <?php foreach ($pendingContact as $ch => $pRow): ?>
+                <form class="mt-3 p-3 rounded-3 border border-primary-subtle bg-white" method="post" action="profile.php">
+                    <?= ph_csrf_field() ?>
+                    <input type="hidden" name="action" value="verify_contact_change">
+                    <input type="hidden" name="channel" value="<?= e($ch) ?>">
+                    <div class="small fw-bold mb-2">Verify Pending <?= e(ucfirst($ch)) ?>: <code><?= e($pRow['new_value']) ?></code></div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input type="text" name="otp_code" class="form-control form-control-sm ph-form-control" style="max-width:180px;" pattern="\d{6}" maxlength="6" placeholder="6-digit code" required>
+                        <button type="submit" class="btn btn-sm ph-btn-violet">Confirm &amp; Update <?= e(ucfirst($ch)) ?></button>
+                    </div>
+                </form>
+            <?php endforeach; ?>
         </section>
 
         <section class="ph-portal-card">

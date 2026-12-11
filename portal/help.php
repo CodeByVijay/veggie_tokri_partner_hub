@@ -29,9 +29,14 @@ require __DIR__ . '/../includes/portal/header.php';
 <section class="ph-portal-card">
     <h2 class="h5 fw-bold mb-2">Partner Support</h2>
     <?php
+    $progSettings = $portalApp['portal']['creator']['program_settings'] ?? [];
     $contactCfg = $portalApp['config']['platform']['contact'] ?? [];
-    $supportEmail = trim((string) ($contactCfg['email'] ?? ''));
-    $supportPhone = trim((string) ($contactCfg['whatsapp_display'] ?? ''));
+    $supportEmail = trim((string) ($progSettings['support_email'] ?? '')) !== ''
+        ? trim((string) $progSettings['support_email'])
+        : trim((string) ($contactCfg['email'] ?? ''));
+    $supportPhone = trim((string) ($progSettings['support_phone'] ?? '')) !== ''
+        ? trim((string) $progSettings['support_phone'])
+        : trim((string) ($contactCfg['whatsapp_display'] ?? ''));
     ?>
     <?php if ($supportEmail !== '' || $supportPhone !== ''): ?>
         <p class="small ph-muted-text mb-2">Need help with your partner account? Reach out using the configured support details below:</p>
