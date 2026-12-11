@@ -15,7 +15,7 @@ require __DIR__ . '/../includes/portal/header.php';
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
             <h2 class="h5 fw-bold mb-1">Attributed Orders</h2>
-            <p class="small ph-muted-text mb-0">Customer personal details are never displayed. Only order numbers, dates, amounts, and order/payment statuses are shown. Commission calculations will be enabled in Step C.</p>
+            <p class="small ph-muted-text mb-0">Customer personal details are never displayed. Only order numbers, dates, amounts, and order/payment statuses are shown. Commission details are available in the Earnings section.</p>
         </div>
     </div>
 

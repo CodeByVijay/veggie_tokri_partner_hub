@@ -12,6 +12,7 @@ $assignedLink = trim((string) ($creator['referral_link'] ?? ''));
 $membershipName = trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator['plan_name'] : 'Basic Plan (Free)';
 $salesSummary = $creator['sales_summary'] ?? ['total_orders' => 0, 'delivered_orders' => 0];
 $recentOrders = ph_portal_attributed_orders(ph_database(), (string) $creator['id'], 5);
+$finSummary = ph_portal_financial_summary(ph_database(), (string) $creator['id']);
 
 $onboarding = [
     ['title' => 'Partner application approved', 'done' => true, 'href' => 'profile.php', 'label' => 'View account'],
@@ -72,15 +73,15 @@ require __DIR__ . '/../includes/portal/header.php';
         </div>
         <div class="col-6 col-xl-3">
             <div class="ph-stat-card h-100">
-                <span class="ph-stat-label">Pending Earnings</span>
-                <div class="ph-stat-value"><?= e($currency) ?>0.00</div>
-                <span class="small ph-muted-text">Awaiting order completion</span>
+                <span class="ph-stat-label">Pending &amp; On-Hold</span>
+                <div class="ph-stat-value"><?= e($currency) ?><?= e(ph_paise_to_inr((int) $finSummary['pending_paise'] + (int) $finSummary['on_hold_paise'])) ?></div>
+                <span class="small ph-muted-text">Awaiting delivery or holding period</span>
             </div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="ph-stat-card h-100">
                 <span class="ph-stat-label">Available Earnings</span>
-                <div class="ph-stat-value"><?= e($currency) ?>0.00</div>
+                <div class="ph-stat-value"><?= e($currency) ?><?= e(ph_paise_to_inr((int) $finSummary['available_paise'])) ?></div>
                 <span class="small ph-muted-text"><a href="earnings.php" class="ph-violet-ink text-decoration-none fw-semibold">View earnings &rarr;</a></span>
             </div>
         </div>

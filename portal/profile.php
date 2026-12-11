@@ -42,13 +42,21 @@ if (ph_is_post()) {
                 ph_redirect('profile.php');
             }
             $errors[] = $error;
+        } elseif (ph_input($_POST, 'action') === 'payout_details') {
+            $res = ph_save_payout_details(ph_database(), (string) $creator['id'], $_POST);
+            if ($res['ok']) {
+                ph_flash($res['message']);
+                ph_redirect('profile.php#payoutDetails');
+            }
+            $errors[] = $res['message'];
         } else {
-            $errors[] = 'Choose a profile or password action.';
+            $errors[] = 'Choose a profile, payout details, or password action.';
         }
     } catch (Throwable $e) {
         ph_unavailable(true);
     }
 }
+$payoutDetails = ph_portal_payout_details(ph_database(), (string) $creator['id']) ?? [];
 
 require __DIR__ . '/../includes/portal/header.php';
 require __DIR__ . '/../includes/auth_feedback.php';
@@ -116,6 +124,44 @@ require __DIR__ . '/../includes/auth_feedback.php';
             </form>
         </section>
 
+        <section class="ph-portal-card mb-4" id="payoutDetails">
+            <h2 class="h5 fw-bold mb-3">Payout Details (UPI / Bank Transfer)</h2>
+            <form class="row g-3" method="post" action="profile.php">
+                <?= ph_csrf_field() ?>
+                <input type="hidden" name="action" value="payout_details">
+                <div class="col-md-6">
+                    <label for="payPrefMethod" class="form-label small fw-bold">Preferred Method</label>
+                    <select id="payPrefMethod" name="preferred_method" class="form-select ph-form-control">
+                        <option value="upi"<?= ($payoutDetails['preferred_method'] ?? 'upi') === 'upi' ? ' selected' : '' ?>>UPI</option>
+                        <option value="bank_transfer"<?= ($payoutDetails['preferred_method'] ?? '') === 'bank_transfer' ? ' selected' : '' ?>>Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="payUpi" class="form-label small fw-bold">UPI ID</label>
+                    <input type="text" id="payUpi" name="upi_id" class="form-control ph-form-control" maxlength="120" value="<?= e((string) ($payoutDetails['upi_id'] ?? '')) ?>" placeholder="name@bank">
+                </div>
+                <div class="col-md-6">
+                    <label for="payHolder" class="form-label small fw-bold">Account Holder Name</label>
+                    <input type="text" id="payHolder" name="account_holder_name" class="form-control ph-form-control" maxlength="120" value="<?= e((string) ($payoutDetails['account_holder_name'] ?? '')) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label for="payBank" class="form-label small fw-bold">Bank Name</label>
+                    <input type="text" id="payBank" name="bank_name" class="form-control ph-form-control" maxlength="120" value="<?= e((string) ($payoutDetails['bank_name'] ?? '')) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label for="payAcc" class="form-label small fw-bold">Account Number <?= !empty($payoutDetails['account_number_masked']) ? '(Saved: ' . e((string) $payoutDetails['account_number_masked']) . ')' : '' ?></label>
+                    <input type="text" id="payAcc" name="account_number" class="form-control ph-form-control" maxlength="20" placeholder="Enter to set or update">
+                </div>
+                <div class="col-md-6">
+                    <label for="payIfsc" class="form-label small fw-bold">IFSC Code</label>
+                    <input type="text" id="payIfsc" name="ifsc_code" class="form-control ph-form-control" maxlength="16" value="<?= e((string) ($payoutDetails['ifsc_code'] ?? '')) ?>" placeholder="HDFC0001234">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn ph-btn-violet">Save Payout Details</button>
+                </div>
+            </form>
+        </section>
+
         <section class="ph-portal-card">
             <h2 class="h5 fw-bold mb-3">Password &amp; Security</h2>
             <form class="row g-3" method="post" action="profile.php">
@@ -173,6 +219,44 @@ require __DIR__ . '/../includes/auth_feedback.php';
                     </div>
                 <?php endforeach; ?>
             </div>
+        </section>
+
+        <section class="ph-portal-card mb-4" id="payoutDetails">
+            <h2 class="h5 fw-bold mb-3">Payout Details (UPI / Bank Transfer)</h2>
+            <form class="row g-3" method="post" action="profile.php">
+                <?= ph_csrf_field() ?>
+                <input type="hidden" name="action" value="payout_details">
+                <div class="col-md-6">
+                    <label for="payPrefMethod" class="form-label small fw-bold">Preferred Method</label>
+                    <select id="payPrefMethod" name="preferred_method" class="form-select ph-form-control">
+                        <option value="upi"<?= ($payoutDetails['preferred_method'] ?? 'upi') === 'upi' ? ' selected' : '' ?>>UPI</option>
+                        <option value="bank_transfer"<?= ($payoutDetails['preferred_method'] ?? '') === 'bank_transfer' ? ' selected' : '' ?>>Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="payUpi" class="form-label small fw-bold">UPI ID</label>
+                    <input type="text" id="payUpi" name="upi_id" class="form-control ph-form-control" maxlength="120" value="<?= e((string) ($payoutDetails['upi_id'] ?? '')) ?>" placeholder="name@bank">
+                </div>
+                <div class="col-md-6">
+                    <label for="payHolder" class="form-label small fw-bold">Account Holder Name</label>
+                    <input type="text" id="payHolder" name="account_holder_name" class="form-control ph-form-control" maxlength="120" value="<?= e((string) ($payoutDetails['account_holder_name'] ?? '')) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label for="payBank" class="form-label small fw-bold">Bank Name</label>
+                    <input type="text" id="payBank" name="bank_name" class="form-control ph-form-control" maxlength="120" value="<?= e((string) ($payoutDetails['bank_name'] ?? '')) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label for="payAcc" class="form-label small fw-bold">Account Number <?= !empty($payoutDetails['account_number_masked']) ? '(Saved: ' . e((string) $payoutDetails['account_number_masked']) . ')' : '' ?></label>
+                    <input type="text" id="payAcc" name="account_number" class="form-control ph-form-control" maxlength="20" placeholder="Enter to set or update">
+                </div>
+                <div class="col-md-6">
+                    <label for="payIfsc" class="form-label small fw-bold">IFSC Code</label>
+                    <input type="text" id="payIfsc" name="ifsc_code" class="form-control ph-form-control" maxlength="16" value="<?= e((string) ($payoutDetails['ifsc_code'] ?? '')) ?>" placeholder="HDFC0001234">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn ph-btn-violet">Save Payout Details</button>
+                </div>
+            </form>
         </section>
 
         <section class="ph-portal-card">

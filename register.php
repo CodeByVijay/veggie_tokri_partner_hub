@@ -45,6 +45,20 @@ try {
                 } else {
                     $creator = ph_register_creator($pdo, $profile, $email, $mobile, $password, ph_input($_POST, 'marketing') === '1');
                     if ($creator) {
+                        try {
+                            $cid = (int) $creator['id'];
+                            $ref = 'PH-APP-' . str_pad((string) $cid, 5, '0', STR_PAD_LEFT);
+                            $qPayload = json_encode(['creator_id' => $cid, 'application_ref' => $ref, 'partner_name' => $profile['full_name']], JSON_UNESCAPED_UNICODE);
+                            if ($qPayload !== false) {
+                                $pdo->prepare(
+                                    "INSERT IGNORE INTO notification_queue
+                                     (event_type, channel, recipient, recipient_ref, template_key, payload_json, status, idempotency_key, max_attempts)
+                                     VALUES ('partner.registration.confirmed', 'email', ?, ?, 'partner.registration.confirmed.email', ?, 'pending', ?, 5)"
+                                )->execute([$email, 'partner_creator:' . $cid, $qPayload, 'partner_reg:' . $cid]);
+                            }
+                        } catch (Throwable $mailEx) {
+                            // Email queueing must never interrupt registration
+                        }
                         ph_sign_in($creator);
                         ph_redirect($creator['status'] === 'active' ? 'portal/' : 'account-status.php');
                     }
@@ -160,7 +174,9 @@ require __DIR__ . '/includes/header.php';
                                            class="form-control ph-form-control"
                                            id="regSocial"
                                            name="social" maxlength="255" value="<?= e(ph_input($values, 'social')) ?>"
+                                           aria-describedby="regSocialHelp"
                                            placeholder="<?= e(t($app, 'auth.register.social_placeholder')) ?>">
+                                    <div id="regSocialHelp" class="form-text small ph-muted-text mt-1"><?= e(t($app, 'auth.register.social_helper')) ?></div>
                                 </div>
 
                                 <div class="col-md-6">

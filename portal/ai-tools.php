@@ -103,7 +103,7 @@ require __DIR__ . '/../includes/portal/header.php';
         <section class="ph-portal-card" style="background:var(--ph-midnight); color:var(--ph-white);">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
-                    <h2 class="h5 fw-bold text-white mb-0" id="aiOutputTitle">Caption Generator · Demo Preview</h2>
+                    <h2 class="h5 fw-bold text-white mb-0" id="aiOutputTitle">Caption Generator · Preview</h2>
                 </div>
             </div>
             <pre class="p-3 rounded-3 mb-3 text-white" id="aiOutputBody" style="background:rgba(255,255,255,0.08); white-space:pre-wrap; font-family:var(--ph-font-body); font-size:0.94rem;"></pre>
