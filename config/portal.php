@@ -19,44 +19,52 @@ return [
         'ffmpeg_execution'    => ['label' => 'FFmpeg Execution', 'note' => 'Unavailable to all creators.'],
     ],
 
+    'portal_modules' => [
+        'dashboard'        => true,
+        'coupons'          => true,
+        'referral_link'    => true,
+        'sales'            => true,
+        'earnings'         => true,
+        'payouts'          => true,
+        'profile'          => true,
+        'help'             => true,
+        'notifications'    => true,
+        // Advanced modules preserved & gated for future updates
+        'marketing_studio' => false,
+        'ai_tools'         => false,
+        'campaigns'        => false,
+        'analytics'        => false,
+        'rewards'          => false,
+        'membership'       => false,
+    ],
+
     'sidebar_groups' => [
         [
-            'title' => 'Discover & Create',
+            'title' => 'Partner Workspace',
             'items' => [
-                ['id' => 'dashboard',        'href' => 'dashboard.php',        'icon' => 'home',        'label' => 'Dashboard'],
-                ['id' => 'marketing_studio', 'href' => 'marketing-studio.php', 'icon' => 'wand',        'label' => 'Marketing Studio'],
-                ['id' => 'ai_tools',         'href' => 'ai-tools.php',         'icon' => 'sparkles',    'label' => 'AI Marketing Tools'],
-                ['id' => 'campaigns',        'href' => 'campaigns.php',        'icon' => 'megaphone',   'label' => 'Active Campaigns'],
-                ['id' => 'coupons',          'href' => 'coupons.php',          'icon' => 'ticket',      'label' => 'My Coupons & Links'],
-            ],
-        ],
-        [
-            'title' => 'Promote & Track',
-            'items' => [
-                ['id' => 'sales',     'href' => 'sales.php',     'icon' => 'shopping-bag', 'label' => 'My Sales & Orders'],
-                ['id' => 'analytics', 'href' => 'analytics.php', 'icon' => 'bar-chart',    'label' => 'Performance Analytics'],
-                ['id' => 'rewards',   'href' => 'rewards.php',   'icon' => 'award',        'label' => 'Rewards & Challenges'],
+                ['id' => 'dashboard',     'href' => 'dashboard.php',     'icon' => 'home',         'label' => 'Dashboard'],
+                ['id' => 'coupons',       'href' => 'coupons.php',       'icon' => 'ticket',       'label' => 'My Coupon'],
+                ['id' => 'referral_link', 'href' => 'referral-link.php', 'icon' => 'link',         'label' => 'Referral Link'],
+                ['id' => 'sales',         'href' => 'sales.php',         'icon' => 'shopping-bag', 'label' => 'My Sales'],
             ],
         ],
         [
             'title' => 'Earnings & Account',
             'items' => [
-                ['id' => 'earnings',      'href' => 'earnings.php',      'icon' => 'wallet',      'label' => 'My Earnings'],
-                ['id' => 'payouts',       'href' => 'payouts.php',       'icon' => 'credit-card', 'label' => 'Payouts & History'],
-                ['id' => 'membership',    'href' => 'membership.php',    'icon' => 'layers',      'label' => 'Membership & Billing'],
-                ['id' => 'notifications', 'href' => 'notifications.php', 'icon' => 'bell',        'label' => 'Notifications'],
-                ['id' => 'help',          'href' => 'help.php',          'icon' => 'help-circle', 'label' => 'Help & Support'],
-                ['id' => 'profile',       'href' => 'profile.php',       'icon' => 'user',        'label' => 'My Profile & Settings'],
+                ['id' => 'earnings', 'href' => 'earnings.php', 'icon' => 'wallet',      'label' => 'Earnings'],
+                ['id' => 'payouts',  'href' => 'payouts.php',  'icon' => 'credit-card', 'label' => 'Payouts'],
+                ['id' => 'profile',  'href' => 'profile.php',  'icon' => 'user',        'label' => 'My Profile'],
+                ['id' => 'help',     'href' => 'help.php',     'icon' => 'help-circle', 'label' => 'Help & Support'],
             ],
         ],
     ],
 
     'mobile_bottom_nav' => [
-        ['id' => 'dashboard',        'href' => 'dashboard.php',        'icon' => 'home',            'label' => 'Home'],
-        ['id' => 'sales',            'href' => 'sales.php',            'icon' => 'shopping-bag',    'label' => 'Sales'],
-        ['id' => 'marketing_studio', 'href' => 'marketing-studio.php', 'icon' => 'wand',            'label' => 'Promote', 'featured' => true],
-        ['id' => 'earnings',         'href' => 'earnings.php',         'icon' => 'wallet',          'label' => 'Earnings'],
-        ['id' => 'more',             'href' => '#more',                'icon' => 'more-horizontal', 'label' => 'More',    'is_more' => true],
+        ['id' => 'dashboard', 'href' => 'dashboard.php', 'icon' => 'home',            'label' => 'Home'],
+        ['id' => 'sales',     'href' => 'sales.php',     'icon' => 'shopping-bag',    'label' => 'Sales'],
+        ['id' => 'coupons',   'href' => 'coupons.php',   'icon' => 'ticket',          'label' => 'Coupon',   'featured' => true],
+        ['id' => 'earnings',  'href' => 'earnings.php',  'icon' => 'wallet',          'label' => 'Earnings'],
+        ['id' => 'more',      'href' => '#more',         'icon' => 'more-horizontal', 'label' => 'More',     'is_more' => true],
     ],
 
     'studio_categories' => [

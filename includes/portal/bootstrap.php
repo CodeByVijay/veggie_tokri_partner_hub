@@ -32,6 +32,14 @@ function ph_portal_bootstrap(string $pageId, string $pageTitle, string $pageSubt
         ph_unavailable(true);
     }
 
+    if (array_key_exists($pageId, $portal['portal_modules'] ?? []) && empty($portal['portal_modules'][$pageId])) {
+        ph_auth_problem(
+            403,
+            'Module Not Available in MVP',
+            'This feature is currently disabled for the Partner Hub MVP launch and will be enabled in a future update.'
+        );
+    }
+
     $creator['initials'] = ph_creator_initials($creator['full_name']);
     $creator['category_label'] = $public['who_can_join']['categories'][$creator['category']]['title'] ?? 'Creator';
     $portal['creator'] = $creator;

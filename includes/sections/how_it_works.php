@@ -51,11 +51,11 @@ $demoCoupon = $app['config']['hero']['demo_coupon'];
                             </p>
 
                             <div class="ph-step-artifact">
-                                <span class="text-truncate"><?= e(t($app, 'how_it_works.steps.' . $sId . '.highlight')) ?></span>
+                                <span><?= e(t($app, 'how_it_works.steps.' . $sId . '.highlight')) ?></span>
                                 <?php if ($sId === 'join'): ?>
                                     <span class="ph-badge-lime-ink flex-shrink-0">₹0</span>
                                 <?php elseif ($sId === 'create'): ?>
-                                    <span class="ph-coupon-code-light flex-shrink-0"><?= e($demoCoupon) ?></span>
+                                    <?= ph_icon('ticket', 'ph-icon ph-violet-icon flex-shrink-0', 16) ?>
                                 <?php elseif ($sId === 'share'): ?>
                                     <span class="d-inline-flex gap-1 ph-violet-icon flex-shrink-0">
                                         <?= ph_icon('instagram', 'ph-icon', 14) ?>

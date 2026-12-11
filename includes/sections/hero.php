@@ -50,7 +50,7 @@ $domain  = $app['config']['platform']['domain_placeholder'];
                             <span><?= e(t($app, 'hero.cta_primary')) ?></span>
                             <?= ph_icon('arrow-right', 'ph-icon', 18) ?>
                         </a>
-                        <a href="#who-can-join" class="btn ph-btn-dark-ghost ph-btn-lg">
+                        <a href="login.php" class="btn ph-btn-dark-ghost ph-btn-lg">
                             <span><?= e(t($app, 'hero.cta_secondary')) ?></span>
                         </a>
                     </div>
@@ -81,8 +81,8 @@ $domain  = $app['config']['platform']['domain_placeholder'];
                             <span><?= e(t($app, 'hero.visual.demo_pill')) ?></span>
                         </span>
                         <span class="ph-hero-creator-chip">
-                            <?= ph_icon('video', 'ph-icon flex-shrink-0', 14) ?>
-                            <span>@<?= e($heroCfg['demo_referral_slug']) ?> &middot; <?= e($heroCfg['demo_preview_theme']) ?></span>
+                            <?= ph_icon('sparkles', 'ph-icon flex-shrink-0', 14) ?>
+                            <span>Create &amp; Share Your Way</span>
                         </span>
                     </div>
 
@@ -112,15 +112,15 @@ $domain  = $app['config']['platform']['domain_placeholder'];
                             </div>
                             <div class="ph-hero-card-label"><?= e(t($app, 'hero.visual.coupon_label')) ?></div>
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-1">
-                                <span class="ph-coupon-code"><?= e($heroCfg['demo_coupon']) ?></span>
+                                <span class="ph-coupon-code">Assigned on Approval</span>
                                 <span class="ph-hero-qr-chip">
-                                    <?= ph_icon('qr', 'ph-icon flex-shrink-0', 13) ?>
-                                    <span>QR Ready</span>
+                                    <?= ph_icon('badge-check', 'ph-icon flex-shrink-0', 13) ?>
+                                    <span>Personal Code</span>
                                 </span>
                             </div>
                             <div class="ph-hero-ref-pill mt-2">
                                 <?= ph_icon('link', 'ph-icon flex-shrink-0', 13) ?>
-                                <span class="text-truncate"><?= e($domain . '/r/' . $heroCfg['demo_referral_slug']) ?></span>
+                                <span class="text-truncate">Unique Partner Referral Link</span>
                             </div>
                         </div>
                     </div>

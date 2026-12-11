@@ -64,23 +64,22 @@ return [
             ],
         ],
         [
-            'id'    => 'marketing-studio',
-            'title' => 'Using Marketing Studio',
-            'icon'  => 'wand',
+            'id'    => 'creating-content',
+            'title' => 'Creating & Sharing Your Own Content',
+            'icon'  => 'video',
             'items' => [
-                'Choose a creative sample by category.',
-                'Pick a visual style and a format for your social channel.',
-                'Switch the content language to see how the layout adapts.',
-                'Downloads and sharing will open when approved campaign assets are available.',
+                'Create your own Instagram Reels, Stories, Facebook posts, WhatsApp messages, or YouTube Shorts.',
+                'Share honest product recommendations in your own voice — no design software or large following required.',
+                'Include your assigned coupon code or referral link once active.',
             ],
         ],
         [
             'id'    => 'coupons',
-            'title' => 'Coupons, Referral Links & Attribution',
+            'title' => 'Coupons & Referral Links',
             'icon'  => 'ticket',
             'items' => [
-                'Creator codes and links are currently unavailable.',
-                'You can check My Coupons & Links for availability.',
+                'Your personal coupon and referral link are assigned centrally after approval.',
+                'Check My Coupon and Referral Link in the sidebar to view availability and copy your details.',
             ],
         ],
         [

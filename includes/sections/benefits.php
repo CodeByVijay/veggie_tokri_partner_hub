@@ -3,10 +3,7 @@ if (!defined('PH_APP_ENTRY')) {
     http_response_code(403);
     exit('Direct access is not permitted.');
 }
-$benefits      = $app['config']['benefits'];
-$defaultSlug   = $app['config']['marketing_studio']['default_slug'];
-$defaultCoupon = $app['config']['marketing_studio']['default_coupon'];
-$domain        = $app['config']['platform']['domain_placeholder'];
+$benefits = $app['config']['benefits'];
 ?>
 <section class="ph-section ph-section-white" id="benefits" data-section="benefits">
     <div class="container">
@@ -18,7 +15,7 @@ $domain        = $app['config']['platform']['domain_placeholder'];
 
         <div class="ph-bento-grid mt-4 mt-md-5" data-stagger-group>
             <?php
-            $primaryBenefits = ['free_to_join', 'ready_creatives', 'custom_tools', 'transparent_track'];
+            $primaryBenefits = ['free_to_join', 'personal_coupon', 'unique_link', 'original_content'];
             $secondaryItems = [];
             foreach ($benefits as $benefit):
                 $bId = $benefit['id'];
@@ -30,9 +27,9 @@ $domain        = $app['config']['platform']['domain_placeholder'];
                 $variantClass = '';
                 if ($bId === 'free_to_join') {
                     $variantClass = 'is-bento-midnight';
-                } elseif ($bId === 'ready_creatives') {
+                } elseif ($bId === 'personal_coupon') {
                     $variantClass = 'is-bento-violet';
-                } elseif ($bId === 'transparent_track') {
+                } elseif ($bId === 'original_content') {
                     $variantClass = 'is-bento-lavender';
                 }
                 ?>
@@ -56,30 +53,30 @@ $domain        = $app['config']['platform']['domain_placeholder'];
                     <?php if ($bId === 'free_to_join'): ?>
                         <div class="ph-bento-widget">
                             <div class="ph-bento-snippet justify-content-between">
-                                <span class="small fw-bold text-white"><?= e(t($app, 'plans.free_label')) ?></span>
-                                <span class="ph-badge-lime-ink flex-shrink-0">₹0 / mo</span>
+                                <span class="small fw-bold text-white">Zero Registration Fee</span>
+                                <span class="ph-badge-lime-ink flex-shrink-0">₹0</span>
                             </div>
                         </div>
-                    <?php elseif ($bId === 'ready_creatives'): ?>
+                    <?php elseif ($bId === 'personal_coupon'): ?>
+                        <div class="ph-bento-widget">
+                            <div class="ph-bento-snippet justify-content-between">
+                                <span class="small fw-semibold text-white">Personal Partner Code</span>
+                                <span class="ph-badge-lime-ink flex-shrink-0">Ready to Share</span>
+                            </div>
+                        </div>
+                    <?php elseif ($bId === 'unique_link'): ?>
+                        <div class="ph-bento-widget">
+                            <div class="ph-bento-snippet justify-content-between">
+                                <span class="small ph-muted-text fw-semibold">Your Referral Link</span>
+                                <span class="ph-badge-lavender-light flex-shrink-0">Tracked</span>
+                            </div>
+                        </div>
+                    <?php elseif ($bId === 'original_content'): ?>
                         <div class="ph-bento-widget">
                             <div class="ph-bento-mini-gallery" aria-hidden="true">
                                 <img src="assets/images/studio-veggie-box.webp" alt="" width="120" height="120" loading="lazy">
                                 <img src="assets/images/studio-stirfry-kit.webp" alt="" width="120" height="120" loading="lazy">
                                 <img src="assets/images/studio-curry-prep.webp" alt="" width="120" height="120" loading="lazy">
-                            </div>
-                        </div>
-                    <?php elseif ($bId === 'custom_tools'): ?>
-                        <div class="ph-bento-widget">
-                            <div class="ph-bento-snippet justify-content-between">
-                                <span class="ph-coupon-code-light flex-shrink-0"><?= e($defaultCoupon) ?></span>
-                                <span class="small ph-muted-text fw-semibold text-truncate"><?= e($domain . '/r/' . $defaultSlug) ?></span>
-                            </div>
-                        </div>
-                    <?php elseif ($bId === 'transparent_track'): ?>
-                        <div class="ph-bento-widget">
-                            <div class="ph-bento-snippet justify-content-between">
-                                <span class="small fw-semibold ph-violet-ink">Real Delivered Order Attribution</span>
-                                <span class="ph-badge-lavender-light flex-shrink-0">Verified Rules</span>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -119,7 +116,7 @@ $domain        = $app['config']['platform']['domain_placeholder'];
                     data-bs-target="#phBenefitsMore"
                     aria-expanded="false"
                     aria-controls="phBenefitsMore">
-                <span>See 4 More Zero-Hassle Benefits</span>
+                <span>See More Partner Benefits</span>
                 <?= ph_icon('chevron-down', 'ph-icon ms-1', 15) ?>
             </button>
         </div>

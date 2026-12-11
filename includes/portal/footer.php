@@ -10,18 +10,27 @@ $portal  = $portalApp['portal'];
 $pageId  = $portalApp['page_id'];
 $prefix  = $portalApp['asset_prefix'];
 $creator = $portal['creator'];
-$moreItems = [
-    ['id' => 'coupons',       'href' => 'coupons.php',       'icon' => 'ticket',      'label' => 'My Coupons & Links'],
-    ['id' => 'ai_tools',      'href' => 'ai-tools.php',      'icon' => 'sparkles',    'label' => 'AI Marketing Tools'],
-    ['id' => 'campaigns',     'href' => 'campaigns.php',     'icon' => 'megaphone',   'label' => 'Active Campaigns'],
-    ['id' => 'analytics',     'href' => 'analytics.php',     'icon' => 'bar-chart',   'label' => 'Performance Analytics'],
-    ['id' => 'payouts',       'href' => 'payouts.php',       'icon' => 'credit-card', 'label' => 'Payouts & History'],
-    ['id' => 'rewards',       'href' => 'rewards.php',       'icon' => 'award',       'label' => 'Rewards & Challenges'],
-    ['id' => 'membership',    'href' => 'membership.php',    'icon' => 'layers',      'label' => 'Membership & Billing'],
-    ['id' => 'notifications', 'href' => 'notifications.php', 'icon' => 'bell',        'label' => 'Notifications'],
-    ['id' => 'help',          'href' => 'help.php',          'icon' => 'help-circle', 'label' => 'Help & Support'],
-    ['id' => 'profile',       'href' => 'profile.php',       'icon' => 'user',        'label' => 'My Profile & Settings'],
+$allMoreItems = [
+    ['id' => 'coupons',          'href' => 'coupons.php',          'icon' => 'ticket',      'label' => 'My Coupon'],
+    ['id' => 'referral_link',    'href' => 'referral-link.php',    'icon' => 'link',        'label' => 'Referral Link'],
+    ['id' => 'payouts',          'href' => 'payouts.php',          'icon' => 'credit-card', 'label' => 'Payouts'],
+    ['id' => 'notifications',    'href' => 'notifications.php',    'icon' => 'bell',        'label' => 'Notifications'],
+    ['id' => 'help',             'href' => 'help.php',             'icon' => 'help-circle', 'label' => 'Help & Support'],
+    ['id' => 'profile',          'href' => 'profile.php',          'icon' => 'user',        'label' => 'My Profile'],
+    ['id' => 'marketing_studio', 'href' => 'marketing-studio.php', 'icon' => 'wand',        'label' => 'Marketing Studio'],
+    ['id' => 'ai_tools',         'href' => 'ai-tools.php',         'icon' => 'sparkles',    'label' => 'AI Marketing Tools'],
+    ['id' => 'campaigns',        'href' => 'campaigns.php',        'icon' => 'megaphone',   'label' => 'Active Campaigns'],
+    ['id' => 'analytics',        'href' => 'analytics.php',        'icon' => 'bar-chart',   'label' => 'Performance Analytics'],
+    ['id' => 'rewards',          'href' => 'rewards.php',          'icon' => 'award',       'label' => 'Rewards & Challenges'],
+    ['id' => 'membership',       'href' => 'membership.php',       'icon' => 'layers',      'label' => 'Membership & Billing'],
 ];
+$modules = $portal['portal_modules'] ?? [];
+$moreItems = array_values(array_filter(
+    $allMoreItems,
+    static function ($item) use ($modules) {
+        return !array_key_exists($item['id'], $modules) || !empty($modules[$item['id']]);
+    }
+));
 ?>
             </div>
         </main>
@@ -85,10 +94,12 @@ $moreItems = [
             <?php endforeach; ?>
         </div>
         <div class="pt-3 mt-3 border-top border-white border-opacity-10 d-grid gap-2">
-            <a href="marketing-studio.php" class="btn ph-btn-lime w-100">
-                <?= ph_icon('wand', 'ph-icon', 16) ?>
-                <span>Open Marketing Studio</span>
-            </a>
+            <?php if (!empty($modules['marketing_studio'])): ?>
+                <a href="marketing-studio.php" class="btn ph-btn-lime w-100">
+                    <?= ph_icon('wand', 'ph-icon', 16) ?>
+                    <span>Open Marketing Studio</span>
+                </a>
+            <?php endif; ?>
             <?= ph_logout_form('../logout.php', 'btn ph-btn-dark-ghost w-100') ?>
             <a href="../index.php" class="btn ph-btn-dark-ghost w-100">
                 <?= ph_icon('external-link', 'ph-icon', 15) ?>

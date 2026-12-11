@@ -11,15 +11,15 @@ if (!defined('PH_APP_ENTRY')) {
 return [
     'brand' => [
         'tagline'     => 'Create. Share. Grow — Your Way.',
-        'description' => 'A digital creator and community partner platform where everyday voices share fresh food essentials with personalized coupons, referral links, and studio visuals.',
-        'demo_badge'  => 'Illustrative Preview',
-        'preview_bar' => 'Phase 1 Public Preview — Coupons, creative mockups, and workspace activity shown here are interactive demonstrations.',
+        'description' => 'A digital creator and community partner platform where partners share fresh food essentials through original content, personal coupons, and referral links.',
+        'demo_badge'  => 'Partner Overview',
+        'preview_bar' => '',
     ],
 
     'seo' => [
         'home' => [
             'title' => '{platform} — Creator & Community Partner Platform',
-            'desc'  => 'Turn everyday connections into creative opportunities. Personalize social reels, coupons, and referral links for fresh food essentials — free to join.',
+            'desc'  => 'Promote fresh products through your own content, personal coupons, and referral links — free to join on the Basic Plan.',
         ],
         'login' => [
             'title' => 'Partner Login — {platform}',
@@ -27,7 +27,7 @@ return [
         ],
         'register' => [
             'title' => 'Become a Partner — {platform}',
-            'desc'  => 'Join the {platform} creator community for free and unlock your digital Marketing Studio tools.',
+            'desc'  => 'Apply to join the {platform} creator community for free on the Basic Plan.',
         ],
         'forgot_password' => [
             'title' => 'Reset Password Request — {platform}',
@@ -46,6 +46,7 @@ return [
     'nav' => [
         'home'             => 'Home',
         'people'           => 'Who Can Join',
+        'how_it_works'     => 'How It Works',
         'marketing_studio' => 'Creative Studio',
         'benefits'         => 'Benefits',
         'plans'            => 'Plans',
@@ -63,22 +64,22 @@ return [
         'headline_line1'    => 'Your Creativity.',
         'headline_line2'    => 'Your Community.',
         'headline_line3'    => 'Your Opportunity.',
-        'subtitle'          => 'Turn everyday connections into meaningful opportunities. Create, share and grow — your way.',
+        'subtitle'          => 'Promote fresh products through your own content, personal coupons, and referral links — free to join and completely digital.',
         'cta_primary'       => 'Become a Partner',
-        'cta_secondary'     => 'Explore the Experience',
+        'cta_secondary'     => 'Partner Login',
         'trust' => [
             'Free to join',
-            'Ready-to-share content',
-            'Flexible participation',
+            'Personal coupon & link on approval',
+            'Create content your way',
         ],
         'visual' => [
-            'image_alt'        => 'Creator holding a smartphone filming an artisan meal prep bowl under violet and coral studio lighting',
-            'demo_pill'        => 'Studio Demo Mockup',
-            'coupon_badge'     => '10% Buyer Perk',
-            'coupon_label'     => 'Sample Partner Code',
-            'referral_label'   => 'Personal Referral Link',
-            'creative_caption' => 'Ready-to-share reel pack',
-            'studio_tag'       => 'Instant Marketing Kit',
+            'image_alt'        => 'Creator holding a smartphone filming a fresh meal prep bowl under violet and coral studio lighting',
+            'demo_pill'        => 'Creator Partner Program',
+            'coupon_badge'     => 'Assigned on Approval',
+            'coupon_label'     => 'Personal Promotional Coupon',
+            'referral_label'   => 'Unique Referral Link',
+            'creative_caption' => 'Your reels, stories & posts',
+            'studio_tag'       => 'Create Your Way',
         ],
     ],
 
@@ -91,80 +92,80 @@ return [
         'categories' => [
             'content_creators' => [
                 'title'       => 'Content Creators',
-                'desc'        => 'Drop custom codes into short reels, unboxings, or kitchen hacks using templates built in seconds.',
+                'desc'        => 'Create short reels, unboxings, or kitchen hacks and share your personal partner code and link.',
                 'channel'     => 'Reels & Shorts',
-                'sample_post' => '“15-min dinner prep wrapped! Drop CREATE10 at checkout if you try this fresh kit.”',
+                'sample_post' => '“15-min dinner prep wrapped! Use my personal partner code at checkout if you try this fresh kit.”',
             ],
             'influencers' => [
                 'title'       => 'Influencers',
-                'desc'        => 'Give your followers a thoughtful buyer perk on everyday fresh cooking essentials they already need.',
+                'desc'        => 'Give your followers a helpful recommendation on everyday fresh cooking essentials they already need.',
                 'channel'     => 'Stories & Link-in-Bio',
-                'sample_post' => '“Sharing something genuinely useful for busy weeknights — use STORY10 for 10% off.”',
+                'sample_post' => '“Sharing something genuinely useful for busy weeknights — tap my referral link in Stories.”',
             ],
             'homemakers' => [
                 'title'       => 'Homemakers',
                 'desc'        => 'Recommend trusted fresh produce and prep packs across apartment and family WhatsApp circles.',
                 'channel'     => 'WhatsApp Circles',
-                'sample_post' => '“Morning basket arrived crisp & washed! Try ANITA10 on your first family order.”',
+                'sample_post' => '“Morning basket arrived crisp & washed! Ask me for my partner code on your first family order.”',
             ],
             'students' => [
                 'title'       => 'Students',
                 'desc'        => 'Share effortless smart cooking combos around campus chats cleanly between classes and projects.',
                 'channel'     => 'Campus & Stories',
-                'sample_post' => '“Zero chopping after late labs — stir-fry kit sorted with CAMPUS10.”',
+                'sample_post' => '“Zero chopping after late labs — stir-fry kit sorted with my partner referral link.”',
             ],
             'working_professionals' => [
                 'title'       => 'Working Professionals',
                 'desc'        => 'Help busy coworkers skip evening veggie prep with fresh ready-to-cook bundles.',
                 'channel'     => 'Peer & Team Groups',
-                'sample_post' => '“Honest weeknight time-saver after office hours — my code QUICK10 takes 10% off.”',
+                'sample_post' => '“Honest weeknight time-saver after office hours — try my partner code on your order.”',
             ],
             'food_bloggers' => [
                 'title'       => 'Food Bloggers',
-                'desc'        => 'Pair written recipes, weekly menus, and culinary tutorials with scannable links and memorable coupons.',
+                'desc'        => 'Pair written recipes, weekly menus, and culinary tutorials with your personal link and coupon.',
                 'channel'     => 'Blogs & YouTube',
-                'sample_post' => '“Exact pre-cut ingredient box linked in the recipe notes — code RECIPE10.”',
+                'sample_post' => '“Exact pre-cut ingredient box linked in the recipe notes — partner code included below.”',
             ],
             'community_members' => [
                 'title'       => 'Community Members',
                 'desc'        => 'Share curated weekend drops and seasonal baskets inside neighborhood feeds and fitness clubs.',
                 'channel'     => 'Community Groups',
-                'sample_post' => '“Weekend fresh greens drop for our club group — apply CIRCLE10 anytime.”',
+                'sample_post' => '“Weekend fresh greens drop for our club group — order through my partner link anytime.”',
             ],
             'local_business_owners' => [
                 'title'       => 'Local Business Owners',
-                'desc'        => 'Keep a scannable QR card or digital link ready for local regulars looking for fresh meal shortcuts.',
+                'desc'        => 'Share your personal referral link or coupon with local regulars looking for fresh meal shortcuts.',
                 'channel'     => 'Digital Broadcasts',
-                'sample_post' => '“Scan or tap my partner QR for fresh daily cooking packs with code LOCAL10.”',
+                'sample_post' => '“Tap my partner link or apply my code for fresh daily cooking packs.”',
             ],
         ],
     ],
 
     // Section 3 — Your Journey Starts Here
     'how_it_works' => [
-        'eyebrow' => 'Your Journey Starts Here',
-        'title'   => 'Join. Create. Share. Grow.',
-        'lead'    => 'Four simple milestones take you from sign-up to your own creative toolkit — zero ad expertise required.',
+        'eyebrow' => 'How It Works',
+        'title'   => 'Register. Get Approved. Create. Earn.',
+        'lead'    => 'Four straightforward steps from submitting your application to sharing with your audience.',
         'steps'   => [
             'join' => [
-                'title'     => 'Join',
-                'desc'      => 'Open your free partner account in under two minutes with zero joining fees.',
-                'highlight' => 'Free Starter entry',
+                'title'     => 'Register & Apply',
+                'desc'      => 'Register and submit your application online for free on the Basic Plan.',
+                'highlight' => 'Free registration',
             ],
             'create' => [
-                'title'     => 'Create',
-                'desc'      => 'Personalize your coupon, referral link, and ready-made visuals inside Creative Studio.',
-                'highlight' => 'Custom handle & QR',
+                'title'     => 'Get Approved',
+                'desc'      => 'Once approved, receive your personal promotional coupon and unique referral link.',
+                'highlight' => 'Coupon & referral link',
             ],
             'share' => [
-                'title'     => 'Share',
-                'desc'      => 'Post Stories, Reels, WhatsApp updates, or blog links cleanly whenever it suits you.',
-                'highlight' => 'Zero targets or stress',
+                'title'     => 'Create Content',
+                'desc'      => 'Create your own posts, reels, stories, and promotional content in your own style.',
+                'highlight' => 'Your voice & style',
             ],
             'grow' => [
-                'title'     => 'Grow',
-                'desc'      => 'Earn transparent rewards from genuine delivered product orders tied to your shares.',
-                'highlight' => 'Eligible-sale tracking',
+                'title'     => 'Share & Earn',
+                'desc'      => 'Share with your audience and earn from eligible successful purchases.',
+                'highlight' => 'Eligible purchases',
             ],
         ],
     ],
@@ -331,91 +332,98 @@ return [
         ],
     ],
 
-    // Section 5 — Share Your Way
+    // Section 5 — Create Your Content, Your Way
     'share_your_way' => [
-        'eyebrow' => 'Share Your Way',
+        'eyebrow' => 'Create Your Content, Your Way',
         'title'   => 'Your Voice. Your Platforms. Zero Scripts.',
-        'lead'    => 'No forced sales pitches or daily quotas. Share fresh finds inside the apps and conversations you already love.',
+        'lead'    => 'Independently promote fresh products using the formats and channels your audience already trusts.',
         'principles' => [
-            'Your content',
+            'Your own content',
             'Your audience',
             'Your preferred platforms',
             'Your own schedule',
-            'Your creative approach',
+            'Personal coupon & link',
         ],
         'channels' => [
-            'instagram' => [
-                'name'    => 'Instagram Reels & Stories',
-                'format'  => '9:16 Swipe-Ready Cards',
-                'example' => 'Pin a quick link sticker over a 15-second cooking clip with your coupon floating in frame.',
-                'handle'  => '@ananya.creates',
+            'instagram_reels' => [
+                'name'    => 'Instagram Reels',
+                'format'  => 'Short Cooking & Unboxing Clips',
+                'example' => 'Film a quick kitchen prep or unboxing reel and mention your personal coupon in the caption.',
+                'handle'  => 'Your Reels Feed',
+            ],
+            'instagram_stories' => [
+                'name'    => 'Instagram Stories',
+                'format'  => 'Link Stickers & Story Mentions',
+                'example' => 'Add your unique referral link sticker over everyday meal photos and fresh vegetable hauls.',
+                'handle'  => 'Daily Stories',
+            ],
+            'facebook' => [
+                'name'    => 'Facebook Posts',
+                'format'  => 'Community & Page Updates',
+                'example' => 'Share honest product recommendations with your local community groups and Facebook followers.',
+                'handle'  => 'Facebook Pages & Groups',
             ],
             'whatsapp' => [
-                'name'    => 'WhatsApp Status & Groups',
-                'format'  => '1-Tap Link & QR Share',
-                'example' => 'Drop an evening meal idea into family chats or apartment groups with a memorable 10% perk.',
-                'handle'  => 'Weekend Basket Note',
+                'name'    => 'WhatsApp Sharing',
+                'format'  => 'Status & Family Circles',
+                'example' => 'Send your referral link and coupon code in family chats, apartment groups, or Status updates.',
+                'handle'  => 'WhatsApp Status & Chats',
             ],
-            'youtube' => [
-                'name'    => 'YouTube Shorts & Blogs',
+            'youtube_shorts' => [
+                'name'    => 'YouTube Shorts',
                 'format'  => 'Pinned Description Links',
-                'example' => 'Add your short referral link below recipes so viewers can order exact prepped ingredients.',
-                'handle'  => 'Recipe Description Box',
+                'example' => 'Include your referral link and coupon code in Short descriptions or recipe tutorials.',
+                'handle'  => 'Shorts & Descriptions',
             ],
-            'community' => [
-                'name'    => 'Neighborhood & Clubs',
-                'format'  => 'Printable or Digital QR',
-                'example' => 'Share trusted healthy cooking bundles with yoga friends, co-working peers, or local circles.',
-                'handle'  => 'Community Bulletin',
+            'personal' => [
+                'name'    => 'Personal Recommendations',
+                'format'  => 'Direct Word-of-Mouth',
+                'example' => 'Recommend fresh produce packs directly to friends, colleagues, and neighborhood peers.',
+                'handle'  => 'Direct Sharing',
             ],
         ],
     ],
 
-    // Section 6 — More Freedom. Less Complexity.
+    // Section 6 — Partner Benefits
     'benefits' => [
-        'eyebrow' => 'More Freedom. Less Complexity.',
-        'title'   => 'You Create & Share. We Handle Everything Else.',
-        'lead'    => 'All logistics stay completely off your plate so you can focus on real people and great content.',
+        'eyebrow' => 'Partner Benefits',
+        'title'   => 'Everything You Need to Get Started.',
+        'lead'    => 'Simple, transparent tools with zero inventory, zero packaging, and zero delivery duties.',
         'items'   => [
             'free_to_join' => [
-                'title' => 'Free to Join Forever',
-                'desc'  => 'Open your account at ₹0 and start sharing without paying any entry or renewal fee.',
-                'tag'   => '₹0 Starter Tier',
+                'title' => 'Free Registration',
+                'desc'  => 'Apply and join on the Basic Plan for free with zero joining or renewal charges.',
+                'tag'   => 'Basic Plan · Free',
             ],
-            'ready_creatives' => [
-                'title' => 'Ready-to-Share Content Library',
-                'desc'  => 'Pre-styled Story templates, Reels frames, product shots, and copy captions ready whenever inspiration strikes.',
-                'tag'   => 'Studio Access',
+            'personal_coupon' => [
+                'title' => 'Personal Promotional Coupon',
+                'desc'  => 'Receive an assigned coupon code after approval to share with your audience.',
+                'tag'   => 'Assigned on Approval',
             ],
-            'custom_tools' => [
-                'title' => 'Personalized Referral Tools',
-                'desc'  => 'Your own memorable coupon code, clean trackable short URL, and instant demo QR pass.',
-                'tag'   => 'Auto-Branded',
+            'unique_link' => [
+                'title' => 'Unique Referral Link',
+                'desc'  => 'Share your personal referral link across social bios, chats, and video descriptions.',
+                'tag'   => 'Direct Attribution',
             ],
-            'no_inventory' => [
-                'title' => 'No Inventory Management',
-                'desc'  => 'Never buy upfront stock, track freshness, or manage warehouse storage yourself.',
-                'tag'   => 'Zero Stock',
+            'original_content' => [
+                'title' => 'Freedom to Create Original Content',
+                'desc'  => 'Create reels, stories, posts, and recommendations in your own natural voice — no forced scripts.',
+                'tag'   => 'Your Creative Style',
             ],
-            'no_packaging' => [
-                'title' => 'No Packaging Work',
-                'desc'  => 'Food sorting, cold-chain packing, and quality checks happen at the store facility.',
-                'tag'   => 'Store Handled',
-            ],
-            'no_delivery' => [
-                'title' => 'No Delivery Duties',
-                'desc'  => 'Doorstep fulfillment and customer order support are managed end-to-end digitally.',
-                'tag'   => '100% Online',
-            ],
-            'flexible_pace' => [
-                'title' => 'Flexible Participation',
-                'desc'  => 'Share three times a week or once a month — zero sales pressure or forced targets.',
-                'tag'   => 'Your Schedule',
+            'flexible_promo' => [
+                'title' => 'Flexible Promotion Opportunities',
+                'desc'  => 'Promote on Instagram, WhatsApp, Facebook, YouTube Shorts, or personal circles on your own schedule.',
+                'tag'   => 'Zero Quotas',
             ],
             'transparent_track' => [
-                'title' => 'Transparent Performance Tracking',
-                'desc'  => 'Clean visibility into link taps, coupon redemptions, order validation windows, and commission rules.',
-                'tag'   => 'Open Attribution',
+                'title' => 'Transparent Sales & Earnings Tracking',
+                'desc'  => 'View referred orders, order statuses, pending earnings, and available earnings clearly inside your portal.',
+                'tag'   => 'Clear Dashboard',
+            ],
+            'simple_payouts' => [
+                'title' => 'Simple Payout Process',
+                'desc'  => 'Clear commission availability after order verification and straightforward payout access.',
+                'tag'   => 'Clear Rules',
             ],
         ],
     ],
@@ -456,76 +464,27 @@ return [
         ],
     ],
 
-    // Section 8 — Start Free. Explore More. (Compact, non-dominant; strict preservation of prices & rates)
+    // Section 8 — Basic Plan + Coming Soon
     'plans' => [
-        'eyebrow'           => 'Start Free. Explore More.',
-        'title'             => 'Join Free Today. Optional Upgrades Wait Until You Want More.',
-        'lead'              => 'Every core feature to promote and earn on eligible orders is included on the free Starter plan — zero card or fee required.',
-        'illustrative_note' => 'Commercial Preview: Starter is ₹0 forever. Optional paid plan fees & commission rates shown below reflect sample commercial configurations.',
-        'billing_monthly'   => 'Monthly',
-        'billing_quarterly' => 'Quarterly',
-        'quarterly_badge'   => 'Save ~16%',
-        'per_month'         => '/ month',
-        'per_quarter'       => '/ quarter',
-        'free_label'        => 'Free Forever',
-        'popular_badge'     => 'Optional Growth Tier',
-        'commission_label'  => 'Eligible Commission Rate',
-        'limit_creatives'   => 'Studio Templates',
-        'limit_coupons'     => 'Active Coupons',
-        'limit_analytics'   => 'Insights Level',
-        'compare_toggle'    => 'View Full Commercial Comparison',
-        'compare_title'     => 'Membership & Commercial Terms Comparison (Preview)',
-        'items' => [
-            'starter' => [
-                'name'     => 'Starter',
-                'tagline'  => 'Start with ₹0 — create, share, and earn eligible commissions normally.',
-                'cta'      => 'Become a Partner Free',
-                'features' => [
-                    'Zero registration fee and zero renewal charges',
-                    '1 active personalized coupon code',
-                    'Unique trackable referral link & QR pass',
-                    '15 ready-to-share Creative Studio templates/month',
-                    'Live link tap & eligible order attribution',
-                    'Standard commission payout eligibility with no paid lock-in',
-                ],
-            ],
-            'plus' => [
-                'name'     => 'Plus (Optional)',
-                'tagline'  => 'Optional capacity boost for active bloggers & busy community hosts.',
-                'cta'      => 'Preview Plus Tier',
-                'features' => [
-                    'Always optional — never required to participate or earn',
-                    'Up to 3 active campaign coupon codes',
-                    '60 Creative Studio templates/month',
-                    '10% illustrative commission tier rate',
-                    'Enhanced campaign insight breakdown',
-                    'Early access to seasonal creative drops',
-                ],
-            ],
-            'pro' => [
-                'name'     => 'Pro (Optional)',
-                'tagline'  => 'Optional studio suite for high-volume creators & multi-channel hubs.',
-                'cta'      => 'Preview Pro Tier',
-                'features' => [
-                    'Always optional — zero obligation to upgrade',
-                    'Up to 5 active custom coupons for channel testing',
-                    'Unlimited Creative Studio templates & downloads',
-                    '12% illustrative top commission tier rate',
-                    'Full audience & multi-campaign suite',
-                    'Priority seasonal launch bundles',
-                ],
-            ],
-        ],
-        'comparison' => [
-            'headers' => ['Feature / Condition', 'Starter (Free)', 'Plus (Optional)', 'Pro (Optional)'],
-            'rows' => [
-                'participation_fee'  => ['Membership Fee', '₹0 (Free)', '₹299/mo (or ₹749/qtr)', '₹699/mo (or ₹1,749/qtr)'],
-                'commission_preview' => ['Sample Commission Rate', '8% on eligible sales', '10% on eligible sales', '12% on eligible sales'],
-                'personal_coupon'    => ['Personalized Coupons', '1 active code', 'Up to 3 codes', 'Up to 5 codes'],
-                'referral_qr'        => ['Referral Link & QR', 'Included', 'Included', 'Included'],
-                'studio_templates'   => ['Studio Templates', '15 / month', '60 / month', 'Unlimited'],
-                'campaign_insights'  => ['Insights Level', 'Standard', 'Enhanced', 'Full Suite'],
-                'commission_payouts' => ['Commission Withdrawals', 'Included', 'Included', 'Included'],
+        'eyebrow'           => 'Membership Plan',
+        'title'             => 'Start Free on the Basic Plan.',
+        'lead'              => 'Every partner begins on our free Basic Plan with essential tools to promote, track sales, and earn on eligible purchases.',
+        'free_label'        => 'Free to Join',
+        'coming_soon_badge' => 'Coming Soon',
+        'coming_soon_title' => 'More opportunities are on the way.',
+        'coming_soon_desc'  => 'Stay tuned for advanced creative tools, exclusive partner benefits, and new membership options.',
+        'basic' => [
+            'name'     => 'Basic Plan',
+            'tagline'  => 'Everything you need to apply, receive your coupon and link, and start sharing.',
+            'cta'      => 'Become a Partner',
+            'features' => [
+                'Free to Join',
+                'Personal coupon',
+                'Unique referral link',
+                'Sales tracking',
+                'Earnings dashboard',
+                'Payout access',
+                'Partner support',
             ],
         ],
     ],
@@ -555,7 +514,7 @@ return [
             ],
             'optional_plans' => [
                 'title' => 'Free Core Participation',
-                'desc'  => 'Paid tiers only expand Creative Studio allowances and optional perks — you never have to pay to earn or withdraw commissions.',
+                'desc'  => 'Joining and participating on the Basic Plan is free — optional future tools or memberships will never be required to earn or withdraw eligible commissions.',
             ],
             'no_recruitment' => [
                 'title' => 'Direct Promotion Only',
@@ -576,7 +535,7 @@ return [
             ],
             'is_free' => [
                 'q' => 'Is joining free?',
-                'a' => 'Yes. Opening an account on Starter is 100% free with zero registration charges or mandatory purchases.',
+                'a' => 'Yes. Opening an account on the Basic Plan is 100% free with zero registration charges or mandatory purchases.',
             ],
             'many_followers' => [
                 'q' => 'Do I need many followers?',
@@ -584,27 +543,27 @@ return [
             ],
             'marketing_exp' => [
                 'q' => 'Do I need marketing experience?',
-                'a' => 'Not at all. Creative Studio gives you ready-to-post images, video frames, QR codes, and written captions you can personalize and copy in seconds.',
+                'a' => 'Not at all. Once approved, you receive your personal coupon and referral link and can share in your own everyday voice.',
             ],
             'how_to_promote' => [
                 'q' => 'How do I promote products?',
-                'a' => 'Share your personalized coupon code, trackable referral link, QR code, or studio creatives on Instagram, WhatsApp, YouTube, Facebook, or blogs.',
+                'a' => 'Create your own posts, reels, stories, or personal recommendations on Instagram, WhatsApp, Facebook, YouTube Shorts, or blogs using your assigned coupon code and referral link.',
             ],
             'how_commissions' => [
                 'q' => 'How are eligible commissions earned?',
-                'a' => 'When someone completes and keeps an eligible order using your code or referral link, a transparent commission percentage applies to the net eligible product value after cancellations and refunds.',
+                'a' => 'When someone completes an eligible purchase using your assigned coupon or referral link and the order is verified after delivery, applicable commissions are credited per program terms.',
             ],
             'who_delivers' => [
                 'q' => 'Who handles delivery?',
-                'a' => 'The platform business manages all food sourcing, packing, delivery, and customer support. You never stock products or arrange deliveries.',
+                'a' => 'The store manages all food sourcing, packing, delivery, and customer support. You never carry inventory or arrange deliveries.',
             ],
             'paid_compulsory' => [
-                'q' => 'Are paid memberships compulsory?',
-                'a' => 'No. Paid tiers are strictly optional for partners wanting more creative templates or tier perks. Starter partners earn and withdraw commissions normally.',
+                'q' => 'Is there any fee to join?',
+                'a' => 'No. The Basic Plan is completely free to join. Optional future plans will be announced separately.',
             ],
             'how_payouts' => [
                 'q' => 'How do payouts work?',
-                'a' => 'Once approved commissions meet the minimum threshold in our Payout Policy, settlements release to your verified payout method on the scheduled payout cycle.',
+                'a' => 'Once your available earnings meet published payout conditions, you can request a payout through the Partner Hub portal.',
             ],
         ],
     ],
@@ -616,7 +575,7 @@ return [
         'subtitle'      => 'Your creativity. Your connections. Your next opportunity.',
         'cta_primary'   => 'Become a Partner',
         'cta_secondary' => 'Review Terms & Transparency',
-        'reassurance'   => 'Free Starter access · Paid plans optional · Zero inventory',
+        'reassurance'   => 'Free Basic Plan · Pending approval review · Zero inventory',
     ],
 
     'footer' => [
@@ -640,9 +599,9 @@ return [
         'showcase_eyebrow'     => 'Creator & Community Partner Hub',
         'showcase_title'       => 'Create, share & grow from the people you already inspire.',
         'showcase_points'      => [
-            'Free to join — zero upfront membership fee required',
-            'Preview creative formats for your social channels',
-            'Manage your creator profile and preferences',
+            'Free to join on the Basic Plan — zero upfront fee',
+            'Receive your personal coupon & referral link after approval',
+            'Track referred orders, earnings, and payouts in one place',
         ],
         'showcase_alt'         => 'Digital creator framing fresh food prep essentials with a tabletop smartphone studio setup',
         'email_label'          => 'Email Address',
@@ -714,8 +673,8 @@ return [
                 'title'   => 'Terms and Conditions',
                 'updated' => 'Draft Preview · Updated ' . date('Y'),
                 'items'   => [
-                    'Participation in {platform} is voluntary, free at the Starter tier, and strictly digital.',
-                    'Partners share fresh vegetables and ready-to-cook food essentials solely through authorized referral links, coupons, and Creative Studio materials.',
+                    'Participation in {platform} is voluntary, free on the Basic Plan, and strictly digital.',
+                    'Partners share fresh vegetables and ready-to-cook food essentials using their own original content alongside their assigned referral links and coupons.',
                     'Partners must not misrepresent themselves as employees, make misleading product claims, or run unauthorized paid ads bidding on platform keywords.',
                     'Account access may be reviewed or paused in case of coupon misuse, self-referral abuse, or deceptive claims.',
                 ],
@@ -735,7 +694,7 @@ return [
                 'updated' => 'Draft Preview · Updated ' . date('Y'),
                 'items'   => [
                     'Commissions apply exclusively to eligible, delivered, non-cancelled product orders attributed to a partner’s valid coupon or link.',
-                    'Displayed plan commission percentages (8%, 10%, 12%) represent current preview tiers and may vary across approved product campaigns.',
+                    'Applicable commission terms and eligible campaign rates are communicated inside your approved partner workspace.',
                     'Eligible net order value excludes taxes, delivery fees, store credits, and returned or cancelled items.',
                     'There are no multi-level downlines or recruitment-based payouts.',
                 ],
@@ -754,10 +713,10 @@ return [
                 'title'   => 'Membership & Refund Policy',
                 'updated' => 'Draft Preview · Updated ' . date('Y'),
                 'items'   => [
-                    'Starter membership is ₹0 with full access to coupon sharing, referral links, and standard commission payouts.',
-                    'Optional paid tiers (Plus at ₹299/mo or ₹749/qtr; Pro at ₹699/mo or ₹1,749/qtr) are illustrative previews expanding Studio template limits and campaign insights.',
-                    'No fee is ever charged to join as a Starter partner.',
-                    'Before live paid subscriptions launch, exact cancellation windows and refund terms will be displayed prior to checkout.',
+                    'Basic membership is free to join with access to your assigned coupon, referral link, sales tracking, earnings dashboard, and payout access.',
+                    'Additional membership options and advanced creative tools may be introduced in future platform updates.',
+                    'No fee is ever charged to join as a Basic partner.',
+                    'If optional paid plans are introduced later, exact terms and pricing will be clearly displayed prior to selection.',
                 ],
             ],
         ],

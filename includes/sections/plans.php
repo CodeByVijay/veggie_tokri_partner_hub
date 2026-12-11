@@ -3,9 +3,10 @@ if (!defined('PH_APP_ENTRY')) {
     http_response_code(403);
     exit('Direct access is not permitted.');
 }
-$plansCfg = $app['config']['plans'];
-$currency = $app['config']['platform']['currency']['symbol'];
-$visiblePlans = array_values(array_filter(
+$plansCfg      = $app['config']['plans'];
+$currency      = $app['config']['platform']['currency']['symbol'];
+$paidEnabled   = !empty($app['config']['features']['paid_plans_preview']);
+$visiblePlans  = array_values(array_filter(
     $plansCfg['items'],
     static function ($p) {
         return !empty($p['visible']);
@@ -20,6 +21,60 @@ $visiblePlans = array_values(array_filter(
             <p class="ph-section-lead mt-3"><?= e(t($app, 'plans.lead')) ?></p>
         </div>
 
+        <?php if (!$paidEnabled): ?>
+            <?php $basicFeatures = t_array($app, 'plans.basic.features'); ?>
+            <div class="row g-4 mt-4 align-items-stretch justify-content-center" data-stagger-group>
+                <div class="col-md-6 col-lg-5" data-stagger-item>
+                    <article class="ph-plan-card is-free h-100 d-flex flex-column">
+                        <div class="ph-plan-top">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <h3 class="ph-plan-name mb-0"><?= e(t($app, 'plans.basic.name')) ?></h3>
+                                <span class="ph-badge-lime-ink"><?= e(t($app, 'plans.free_label')) ?></span>
+                            </div>
+
+                            <p class="ph-plan-tagline"><?= e(t($app, 'plans.basic.tagline')) ?></p>
+
+                            <div class="ph-plan-price-row mt-3">
+                                <span class="ph-plan-price"><?= e(t($app, 'plans.free_label')) ?></span>
+                            </div>
+                        </div>
+
+                        <ul class="list-unstyled ph-plan-features mt-4 mb-4 flex-grow-1">
+                            <?php foreach ($basicFeatures as $feat): ?>
+                                <li>
+                                    <?= ph_icon('check', 'ph-icon ph-feat-check', 16) ?>
+                                    <span><?= e($feat) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+
+                        <a href="register.php" class="btn w-100 ph-btn-lime">
+                            <span><?= e(t($app, 'plans.basic.cta')) ?></span>
+                            <?= ph_icon('arrow-right', 'ph-icon', 16) ?>
+                        </a>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-lg-5" data-stagger-item>
+                    <article class="ph-plan-card h-100 d-flex flex-column justify-content-between" style="background: linear-gradient(155deg, rgba(117, 69, 255, 0.06) 0%, rgba(255, 119, 109, 0.05) 100%); border-style: dashed;">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="ph-badge-lavender-light"><?= e(t($app, 'plans.coming_soon_badge')) ?></span>
+                                <?= ph_icon('sparkles', 'ph-icon ph-violet-icon', 20) ?>
+                            </div>
+                            <h3 class="ph-plan-name mt-3 mb-2"><?= e(t($app, 'plans.coming_soon_title')) ?></h3>
+                            <p class="ph-plan-tagline mb-0"><?= e(t($app, 'plans.coming_soon_desc')) ?></p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top border-light-subtle">
+                            <p class="small ph-muted-text mb-0">
+                                Every partner starts free on the Basic Plan with no obligation to upgrade later.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        <?php else: ?>
         <!-- Illustrative Notice + Compact Billing Switch -->
         <div class="d-flex flex-column align-items-center gap-3 mt-4" data-reveal="up">
             <div class="ph-plans-notice">
@@ -161,5 +216,6 @@ $visiblePlans = array_values(array_filter(
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </section>

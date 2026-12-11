@@ -99,10 +99,15 @@ $colors    = $cfg['colors'];
                 </div>
 
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <?php if ($pageId !== 'marketing_studio'): ?>
+                    <?php if (!empty($portal['portal_modules']['marketing_studio']) && $pageId !== 'marketing_studio'): ?>
                         <a href="marketing-studio.php" class="btn ph-btn-lime-sm d-none d-sm-inline-flex">
                             <?= ph_icon('wand', 'ph-icon', 14) ?>
                             <span><?= e($portalApp['strings']['portal']['open_studio']) ?></span>
+                        </a>
+                    <?php elseif ($pageId !== 'referral_link'): ?>
+                        <a href="referral-link.php" class="btn ph-btn-lime-sm d-none d-sm-inline-flex">
+                            <?= ph_icon('link', 'ph-icon', 14) ?>
+                            <span>Referral Link</span>
                         </a>
                     <?php endif; ?>
 
@@ -140,8 +145,10 @@ $colors    = $cfg['colors'];
                                 <div class="fw-bold small"><?= e($creator['full_name']) ?></div>
                                 <div class="small ph-muted-text"><?= e($creator['category_label']) ?></div>
                             </li>
-                            <li><a class="dropdown-item py-2 small fw-semibold" href="profile.php">My Profile &amp; Settings</a></li>
-                            <li><a class="dropdown-item py-2 small fw-semibold" href="membership.php">Membership &amp; Billing</a></li>
+                            <li><a class="dropdown-item py-2 small fw-semibold" href="profile.php">My Profile</a></li>
+                            <?php if (!empty($portal['portal_modules']['membership'])): ?>
+                                <li><a class="dropdown-item py-2 small fw-semibold" href="membership.php">Membership &amp; Billing</a></li>
+                            <?php endif; ?>
                             <li><a class="dropdown-item py-2 small fw-semibold" href="help.php">Help &amp; Support</a></li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li><?= ph_logout_form('../logout.php', 'dropdown-item py-2 small fw-semibold text-danger') ?></li>

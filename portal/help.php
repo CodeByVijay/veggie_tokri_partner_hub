@@ -27,8 +27,25 @@ require __DIR__ . '/../includes/portal/header.php';
 </div>
 
 <section class="ph-portal-card">
-    <h2 class="h5 fw-bold mb-2">Creator Support</h2>
-    <p class="small ph-muted-text mb-3">Support requests are currently unavailable through the portal.</p>
+    <h2 class="h5 fw-bold mb-2">Partner Support</h2>
+    <?php
+    $contactCfg = $portalApp['config']['platform']['contact'] ?? [];
+    $supportEmail = trim((string) ($contactCfg['email'] ?? ''));
+    $supportPhone = trim((string) ($contactCfg['whatsapp_display'] ?? ''));
+    ?>
+    <?php if ($supportEmail !== '' || $supportPhone !== ''): ?>
+        <p class="small ph-muted-text mb-2">Need help with your partner account? Reach out using the configured support details below:</p>
+        <ul class="small mb-3 ps-3">
+            <?php if ($supportEmail !== ''): ?>
+                <li>Email: <a href="mailto:<?= e($supportEmail) ?>" class="ph-violet-ink fw-semibold"><?= e($supportEmail) ?></a></li>
+            <?php endif; ?>
+            <?php if ($supportPhone !== ''): ?>
+                <li>Support Contact: <span class="fw-semibold"><?= e($supportPhone) ?></span></li>
+            <?php endif; ?>
+        </ul>
+    <?php else: ?>
+        <p class="small ph-muted-text mb-3">Support requests are currently unavailable through the portal.</p>
+    <?php endif; ?>
     <a href="../policy.php" class="btn ph-btn-outline btn-sm">Read Program Policies &rarr;</a>
 </section>
 <?php require __DIR__ . '/../includes/portal/footer.php'; ?>

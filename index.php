@@ -54,7 +54,7 @@ foreach ($cfg['partner_categories'] as $cat) {
         'id'          => $pid,
         'tone'        => $cat['tone'],
         'image'       => $cat['image'],
-        'sample_code' => $cat['sample_code'],
+        'sample_code' => 'Personal Coupon',
         'title'       => t($app, 'who_can_join.categories.' . $pid . '.title'),
         'desc'        => t($app, 'who_can_join.categories.' . $pid . '.desc'),
         'channel'     => t($app, 'who_can_join.categories.' . $pid . '.channel'),
@@ -70,7 +70,9 @@ $clientPayload = [
         'chart_series' => t($app, 'dashboard.chart_title'),
     ],
     'personas' => $personasData,
-    'studio' => [
+];
+if (!empty($cfg['features']['marketing_studio'])) {
+    $clientPayload['studio'] = [
         'default_format'       => $cfg['marketing_studio']['default_format'],
         'default_creative'     => $cfg['marketing_studio']['default_creative'],
         'default_coupon'       => $cfg['marketing_studio']['default_coupon'],
@@ -79,11 +81,13 @@ $clientPayload = [
         'share_copied_label'   => t($app, 'studio.share_copied'),
         'formats'              => $studioFormatsData,
         'creatives'            => $studioCreativesData,
-    ],
-    'dashboard' => [
+    ];
+}
+if (!empty($cfg['features']['dashboard_preview'])) {
+    $clientPayload['dashboard'] = [
         'periods' => $cfg['dashboard_preview']['periods'],
-    ],
-];
+    ];
+}
 ?>
 <script>
 window.PH_DATA = <?= json_encode($clientPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;

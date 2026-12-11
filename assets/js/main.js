@@ -124,37 +124,134 @@
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
 
-        // Active Section Spy across both Desktop Nav & Mobile Drawer
-        if (document.body.dataset.page === 'home' && 'IntersectionObserver' in window) {
-            const sectionToNav = {
-                'home': 'home',
-                'who-can-join': 'who-can-join',
-                'how-it-works': 'who-can-join',
-                'marketing-studio': 'marketing-studio',
-                'share-your-way': 'benefits',
-                'benefits': 'benefits',
-                'dashboard-preview': 'benefits',
-                'plans': 'plans',
-                'trust': 'plans',
-                'faq': 'faq',
-                'final-cta': 'faq',
-            };
+        function setActiveNav(navTarget) {
+            navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.navTarget === navTarget));
+            drawerLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.navTarget === navTarget));
+        }
+
+        // Active Section Spy & Deterministic Anchor Navigation across Desktop & Mobile
+        const sectionToNav = {
+            'home': 'home',
+            'who-can-join': 'who-can-join',
+            'how-it-works': 'how-it-works',
+            'marketing-studio': 'marketing-studio',
+            'share-your-way': 'benefits',
+            'benefits': 'benefits',
+            'dashboard-preview': 'benefits',
+            'plans': 'plans',
+            'trust': 'plans',
+            'faq': 'faq',
+            'final-cta': 'faq',
+        };
+        let manualNavTarget = null;
+        let manualNavTimer = null;
+
+        function getHeaderOffset() {
+            return header ? Math.ceil(header.getBoundingClientRect().height) + 12 : 88;
+        }
+
+        function scrollToSection(targetId, updateHistory) {
+            const targetEl = targetId ? document.getElementById(targetId) : null;
+            if (!targetEl) return false;
+            const navTarget = sectionToNav[targetId] || targetId;
+            setActiveNav(navTarget);
+
+            manualNavTarget = navTarget;
+            if (manualNavTimer) clearTimeout(manualNavTimer);
+            manualNavTimer = setTimeout(() => {
+                manualNavTarget = null;
+            }, prefersReducedMotion ? 100 : 950);
+
+            const targetTop = Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - getHeaderOffset()));
+            window.scrollTo({
+                top: targetTop,
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            });
+
+            if (updateHistory && window.history && typeof window.history.pushState === 'function') {
+                const nextHash = '#' + targetId;
+                if (window.location.hash !== nextHash) {
+                    window.history.pushState(null, '', nextHash);
+                }
+            }
+            return true;
+        }
+
+        if (document.body.dataset.page === 'home') {
             const sections = Object.keys(sectionToNav)
                 .map((id) => document.getElementById(id))
                 .filter(Boolean);
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const navTarget = sectionToNav[entry.target.id];
-                        if (!navTarget) return;
-                        navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.navTarget === navTarget));
-                        drawerLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.navTarget === navTarget));
+            let scrollRaf = null;
+            function syncActiveNavOnScroll() {
+                scrollRaf = null;
+                if (manualNavTarget) {
+                    setActiveNav(manualNavTarget);
+                    return;
+                }
+                const scrollY = window.scrollY || window.pageYOffset || 0;
+                if (scrollY < 40) {
+                    setActiveNav('home');
+                    return;
+                }
+                if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+                    setActiveNav('faq');
+                    return;
+                }
+
+                const triggerLine = Math.max(getHeaderOffset() + 60, Math.round(window.innerHeight * 0.32));
+                let activeTarget = 'home';
+                for (let i = 0; i < sections.length; i += 1) {
+                    const sec = sections[i];
+                    if (sec.offsetParent === null) continue;
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= triggerLine) {
+                        activeTarget = sectionToNav[sec.id] || activeTarget;
+                    }
+                }
+                setActiveNav(activeTarget);
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!scrollRaf) {
+                    scrollRaf = window.requestAnimationFrame(syncActiveNavOnScroll);
+                }
+            }, { passive: true });
+            window.addEventListener('resize', () => {
+                if (!scrollRaf) {
+                    scrollRaf = window.requestAnimationFrame(syncActiveNavOnScroll);
+                }
+            }, { passive: true });
+
+            // Desktop nav & brand hash links
+            document.querySelectorAll('.ph-nav-link[data-nav-target], .ph-brand-link').forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href') || '';
+                    const hashIdx = href.indexOf('#');
+                    const targetId = hashIdx !== -1 ? href.slice(hashIdx + 1) : '';
+                    if (targetId && scrollToSection(targetId, true)) {
+                        e.preventDefault();
                     }
                 });
-            }, { rootMargin: '-30% 0px -56% 0px', threshold: 0.01 });
+            });
 
-            sections.forEach((sec) => observer.observe(sec));
+            // Handle initial hash URL, refresh, and browser back/forward
+            function handleHashNavigation() {
+                const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+                if (rawHash && document.getElementById(rawHash)) {
+                    scrollToSection(rawHash, false);
+                } else {
+                    syncActiveNavOnScroll();
+                }
+            }
+
+            window.addEventListener('hashchange', handleHashNavigation);
+            window.addEventListener('popstate', handleHashNavigation);
+            if (window.location.hash && document.getElementById(window.location.hash.slice(1))) {
+                window.requestAnimationFrame(() => scrollToSection(window.location.hash.slice(1), false));
+            } else {
+                syncActiveNavOnScroll();
+            }
         }
 
         // Custom Drawer Controller (Scroll-Safe Lock & Restore)
@@ -272,10 +369,7 @@
                 if (targetEl && document.body.dataset.page === 'home') {
                     e.preventDefault();
                     closeDrawer(false);
-                    targetEl.scrollIntoView({
-                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                        block: 'start',
-                    });
+                    scrollToSection(targetId, true);
                 } else {
                     closeDrawer(false);
                 }

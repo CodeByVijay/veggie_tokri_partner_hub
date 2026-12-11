@@ -61,10 +61,11 @@ return [
     ],
 
     'features' => [
-        'announcement_bar'  => true,
-        'marketing_studio'  => true,
+        'announcement_bar'  => false,
+        'marketing_studio'  => false, // Hidden for MVP launch — future update
         'share_your_way'    => true,
-        'dashboard_preview' => true,
+        'dashboard_preview' => false, // Hidden for MVP launch — future update
+        'paid_plans_preview'=> false, // Basic plan only at MVP launch
         'membership_plans'  => true,
         'testimonials'      => false, // Hidden by default until genuine partner testimonials exist
     ],
@@ -74,10 +75,10 @@ return [
             'hero'              => true,
             'who_can_join'      => true,
             'how_it_works'      => true,
-            'marketing_studio'  => true,
+            'marketing_studio'  => false,
             'share_your_way'    => true,
             'benefits'          => true,
-            'dashboard_preview' => true,
+            'dashboard_preview' => false,
             'plans'             => true,
             'trust'             => true,
             'testimonials'      => false,
@@ -101,12 +102,12 @@ return [
     ],
 
     'navigation' => [
-        ['id' => 'home',             'href' => 'index.php#home',             'label_key' => 'nav.home'],
-        ['id' => 'who-can-join',     'href' => 'index.php#who-can-join',     'label_key' => 'nav.people'],
-        ['id' => 'marketing-studio', 'href' => 'index.php#marketing-studio', 'label_key' => 'nav.marketing_studio'],
-        ['id' => 'benefits',         'href' => 'index.php#benefits',         'label_key' => 'nav.benefits'],
-        ['id' => 'plans',            'href' => 'index.php#plans',            'label_key' => 'nav.plans'],
-        ['id' => 'faq',              'href' => 'index.php#faq',              'label_key' => 'nav.faq'],
+        ['id' => 'home',         'href' => 'index.php#home',         'label_key' => 'nav.home'],
+        ['id' => 'who-can-join', 'href' => 'index.php#who-can-join', 'label_key' => 'nav.people'],
+        ['id' => 'how-it-works', 'href' => 'index.php#how-it-works', 'label_key' => 'nav.how_it_works'],
+        ['id' => 'benefits',     'href' => 'index.php#benefits',     'label_key' => 'nav.benefits'],
+        ['id' => 'plans',        'href' => 'index.php#plans',        'label_key' => 'nav.plans'],
+        ['id' => 'faq',          'href' => 'index.php#faq',          'label_key' => 'nav.faq'],
     ],
 
     'hero' => [
@@ -135,21 +136,22 @@ return [
     ],
 
     'share_channels' => [
-        ['id' => 'instagram', 'icon' => 'instagram', 'tone' => 'coral'],
-        ['id' => 'whatsapp',  'icon' => 'message',   'tone' => 'lime'],
-        ['id' => 'youtube',   'icon' => 'video',     'tone' => 'violet'],
-        ['id' => 'community', 'icon' => 'users',     'tone' => 'lavender'],
+        ['id' => 'instagram_reels',   'icon' => 'video',     'tone' => 'coral'],
+        ['id' => 'instagram_stories', 'icon' => 'instagram', 'tone' => 'violet'],
+        ['id' => 'facebook',          'icon' => 'globe',     'tone' => 'lavender'],
+        ['id' => 'whatsapp',          'icon' => 'message',   'tone' => 'lime'],
+        ['id' => 'youtube_shorts',    'icon' => 'play',      'tone' => 'coral'],
+        ['id' => 'personal',          'icon' => 'users',     'tone' => 'violet'],
     ],
 
     'benefits' => [
         ['id' => 'free_to_join',      'icon' => 'badge-check', 'size' => 'wide'],
-        ['id' => 'ready_creatives',   'icon' => 'image',       'size' => 'tall'],
-        ['id' => 'custom_tools',      'icon' => 'ticket',      'size' => 'standard'],
-        ['id' => 'no_inventory',      'icon' => 'package',     'size' => 'standard'],
-        ['id' => 'no_packaging',      'icon' => 'gift',        'size' => 'standard'],
-        ['id' => 'no_delivery',       'icon' => 'truck',       'size' => 'standard'],
-        ['id' => 'flexible_pace',     'icon' => 'clock',       'size' => 'wide'],
-        ['id' => 'transparent_track', 'icon' => 'shield',      'size' => 'wide'],
+        ['id' => 'personal_coupon',   'icon' => 'ticket',      'size' => 'standard'],
+        ['id' => 'unique_link',       'icon' => 'link',        'size' => 'standard'],
+        ['id' => 'original_content',  'icon' => 'sparkles',    'size' => 'tall'],
+        ['id' => 'flexible_promo',    'icon' => 'clock',       'size' => 'standard'],
+        ['id' => 'transparent_track', 'icon' => 'bar-chart',   'size' => 'wide'],
+        ['id' => 'simple_payouts',    'icon' => 'wallet',      'size' => 'span-3'],
     ],
 
     'marketing_studio' => [

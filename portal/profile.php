@@ -148,6 +148,8 @@ require __DIR__ . '/../includes/auth_feedback.php';
                 <dd class="text-break"><?= e($creator['email']) ?></dd>
                 <dt>Mobile</dt>
                 <dd><?= e($creator['mobile']) ?></dd>
+                <dt>Membership</dt>
+                <dd><?= e(trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator['plan_name'] : 'Basic Plan (Free)') ?></dd>
                 <dt>Status</dt>
                 <dd class="mb-0"><?= e(ucfirst($creator['status'])) ?></dd>
             </dl>

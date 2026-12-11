@@ -93,8 +93,8 @@ $firstId    = $firstCat['id'];
                                     <?= e(t($app, 'who_can_join.categories.' . $firstId . '.sample_post')) ?>
                                 </p>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <span class="ph-coupon-code" id="personaSampleCode"><?= e($firstCat['sample_code']) ?></span>
-                                    <span class="ph-demo-url-text">partnerhub.demo/r/demo</span>
+                                    <span class="ph-coupon-code" id="personaSampleCode">Personal Coupon</span>
+                                    <span class="ph-demo-url-text">Unique Referral Link</span>
                                 </div>
                             </div>
                         </div>

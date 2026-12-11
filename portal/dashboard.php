@@ -3,12 +3,17 @@ define('PH_APP_ENTRY', true);
 require_once __DIR__ . '/../includes/portal/bootstrap.php';
 require_once __DIR__ . '/../includes/portal/components.php';
 
-$portalApp = ph_portal_bootstrap('dashboard', 'Creator Dashboard');
+$portalApp = ph_portal_bootstrap('dashboard', 'Partner Dashboard');
 $creator = $portalApp['portal']['creator'];
+$currency = $portalApp['config']['platform']['currency']['symbol'] ?? '₹';
 $hasSocial = $creator['instagram'] !== '' || $creator['youtube'] !== '' || $creator['social_details'] !== '';
+$assignedCoupon = trim((string) ($creator['coupon_code'] ?? ''));
+$assignedLink = trim((string) ($creator['referral_link'] ?? ''));
+$membershipName = trim((string) ($creator['plan_name'] ?? '')) !== '' ? $creator['plan_name'] : 'Basic Plan (Free)';
+
 $onboarding = [
-    ['title' => 'Creator account approved', 'done' => true, 'href' => 'profile.php', 'label' => 'View account'],
-    ['title' => 'Creator profile saved', 'done' => true, 'href' => 'profile.php', 'label' => 'Review profile'],
+    ['title' => 'Partner application approved', 'done' => true, 'href' => 'profile.php', 'label' => 'View account'],
+    ['title' => 'Partner profile saved', 'done' => true, 'href' => 'profile.php', 'label' => 'Review profile'],
     ['title' => 'Add a social link or handle (optional)', 'done' => $hasSocial, 'href' => 'profile.php#profIg', 'label' => 'Edit social details'],
 ];
 
@@ -21,64 +26,151 @@ require __DIR__ . '/../includes/portal/header.php';
                 <?= ph_icon('sparkles', 'ph-icon', 14) ?>
                 <span>Welcome back, <?= e($creator['full_name']) ?></span>
             </span>
-            <h2 class="h2 fw-bold text-white mt-2 mb-2">Ready to Share Something Fresh Today?</h2>
-            <p class="ph-text-soft-light mb-3">Explore sample creative layouts and try different formats and languages in Marketing Studio.</p>
-            <a href="marketing-studio.php" class="btn ph-btn-lime">
-                <?= ph_icon('wand', 'ph-icon', 16) ?>
-                <span>Open Marketing Studio</span>
-            </a>
+            <h2 class="h2 fw-bold text-white mt-2 mb-2">Share Your Way with <?= e($portalApp['config']['platform']['name']) ?></h2>
+            <p class="ph-text-soft-light mb-3">Create your own Reels, Stories, posts, and messages, and share your personal coupon and referral link with your audience.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="coupons.php" class="btn ph-btn-lime">
+                    <?= ph_icon('ticket', 'ph-icon', 16) ?>
+                    <span>My Coupon</span>
+                </a>
+                <a href="referral-link.php" class="btn ph-btn-dark-ghost">
+                    <?= ph_icon('link', 'ph-icon', 16) ?>
+                    <span>Referral Link</span>
+                </a>
+            </div>
         </div>
         <div class="col-lg-4">
             <div class="p-3 rounded-4" style="background:rgba(255,255,255,0.08); border:1px solid rgba(250,247,255,0.16);">
-                <div class="small ph-text-soft-light mb-2">Creator category <strong class="d-block text-white"><?= e($creator['category_label']) ?></strong></div>
-                <div class="small ph-text-soft-light mb-2">Membership <strong class="d-block text-white"><?= e($creator['plan_name'] ?? 'No plan assigned') ?></strong></div>
-                <a href="profile.php" class="small fw-bold ph-lime-text text-decoration-none">View your profile &rarr;</a>
+                <div class="small ph-text-soft-light mb-2">Account Status <strong class="d-block text-white"><?= e(ucfirst($creator['status'])) ?></strong></div>
+                <div class="small ph-text-soft-light mb-2">Membership <strong class="d-block text-white"><?= e($membershipName) ?></strong></div>
+                <div class="small ph-text-soft-light mb-2">Partner Category <strong class="d-block text-white"><?= e($creator['category_label']) ?></strong></div>
+                <a href="profile.php" class="small fw-bold ph-lime-text text-decoration-none">Manage profile &rarr;</a>
             </div>
         </div>
     </div>
 </section>
 
-<section class="ph-portal-card mb-4">
-    <h2 class="h5 fw-bold mb-3">Getting Started Checklist</h2>
-    <div class="row g-2">
-        <?php foreach ($onboarding as $step): ?>
-            <div class="col-md-6">
-                <div class="ph-onboard-step h-100">
-                    <span class="small fw-bold ph-violet-ink"><?= $step['done'] ? 'Complete' : 'Optional' ?></span>
-                    <div class="min-w-0">
-                        <div class="ph-onboard-title fw-bold small mb-1"><?= e($step['title']) ?></div>
-                        <a href="<?= e($step['href']) ?>" class="small fw-bold ph-violet-ink text-decoration-none"><?= e($step['label']) ?> &rarr;</a>
-                    </div>
-                </div>
+<!-- Zero-State MVP Overview Metrics -->
+<section class="mb-4">
+    <h2 class="h5 fw-bold mb-3">Performance Overview</h2>
+    <div class="row g-3">
+        <div class="col-6 col-xl-3">
+            <div class="ph-stat-card h-100">
+                <span class="ph-stat-label">Total Referred Orders</span>
+                <div class="ph-stat-value">0</div>
+                <span class="small ph-muted-text">No orders recorded yet</span>
             </div>
-        <?php endforeach; ?>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="ph-stat-card h-100">
+                <span class="ph-stat-label">Successful Referrals</span>
+                <div class="ph-stat-value">0</div>
+                <span class="small ph-muted-text">Verified delivered orders</span>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="ph-stat-card h-100">
+                <span class="ph-stat-label">Pending Earnings</span>
+                <div class="ph-stat-value"><?= e($currency) ?>0.00</div>
+                <span class="small ph-muted-text">Awaiting order completion</span>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="ph-stat-card h-100">
+                <span class="ph-stat-label">Available Earnings</span>
+                <div class="ph-stat-value"><?= e($currency) ?>0.00</div>
+                <span class="small ph-muted-text"><a href="earnings.php" class="ph-violet-ink text-decoration-none fw-semibold">View earnings &rarr;</a></span>
+            </div>
+        </div>
     </div>
 </section>
 
+<!-- Personal Coupon & Referral Link Cards -->
 <div class="row g-4 mb-4">
-    <div class="col-lg-5">
+    <div class="col-lg-6">
         <section class="ph-portal-card h-100">
-            <?= ph_portal_empty_state('ticket', 'Your Sharing Kit', 'Creator codes and referral links are currently unavailable.', 'View Coupons & Links', 'coupons.php') ?>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0">Personal Coupon</h2>
+                <a href="coupons.php" class="small fw-bold ph-violet-ink text-decoration-none">Details &rarr;</a>
+            </div>
+            <?php if ($assignedCoupon !== ''): ?>
+                <div class="p-3 rounded-4 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
+                    <span class="fw-bold fs-5"><?= e($assignedCoupon) ?></span>
+                    <button type="button" class="btn ph-btn-violet btn-sm" data-copy-text="<?= e($assignedCoupon) ?>">
+                        <?= ph_icon('copy', 'ph-icon', 14) ?>
+                        <span>Copy</span>
+                    </button>
+                </div>
+            <?php else: ?>
+                <?= ph_portal_empty_state('ticket', 'Coupon not assigned yet', 'Your personal coupon code will appear here once assigned to your account.', 'Open My Coupon', 'coupons.php') ?>
+            <?php endif; ?>
         </section>
     </div>
-    <div class="col-lg-7">
+
+    <div class="col-lg-6">
         <section class="ph-portal-card h-100">
-            <?= ph_portal_empty_state('megaphone', 'Active Campaigns', 'Campaigns will appear here when approved assets are available.', 'View Campaigns', 'campaigns.php') ?>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0">Personal Referral Link</h2>
+                <a href="referral-link.php" class="small fw-bold ph-violet-ink text-decoration-none">Details &rarr;</a>
+            </div>
+            <?php if ($assignedLink !== ''): ?>
+                <div class="p-3 rounded-4 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
+                    <span class="small fw-semibold text-truncate"><?= e($assignedLink) ?></span>
+                    <button type="button" class="btn ph-btn-violet btn-sm flex-shrink-0" data-copy-text="<?= e($assignedLink) ?>">
+                        <?= ph_icon('copy', 'ph-icon', 14) ?>
+                        <span>Copy</span>
+                    </button>
+                </div>
+            <?php else: ?>
+                <?= ph_portal_empty_state('link', 'Referral link not assigned yet', 'Your unique referral URL will appear here once assigned to your account.', 'Open Referral Link', 'referral-link.php') ?>
+            <?php endif; ?>
         </section>
     </div>
 </div>
 
-<section class="mb-4">
-    <h2 class="h5 fw-bold mb-3">Your Activity &amp; Earnings</h2>
-    <div class="row g-3">
-        <?php foreach (['My Earnings' => 'earnings.php', 'Eligible Orders' => 'sales.php', 'Referral Activity' => 'analytics.php'] as $label => $href): ?>
-            <div class="col-6 col-md-4">
-                <div class="ph-stat-card">
-                    <span class="ph-stat-label"><?= e($label) ?></span>
-                    <a class="small fw-semibold ph-violet-ink" href="<?= e($href) ?>">Currently unavailable</a>
-                </div>
+<!-- Recent Sales & Getting Started -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="ph-portal-card h-100">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0">Recent Sales</h2>
+                <a href="sales.php" class="small fw-bold ph-violet-ink text-decoration-none">View all &rarr;</a>
             </div>
-        <?php endforeach; ?>
+            <?= ph_portal_empty_state('shopping-bag', 'No referred sales yet', 'Eligible orders attributed to your coupon or referral link will appear here.', 'Go to My Sales', 'sales.php') ?>
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="ph-portal-card h-100">
+            <h2 class="h5 fw-bold mb-3">Getting Started &amp; Quick Sharing</h2>
+            <div class="d-flex flex-column gap-2 mb-3">
+                <?php foreach ($onboarding as $step): ?>
+                    <div class="ph-onboard-step">
+                        <span class="small fw-bold ph-violet-ink"><?= $step['done'] ? 'Complete' : 'Optional' ?></span>
+                        <div class="min-w-0">
+                            <div class="ph-onboard-title fw-bold small mb-1"><?= e($step['title']) ?></div>
+                            <a href="<?= e($step['href']) ?>" class="small fw-bold ph-violet-ink text-decoration-none"><?= e($step['label']) ?> &rarr;</a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <p class="small ph-muted-text mb-0">
+                Create authentic posts on Instagram Reels, Stories, Facebook, WhatsApp, or YouTube Shorts and include your assigned coupon or referral link once active.
+            </p>
+        </section>
+    </div>
+</div>
+
+<!-- Upcoming Features Announcement -->
+<section class="ph-portal-card" style="background: linear-gradient(135deg, rgba(117, 69, 255, 0.06), rgba(213, 250, 98, 0.12));">
+    <div class="d-flex align-items-start gap-3">
+        <span class="ph-ledger-icon flex-shrink-0"><?= ph_icon('sparkles', 'ph-icon', 18) ?></span>
+        <div>
+            <h2 class="h6 fw-bold mb-1">More opportunities are on the way</h2>
+            <p class="small ph-muted-text mb-0">
+                Stay tuned for future updates including ready-to-share creative tools, campaign packs, and additional membership options.
+            </p>
+        </div>
     </div>
 </section>
 <?php require __DIR__ . '/../includes/portal/footer.php'; ?>
