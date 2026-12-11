@@ -55,6 +55,41 @@ function ph_social_url(string $url, array $hosts): bool
         && !isset($parts['port']) && in_array(strtolower($parts['host'] ?? ''), $hosts, true);
 }
 
+function ph_has_application_ref_column(PDO $pdo): bool
+{
+    static $has = null;
+    if ($has !== null) {
+        return $has;
+    }
+    try {
+        $n = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'partner_creators' AND COLUMN_NAME = 'application_ref'")->fetchColumn();
+        $has = $n > 0;
+    } catch (Throwable $e) {
+        $has = false;
+    }
+    return $has;
+}
+
+function ph_generate_application_ref(PDO $pdo): string
+{
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $max = strlen($alphabet) - 1;
+    for ($attempt = 0; $attempt < 15; $attempt++) {
+        $suffix = '';
+        $bytes = random_bytes(8);
+        for ($i = 0; $i < 8; $i++) {
+            $suffix .= $alphabet[ord($bytes[$i]) % ($max + 1)];
+        }
+        $ref = 'PH-APP-' . $suffix;
+        $chk = $pdo->prepare('SELECT 1 FROM partner_creators WHERE application_ref = ? LIMIT 1');
+        $chk->execute([$ref]);
+        if (!$chk->fetchColumn()) {
+            return $ref;
+        }
+    }
+    throw new RuntimeException('Unable to generate a unique application reference.');
+}
+
 function ph_register_creator(PDO $pdo, array $profile, string $email, string $mobile, string $password, bool $marketing): ?array
 {
     $settings = $pdo->query(
@@ -69,15 +104,27 @@ function ph_register_creator(PDO $pdo, array $profile, string $email, string $mo
 
     $hash = ph_password_hash($password);
     $acceptedAt = gmdate('Y-m-d H:i:s');
+    $hasAppRef = ph_has_application_ref_column($pdo);
+    $appRef = $hasAppRef ? ph_generate_application_ref($pdo) : null;
     $pdo->beginTransaction();
     try {
-        $account = $pdo->prepare(
-            'INSERT INTO partner_creators
-             (email, mobile, password_hash, status, approved_at, terms_version, terms_accepted_at, marketing_consent_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-        );
-        $account->execute([$email, $mobile, $hash, $status, $status === 'active' ? $acceptedAt : null,
-            $terms, $acceptedAt, $marketing ? $acceptedAt : null]);
+        if ($hasAppRef) {
+            $account = $pdo->prepare(
+                'INSERT INTO partner_creators
+                 (application_ref, email, mobile, password_hash, status, approved_at, terms_version, terms_accepted_at, marketing_consent_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $account->execute([$appRef, $email, $mobile, $hash, $status, $status === 'active' ? $acceptedAt : null,
+                $terms, $acceptedAt, $marketing ? $acceptedAt : null]);
+        } else {
+            $account = $pdo->prepare(
+                'INSERT INTO partner_creators
+                 (email, mobile, password_hash, status, approved_at, terms_version, terms_accepted_at, marketing_consent_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $account->execute([$email, $mobile, $hash, $status, $status === 'active' ? $acceptedAt : null,
+                $terms, $acceptedAt, $marketing ? $acceptedAt : null]);
+        }
         $id = $pdo->lastInsertId();
         $details = $pdo->prepare(
             'INSERT INTO partner_creator_profiles
@@ -86,7 +133,7 @@ function ph_register_creator(PDO $pdo, array $profile, string $email, string $mo
         $details->execute([$id, $profile['full_name'], $profile['category'], $profile['city'],
             $profile['social_details'], $profile['content_language']]);
         $pdo->commit();
-        return ['id' => $id, 'auth_version' => '1', 'status' => $status];
+        return ['id' => $id, 'application_ref' => $appRef ?? ('PH-APP-' . strtoupper(substr(hash('sha256', (string) $id), 0, 8))), 'auth_version' => '1', 'status' => $status];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

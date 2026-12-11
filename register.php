@@ -47,7 +47,7 @@ try {
                     if ($creator) {
                         try {
                             $cid = (int) $creator['id'];
-                            $ref = 'PH-APP-' . str_pad((string) $cid, 5, '0', STR_PAD_LEFT);
+                            $ref = (string) ($creator['application_ref'] ?? '');
                             $qPayload = json_encode(['creator_id' => $cid, 'application_ref' => $ref, 'partner_name' => $profile['full_name']], JSON_UNESCAPED_UNICODE);
                             if ($qPayload !== false) {
                                 $pdo->prepare(

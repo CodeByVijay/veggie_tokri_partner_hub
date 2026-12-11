@@ -132,7 +132,7 @@ function ph_current_creator(): ?array
     }
 
     $stmt = ph_database()->prepare(
-        'SELECT c.id, c.email, c.mobile, c.status, c.auth_version, c.marketing_consent_at,
+        'SELECT c.*,
                 p.full_name, p.category, p.city, p.instagram, p.youtube, p.social_details,
                 p.content_language, p.email_notifications, plan.id AS plan_id, plan.name AS plan_name,
                 plan.plan_type, m.ends_at AS membership_ends_at
