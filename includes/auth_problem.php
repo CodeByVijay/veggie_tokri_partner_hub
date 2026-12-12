@@ -9,7 +9,7 @@ if (!defined('PH_APP_ENTRY')) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title) ?> · Partner Hub</title>
+    <title><?= e($title) ?> · <?= e(ph_portal_brand_name()) ?></title>
     <link rel="stylesheet" href="<?= e($prefix) ?>assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="<?= e($prefix) ?>assets/css/theme.css">
 </head>

@@ -41,7 +41,7 @@ try {
 
 $statuses = [
     'pending' => ['Application Under Review', 'We received your application. You can open the creator workspace once your account is approved.'],
-    'rejected' => ['Application Not Approved', 'Your Partner Hub application was reviewed and not approved at this time.'],
+    'rejected' => ['Application Not Approved', 'Your ' . ph_portal_brand_name() . ' application was reviewed and not approved at this time.'],
     'suspended' => ['Account Suspended', 'Access to your creator workspace is temporarily suspended.'],
     'disabled' => ['Account Disabled', 'Access to your creator workspace is closed.'],
 ];

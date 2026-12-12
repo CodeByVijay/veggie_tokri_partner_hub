@@ -18,6 +18,10 @@ function ph_bootstrap(string $pageKey = 'home'): array
     $config  = require __DIR__ . '/../config/platform.php';
     $strings = require __DIR__ . '/../languages/en.php';
 
+    $dynamicName = ph_portal_brand_name((string) ($config['platform']['name'] ?? 'Partner Hub'));
+    $config['platform']['name'] = $dynamicName;
+    $config['platform']['short_name'] = ph_portal_short_name($dynamicName);
+
     return [
         'config'       => $config,
         'lang'         => 'en',
@@ -47,7 +51,7 @@ function t(array $app, string $key, array $replacements = []): string
     }
 
     $defaults = [
-        '{platform}' => $app['config']['platform']['name'],
+        '{platform}' => ph_portal_brand_name((string) ($app['config']['platform']['name'] ?? 'Partner Hub')),
         '{year}'     => date('Y'),
         '{currency}' => $app['config']['platform']['currency']['symbol'],
     ];
@@ -260,6 +264,33 @@ function ph_portal_brand_name(string $fallback = 'Partner Hub'): string
 {
     $b = ph_portal_branding();
     return $b['brand_name'] !== '' ? $b['brand_name'] : $fallback;
+}
+
+function ph_portal_short_name(string $brandName): string
+{
+    $words = preg_split('/\s+/', trim($brandName)) ?: [];
+    $initials = '';
+    foreach ($words as $w) {
+        if ($w !== '') {
+            $initials .= strtoupper(substr($w, 0, 1));
+            if (strlen($initials) >= 2) {
+                break;
+            }
+        }
+    }
+    return $initials !== '' ? $initials : 'PH';
+}
+
+function ph_portal_mobile_brand(string $prefix = ''): string
+{
+    $b = ph_portal_branding();
+    $brandName = $b['brand_name'] !== '' ? $b['brand_name'] : 'Partner Hub';
+    $logoRel = $b['logo_path'];
+    if ($logoRel !== '' && is_file(dirname(__DIR__) . '/' . ltrim($logoRel, '/'))) {
+        $src = ph_asset_url(ltrim($logoRel, '/'), $prefix);
+        return '<img src="' . e($src) . '" alt="' . e($brandName) . '" style="max-height:28px;width:auto;object-fit:contain;border-radius:6px;">';
+    }
+    return '<span class="ph-mobile-mark">' . e(ph_portal_short_name($brandName)) . '</span>';
 }
 
 function ph_favicon_href(string $defaultRel, string $prefix = ''): string

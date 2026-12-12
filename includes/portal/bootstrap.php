@@ -21,6 +21,9 @@ function ph_portal_bootstrap(string $pageId, string $pageTitle, string $pageSubt
         }
 
         $platform = require __DIR__ . '/../../config/platform.php';
+        $dynamicName = ph_portal_brand_name((string) ($platform['name'] ?? 'Partner Hub'));
+        $platform['name'] = $dynamicName;
+        $platform['short_name'] = ph_portal_short_name($dynamicName);
         $portal = require __DIR__ . '/../../config/portal.php';
         $public = require __DIR__ . '/../../languages/en.php';
         $strings = require __DIR__ . '/../../languages/portal_en.php';

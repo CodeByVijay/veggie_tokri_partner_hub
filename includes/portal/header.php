@@ -87,8 +87,8 @@ $colors    = $cfg['colors'];
         <header class="ph-portal-topbar sticky-top" id="phPortalTopbar">
             <div class="ph-topbar-inner">
                 <div class="d-flex align-items-center gap-2 gap-lg-3 min-w-0">
-                    <a href="dashboard.php" class="d-lg-none text-decoration-none flex-shrink-0" aria-label="<?= e($cfg['platform']['name']) ?> Home">
-                        <span class="ph-mobile-mark"><?= e($cfg['platform']['short_name']) ?></span>
+                    <a href="dashboard.php" class="d-lg-none text-decoration-none flex-shrink-0" aria-label="<?= e(ph_portal_brand_name($cfg['platform']['name'])) ?> Home">
+                        <?= ph_portal_mobile_brand($prefix) ?>
                     </a>
                     <div class="min-w-0">
                         <h1 class="ph-topbar-title mb-0"><?= e($pageTitle) ?></h1>
