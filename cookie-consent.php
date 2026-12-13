@@ -25,9 +25,9 @@ try {
     }
     $pdo = ph_database();
     if (!ph_consent_schema_ready($pdo)) {
-        error_log('Partner Hub cookie consent schema is missing (007_partner_cookie_consent.sql).');
+        error_log('Partner Hub cookie consent schema is missing (1.81.0_partner_meta_tracking.sql / 007_partner_cookie_consent.sql).');
         http_response_code(503);
-        echo json_encode(['error' => 'Cookie preference storage is not initialized. Apply migration 007_partner_cookie_consent.sql and try again.']);
+        echo json_encode(['error' => 'Cookie preferences are temporarily unavailable. Please try again later.']);
         exit;
     }
     $creator = ph_current_creator();

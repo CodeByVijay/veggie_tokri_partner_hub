@@ -24,7 +24,14 @@ function ph_consent_schema_ready(PDO $pdo): bool
         return $ready;
     }
     try {
-        $pdo->query('SELECT 1 FROM partner_cookie_consents LIMIT 0');
+        $pdo->query(
+            'SELECT browser_hash, policy_version, analytics_enabled, marketing_enabled, grant_id, creator_id, decided_at, expires_at
+             FROM partner_cookie_consents LIMIT 0'
+        );
+        $pdo->query(
+            'SELECT id, meta_consent_grant, meta_consent_expires_at
+             FROM partner_creators LIMIT 0'
+        );
         return $ready = true;
     } catch (Throwable) {
         return $ready = false;
