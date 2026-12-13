@@ -6,6 +6,7 @@ if (!defined('PH_APP_ENTRY')) {
 /**
  * Creator Portal Shell: Document Head, Collapsible Desktop Sidebar & Sticky Topbar
  */
+/** @var array $portalApp */
 $cfg       = $portalApp['config'];
 $portal    = $portalApp['portal'];
 $creator   = $portal['creator'];
@@ -25,6 +26,7 @@ $colors    = $cfg['colors'];
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.min.css', $prefix)) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/theme.css', $prefix)) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/portal.css', $prefix)) ?>">
+    <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/consent.css', $prefix)) ?>">
 </head>
 <body class="ph-body ph-portal-body" data-portal-page="<?= e($pageId) ?>">
 <a class="ph-skip-link" href="#portalMainContent">Skip to workspace content</a>

@@ -133,7 +133,7 @@ function ph_register_creator(PDO $pdo, array $profile, string $email, string $mo
         );
         $details->execute([$id, $profile['full_name'], $profile['category'], $profile['city'],
             $profile['social_details'], $profile['content_language']]);
-        $registrationEvent = ph_meta_registered($pdo, (int) $id, $email, $mobile, $status === 'active');
+        $registrationEvent = ph_meta_registered($pdo, (int) $id, $status === 'active');
         $pdo->commit();
         return ['id' => $id, 'application_ref' => $appRef ?? ('PH-APP-' . strtoupper(substr(hash('sha256', (string) $id), 0, 8))),
             'auth_version' => '1', 'status' => $status, 'meta_registration_event' => $registrationEvent['event_id'] ?? null,

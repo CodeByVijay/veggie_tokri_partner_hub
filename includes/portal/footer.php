@@ -6,6 +6,7 @@ if (!defined('PH_APP_ENTRY')) {
 /**
  * Creator Portal Footer, Mobile Fixed Bottom Navigation, More Drawer & Local JS
  */
+/** @var array $portalApp */
 $portal  = $portalApp['portal'];
 $pageId  = $portalApp['page_id'];
 $prefix  = $portalApp['asset_prefix'];
@@ -32,6 +33,9 @@ $moreItems = array_values(array_filter(
     }
 ));
 ?>
+            </div>
+            <div class="ph-consent-portal-link">
+                <button type="button" class="ph-footer__consent-link" data-consent-manage>Cookie Preferences</button>
             </div>
         </main>
     </div>

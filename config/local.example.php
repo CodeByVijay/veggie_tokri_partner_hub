@@ -24,8 +24,4 @@ return [
     'reset_delivery_enabled' => false,
     // Optional override when the Website checkout is not the default ../veggie_tokri sibling.
     // 'meta_tracking_library' => '/absolute/path/to/veggie_tokri/includes/meta/partner.php',
-    // Optional server-side lookup for previously verified Partner Hub Meta permission.
-    // See README.md for the callable contract and the external withdrawal endpoint.
-    // 'meta_signup_permission' => null,
-    // 'meta_permission_webhook_secret' => '',
 ];

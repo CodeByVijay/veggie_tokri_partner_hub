@@ -7,6 +7,7 @@ if (!defined('PH_APP_ENTRY')) {
  * Shared Document Head, Adaptive Sticky Header & Redesigned Mobile Drawer — Partner Hub V4
  */
 
+/** @var array $app */
 $cfg        = $app['config'];
 $pageKey    = $app['page'];
 $seoCfg     = $cfg['seo'][$pageKey] ?? $cfg['seo']['home'];
@@ -14,16 +15,15 @@ $pageTitle  = t($app, $seoCfg['title_key']);
 $pageDesc   = t($app, $seoCfg['desc_key']);
 $colors     = $cfg['colors'];
 $isAuthPage = in_array($pageKey, ['login', 'register', 'forgot_password', 'reset_password'], true);
+require_once __DIR__ . '/auth.php';
 $navCreator = null;
-if (function_exists('ph_current_creator')) {
-    try {
-        if (session_status() === PHP_SESSION_NONE) {
-            ph_start_session();
-        }
-        $navCreator = ph_current_creator();
-    } catch (Throwable $e) {
-        $navCreator = null;
+try {
+    if (session_status() === PHP_SESSION_NONE) {
+        ph_start_session();
     }
+    $navCreator = ph_current_creator();
+} catch (Throwable) {
+    $navCreator = null;
 }
 $navIsLoggedIn = is_array($navCreator);
 $navDashHref = ($navIsLoggedIn && ($navCreator['status'] ?? '') === 'active') ? 'portal/' : 'account-status.php';
@@ -44,6 +44,7 @@ $navDashLabel = ($navIsLoggedIn && ($navCreator['status'] ?? '') === 'active') ?
 
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>">
     <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/theme.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ph_asset_url('assets/css/consent.css')) ?>">
     <style>
         :root {
             --ph-midnight: <?= e($colors['midnight']) ?>;

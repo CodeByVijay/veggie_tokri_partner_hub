@@ -7,61 +7,101 @@ if (!defined('PH_APP_ENTRY')) {
     exit;
 }
 
-require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/cookie_consent.php';
 
-function ph_meta_available(): bool
+const PH_META_DATASET_ID = '1881998369507184';
+
+function ph_is_https(): bool
 {
-    static $available;
-    if ($available === null) {
-        $available = false;
-        if (strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')) !== 'partner.veggietokri.com') {
-            return false;
-        }
-        try {
-            $settings = ph_settings();
-            $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
-                || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443' || !empty($settings['force_secure_cookie']);
-            $library = $settings['meta_tracking_library']
-                ?? dirname(__DIR__, 2) . '/veggie_tokri/includes/meta/partner.php';
-            if ($https && is_string($library) && $library !== '' && is_readable($library)) {
-                require_once $library;
-                $available = class_exists('MetaPartnerEvents', false);
-            }
-        } catch (Throwable $e) {
-            error_log('Partner Meta tracking library is unavailable.');
-        }
-    }
-    return $available;
+    $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
+    return ($https !== '' && $https !== 'off' && $https !== '0')
+        || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443'
+        || !empty(ph_settings()['force_secure_cookie']);
+}
+
+function ph_meta_production_host(): bool
+{
+    return strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')) === 'partner.veggietokri.com' && ph_is_https();
 }
 
 /**
- * Optional trusted Partner Hub permission source. The resolver must verify that
- * the applicant already granted this purpose and that the grant is still current.
+ * Resolve the shared Website worker library at runtime. This portal doesn't
+ * declare its own copy of the class or boot the Website application.
+ *
+ * @return class-string|null
  */
-function ph_meta_registered(PDO $pdo, int $creatorId, string $email, string $mobile, bool $autoActivated): ?array
+function ph_meta_service(): ?string
 {
-    if (!ph_meta_available()) {
+    if (!ph_meta_production_host()) {
+        return null;
+    }
+    $service = 'MetaPartnerEvents';
+    try {
+        if (!class_exists($service, false)) {
+            $library = ph_settings()['meta_tracking_library']
+                ?? __DIR__ . '/../../veggie_tokri/includes/meta/partner.php';
+            if (!is_string($library) || !is_readable($library)) {
+                return null;
+            }
+            require_once $library;
+        }
+        return class_exists($service, false) && $service::DATASET_ID === PH_META_DATASET_ID ? $service : null;
+    } catch (Throwable) {
+        error_log('Partner Meta tracking library is unavailable.');
+        return null;
+    }
+}
+
+function ph_meta_consent_state(?PDO $pdo, ?array $decision, ?int $creatorId): array
+{
+    $allowed = false;
+    $pixelAllowed = false;
+    try {
+        if ($pdo !== null && !empty($decision['marketing_enabled'])) {
+            $allowed = ph_consent_marketing_allowed($pdo, $decision, $creatorId);
+            $meta = $allowed ? ph_meta_service() : null;
+            $pixelAllowed = $meta !== null && $meta::enabled($meta::configuration($pdo), 'meta.pixel_enabled');
+        }
+    } catch (Throwable) {
+        error_log('Partner Hub could not verify marketing preferences.');
+    }
+    return [
+        'set' => $decision !== null,
+        'essential' => true,
+        'analytics' => !empty($decision['analytics_enabled']),
+        'marketing' => $allowed,
+        'pixelAllowed' => $pixelAllowed,
+        'needsDecision' => $creatorId !== null && !empty($decision['marketing_enabled']) && !$allowed,
+    ];
+}
+
+function ph_meta_registered(PDO $pdo, int $creatorId, bool $autoActivated): ?array
+{
+    $meta = ph_meta_service();
+    if ($meta === null) {
         return null;
     }
     try {
-        $lookup = ph_settings()['meta_signup_permission'] ?? null;
-        $permission = is_callable($lookup) ? $lookup($email, $mobile) : null;
-        $grant = is_array($permission) ? ($permission['grant_id'] ?? null) : null;
-        $expires = is_array($permission) ? ($permission['expires_at'] ?? null) : null;
-        if (!is_string($grant) || !preg_match('/^[a-f0-9]{32}$/D', $grant)
-            || !is_int($expires) || $expires <= time()) {
+        $decision = ph_consent_read($pdo, true);
+        if (empty($decision['marketing_enabled']) || empty($decision['grant_id']) || $decision['creator_id'] !== null) {
             return null;
         }
+        $pdo->prepare('UPDATE partner_cookie_consents SET creator_id = ? WHERE browser_hash = ?')
+            ->execute([$creatorId, $decision['browser_hash']]);
+        $grant = $decision['grant_id'];
+        $id = $meta::registered($pdo, $creatorId, $grant, (int) $decision['expires'], $autoActivated);
+        return $id === null ? null : ['event_id' => $id, 'grant_id' => $grant];
     } catch (Throwable $e) {
-        error_log('Partner signup tracking permission could not be verified.');
+        if (!$pdo->inTransaction()) {
+            throw $e;
+        }
+        error_log('Partner Meta signup consent could not be linked.');
         return null;
     }
-    $eventId = MetaPartnerEvents::registered($pdo, $creatorId, $grant, $expires, $autoActivated);
-    return $eventId === null ? null : ['event_id' => $eventId, 'grant_id' => $grant];
 }
 
-/** Use the exact event identity already written by the approval transaction. */
-function ph_meta_claim_lifecycle(PDO $pdo, int $creatorId, string $grant): array
+/** Claim lifecycle events backed by the committed Partner outbox record. */
+function ph_meta_claim_lifecycle(PDO $pdo, string $meta, int $creatorId, string $grant): array
 {
     $stmt = $pdo->prepare(
         "UPDATE meta_capi_events SET browser_claimed_at = UTC_TIMESTAMP()
@@ -72,8 +112,8 @@ function ph_meta_claim_lifecycle(PDO $pdo, int $creatorId, string $grant): array
     );
     $claimed = [];
     foreach (['PartnerApproved', 'PartnerActivated'] as $name) {
-        $id = MetaPartnerEvents::eventId($name, $creatorId);
-        $stmt->execute([$id, $name, $creatorId, $grant, MetaPartnerEvents::DATASET_ID]);
+        $id = $meta::eventId($name, $creatorId);
+        $stmt->execute([$id, $name, $creatorId, $grant, PH_META_DATASET_ID]);
         if ($stmt->rowCount() === 1) {
             $claimed[$name] = $id;
         }
@@ -81,55 +121,42 @@ function ph_meta_claim_lifecycle(PDO $pdo, int $creatorId, string $grant): array
     return $claimed;
 }
 
-function ph_meta_browser_event(bool $pageView, ?array $creator, bool $claimLifecycle, ?PDO $pdo = null): ?array
+function ph_meta_browser_lifecycle(PDO $pdo, array $creator, array $decision): array
 {
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !$creator || (!$pageView && !$claimLifecycle)) {
-        return null;
-    }
+    $meta = ph_meta_service();
+    $grant = $decision['grant_id'] ?? null;
     $creatorId = (int) $creator['id'];
+    if ($meta === null || !is_string($grant) || (int) $decision['creator_id'] !== $creatorId) {
+        return [];
+    }
     $registration = $_SESSION['ph_meta_registration'] ?? null;
-    $claimRegistration = $claimLifecycle && ($registration['creator'] ?? null) === (string) $creatorId;
-    if ($claimRegistration) {
+    if (($registration['creator'] ?? null) === (string) $creatorId) {
         unset($_SESSION['ph_meta_registration']);
     }
-    $grant = $creator['meta_consent_grant'] ?? '';
-    if ($grant === '') {
-        return null;
-    }
-
-    $events = [];
     try {
-        $pdo ??= ph_database();
-        if (!MetaPartnerEvents::enabled(MetaPartnerEvents::configuration($pdo), 'meta.pixel_enabled')
-            || !MetaPartnerEvents::grantIsCurrent($pdo, $creatorId, $grant)) {
-            return null;
+        $pdo->beginTransaction();
+        if (!$meta::grantIsCurrent($pdo, $creatorId, $grant, true)) {
+            $pdo->rollBack();
+            return [];
         }
-        if ($claimRegistration && ($registration['until'] ?? 0) >= time() && ($registration['grant_id'] ?? null) === $grant) {
-            $id = MetaPartnerEvents::eventId(MetaPartnerEvents::REGISTRATION, $creatorId);
+        $events = [];
+        if (($registration['creator'] ?? null) === (string) $creatorId
+            && ($registration['until'] ?? 0) >= time() && ($registration['grant_id'] ?? null) === $grant) {
+            $id = $meta::eventId($meta::REGISTRATION, $creatorId);
             if ($id === ($registration['event_id'] ?? null)) {
-                $events[MetaPartnerEvents::REGISTRATION] = $id;
+                $events[$meta::REGISTRATION] = $id;
             }
         }
-    } catch (Throwable $e) {
-        error_log('Partner Meta browser tracking is unavailable.');
-        return null;
-    }
-    if ($claimLifecycle && ($creator['status'] ?? '') === 'active') {
-        try {
-            $pdo->beginTransaction();
-            if (!MetaPartnerEvents::grantIsCurrent($pdo, $creatorId, $grant, true)) {
-                $pdo->rollBack();
-                return null;
-            }
-            $lifecycle = ph_meta_claim_lifecycle($pdo, $creatorId, $grant);
-            $pdo->commit();
-            $events += $lifecycle;
-        } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            error_log('Partner Meta browser lifecycle events could not be claimed.');
+        if (($creator['status'] ?? '') === 'active') {
+            $events += ph_meta_claim_lifecycle($pdo, $meta, $creatorId, $grant);
         }
+        $pdo->commit();
+        return $events;
+    } catch (Throwable) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Partner Meta browser lifecycle events could not be claimed.');
+        return [];
     }
-    return $pageView || $events !== [] ? ['view' => $pageView, 'events' => $events] : null;
 }

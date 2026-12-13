@@ -686,7 +686,7 @@ return [
                 'items'   => [
                     'Partner Hub stores your registration details and password hash to manage onboarding, account access, and recovery.',
                     'You can update your creator details and email preferences in your profile. Marketing updates require your consent.',
-                    'When you have given permission through your recruitment channel, we use Meta to measure Partner Hub visits, registration, approval and activation. Meta may receive hashed matching details, such as email and phone. You can withdraw permission through the channel where you gave it.',
+                    'You can choose analytics and marketing cookies separately in Cookie Preferences. With marketing permission, we use Meta to measure recruitment. Meta may receive visit, registration, approval and activation events, with hashed matching details such as email or phone. You can change or withdraw permission in Cookie Preferences.',
                     'Interactive previews run locally inside your browser without persistent tracking profiles.',
                     'Partner contact information is never sold to third-party data brokers.',
                 ],

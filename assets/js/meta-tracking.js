@@ -3,14 +3,25 @@
 
     const { metaPixel: id, metaView: pageView, metaRegistration: registration,
         metaApproved: approved, metaActivated: activated } = document.currentScript.dataset;
-    if (location.origin !== 'https://partner.veggietokri.com' || id !== '1881998369507184'
-        || (pageView !== '1' && !registration && !approved && !activated)) return;
+    if (location.origin !== 'https://partner.veggietokri.com' || id !== '1881998369507184') return;
 
-    if (!window.fbq) {
+    const pending = [
+        ['trackSingle', 'CompleteRegistration', registration],
+        ['trackSingleCustom', 'PartnerApproved', approved],
+        ['trackSingleCustom', 'PartnerActivated', activated],
+    ];
+    let initialized = false;
+    let granted = false;
+    let pageViewSent = false;
+    let ownPixel = null;
+
+    function loadPixel() {
+        if (window.fbq) return;
         const pixel = window.fbq = function () {
             if (pixel.callMethod) pixel.callMethod.apply(pixel, arguments);
             else pixel.queue.push(arguments);
         };
+        ownPixel = pixel;
         window._fbq = pixel;
         pixel.queue = [];
         pixel.push = pixel;
@@ -23,11 +34,38 @@
         document.head.appendChild(script);
     }
 
-    window.fbq('consent', 'grant');
-    window.fbq('set', 'autoConfig', false, id);
-    window.fbq('init', id);
-    if (pageView === '1') window.fbq('trackSingle', id, 'PageView');
-    if (registration) window.fbq('trackSingle', id, 'CompleteRegistration', {}, { eventID: registration });
-    if (approved) window.fbq('trackSingleCustom', id, 'PartnerApproved', {}, { eventID: approved });
-    if (activated) window.fbq('trackSingleCustom', id, 'PartnerActivated', {}, { eventID: activated });
+    function update(allowed) {
+        if (!allowed) {
+            if (granted) {
+                // Drop calls queued before the SDK loaded if permission was withdrawn.
+                if (ownPixel && !ownPixel.callMethod) {
+                    ownPixel.queue.length = 0;
+                    initialized = false;
+                }
+                window.fbq('consent', 'revoke');
+                granted = false;
+            }
+            pending.length = 0;
+            return;
+        }
+
+        loadPixel();
+        if (!granted) window.fbq('consent', 'grant');
+        granted = true;
+        if (!initialized) {
+            window.fbq('set', 'autoConfig', false, id);
+            window.fbq('init', id);
+            initialized = true;
+        }
+        if (pageView === '1' && !pageViewSent) {
+            window.fbq('trackSingle', id, 'PageView');
+            pageViewSent = true;
+        }
+        pending.splice(0).forEach(([command, name, eventId]) => {
+            if (eventId) window.fbq(command, id, name, {}, { eventID: eventId });
+        });
+    }
+
+    document.addEventListener('ph:consent-change', (event) => update(event.detail.pixelAllowed === true));
+    update(window.PHCookieConsent?.pixelAllowed() === true);
 })();

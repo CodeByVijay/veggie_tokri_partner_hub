@@ -7,6 +7,7 @@ if (!defined('PH_APP_ENTRY')) {
  * Shared Dark Midnight Footer & Deferred Local Scripts — Partner Hub V4
  */
 
+/** @var array $app */
 $cfg = $app['config'];
 $contact = array_filter($cfg['contact'] ?? [], static function ($v) {
     return trim((string) $v) !== '';
@@ -61,6 +62,7 @@ $yearDisplay = $currentYear > $startYear ? ($startYear . '–' . $currentYear) :
                             </a>
                         </li>
                     <?php endforeach; ?>
+                    <li><button type="button" class="ph-footer__consent-link" data-consent-manage>Cookie Preferences</button></li>
                 </ul>
             </div>
 
