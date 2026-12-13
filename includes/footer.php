@@ -108,6 +108,7 @@ $yearDisplay = $currentYear > $startYear ? ($startYear . '–' . $currentYear) :
     </div>
 </footer>
 
+<?php require __DIR__ . '/meta_pixel.php'; ?>
 <script src="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>" defer></script>
 <script src="<?= e(ph_asset_url('assets/vendor/jquery/jquery.min.js')) ?>" defer></script>
 <script src="<?= e(ph_asset_url('assets/vendor/gsap/gsap.min.js')) ?>" defer></script>

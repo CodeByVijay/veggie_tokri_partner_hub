@@ -7,6 +7,7 @@ if (!defined('PH_APP_ENTRY')) {
 }
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/meta_tracking.php';
 
 function ph_profile_input(array $source): array
 {
@@ -132,8 +133,11 @@ function ph_register_creator(PDO $pdo, array $profile, string $email, string $mo
         );
         $details->execute([$id, $profile['full_name'], $profile['category'], $profile['city'],
             $profile['social_details'], $profile['content_language']]);
+        $registrationEvent = ph_meta_registered($pdo, (int) $id, $email, $mobile, $status === 'active');
         $pdo->commit();
-        return ['id' => $id, 'application_ref' => $appRef ?? ('PH-APP-' . strtoupper(substr(hash('sha256', (string) $id), 0, 8))), 'auth_version' => '1', 'status' => $status];
+        return ['id' => $id, 'application_ref' => $appRef ?? ('PH-APP-' . strtoupper(substr(hash('sha256', (string) $id), 0, 8))),
+            'auth_version' => '1', 'status' => $status, 'meta_registration_event' => $registrationEvent['event_id'] ?? null,
+            'meta_registration_grant' => $registrationEvent['grant_id'] ?? null];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

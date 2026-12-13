@@ -80,6 +80,15 @@ No terminal commands, Composer installs, Node.js builds, or installation wizards
 2. Copy `config/local.example.php` to the ignored `config/local.php`. Enter the database connection details and review the session settings.
 3. Confirm the private directory checks and open `login.php` or `register.php`.
 
+## Partner Hub Meta tracking
+
+The Partner Hub sends only eligible events to its own Meta dataset `*************`. The existing Website worker owns delivery and token storage. The portal checks the creator's current grant before rendering the Pixel and displays no tracking preference forms. The terms and email preferences stay separate from Meta tracking.
+
+- Existing creators use their current server-recorded Partner Hub grant. Anonymous visits and registrations without verified permission do not send Meta events.
+- For new registrations, set `meta_signup_permission` in private `config/local.php` to a callable accepting the normalized email and mobile. It must return `null` unless the applicant has a current, independently verified grant for Partner Hub Meta measurement. An eligible decision returns `['grant_id' => $id, 'expires_at' => $unixSeconds]`, using the permission source's unique 32-character lowercase hex identifier and original expiry. The callable runs during registration, so keep its lookup bounded and make sure it verifies the applicant before returning an existing grant. The portal trusts neither incoming consent cookies nor registration form fields for this decision.
+- Keep the authoritative permission source and the shared database synchronized. The source can report a withdrawal with `POST /meta-permission-withdrawal.php`, the private `meta_permission_webhook_secret` (at least 32 characters) in `Authorization: Bearer …`, and a JSON body containing `email` and `grant_id`. The source should revoke the grant in its own system before calling. A `204` acknowledges the withdrawal, including repeats. Retry a `503` until the shared record has been cleared. Subsequent browser renders and queued deliveries check that record.
+- The Pixel can send PageView and one CompleteRegistration after an eligible signup. The first eligible dashboard view can also claim recent approval and activation outbox records. These browser events use the same IDs as CAPI. Approval and activation require a corresponding outbox record and aren't replayed after 47 hours. Allow the Partner Hub database account to update `meta_capi_events.browser_claimed_at` and select the columns used by the claim in `includes/meta_tracking.php` in addition to its existing grants.
+
 ---
 
 ## Frontend Asset & Dependency Policy (Mandatory for All Phases)

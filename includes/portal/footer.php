@@ -115,6 +115,7 @@ window.PH_PORTAL_DATA = <?= json_encode($portalClientPayload, JSON_UNESCAPED_UNI
 </script>
 <?php endif; ?>
 
+<?php require __DIR__ . '/../meta_pixel.php'; ?>
 <script src="<?= e(ph_asset_url('assets/vendor/bootstrap/bootstrap.bundle.min.js', $prefix)) ?>" defer></script>
 <script src="<?= e(ph_asset_url('assets/vendor/jquery/jquery.min.js', $prefix)) ?>" defer></script>
 <script src="<?= e(ph_asset_url('assets/vendor/gsap/gsap.min.js', $prefix)) ?>" defer></script>

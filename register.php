@@ -60,6 +60,14 @@ try {
                             // Email queueing must never interrupt registration
                         }
                         ph_sign_in($creator);
+                        if ($creator['meta_registration_event'] !== null) {
+                            $_SESSION['ph_meta_registration'] = [
+                                'creator' => (string) $creator['id'],
+                                'event_id' => $creator['meta_registration_event'],
+                                'grant_id' => $creator['meta_registration_grant'],
+                                'until' => time() + 1800,
+                            ];
+                        }
                         ph_redirect($creator['status'] === 'active' ? 'portal/' : 'account-status.php');
                     }
                     $errors[] = 'We could not create an account with those details. If you already have a Partner Hub account, please sign in or use Forgot Password to recover access.';
