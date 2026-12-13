@@ -17,6 +17,20 @@ function ph_consent_cookie_name(): string
     return ph_meta_production_host() ? '__Host-ph_cookie_consent' : 'ph_cookie_consent';
 }
 
+function ph_consent_schema_ready(PDO $pdo): bool
+{
+    static $ready = null;
+    if ($ready !== null) {
+        return $ready;
+    }
+    try {
+        $pdo->query('SELECT 1 FROM partner_cookie_consents LIMIT 0');
+        return $ready = true;
+    } catch (Throwable) {
+        return $ready = false;
+    }
+}
+
 function ph_consent_read(PDO $pdo, bool $lock = false): ?array
 {
     $id = $_COOKIE[ph_consent_cookie_name()] ?? null;

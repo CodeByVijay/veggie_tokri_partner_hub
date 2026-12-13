@@ -24,6 +24,12 @@ try {
         exit;
     }
     $pdo = ph_database();
+    if (!ph_consent_schema_ready($pdo)) {
+        error_log('Partner Hub cookie consent schema is missing (007_partner_cookie_consent.sql).');
+        http_response_code(503);
+        echo json_encode(['error' => 'Cookie preference storage is not initialized. Apply migration 007_partner_cookie_consent.sql and try again.']);
+        exit;
+    }
     $creator = ph_current_creator();
     $creatorId = $creator && ph_meta_production_host() ? (int) $creator['id'] : null;
     if ($method === 'POST') {
@@ -39,8 +45,8 @@ try {
         $decision = ph_consent_read($pdo);
     }
     echo json_encode(ph_meta_consent_state($pdo, $decision, $creatorId), JSON_THROW_ON_ERROR);
-} catch (Throwable) {
-    error_log('Partner Hub could not process cookie preferences.');
+} catch (Throwable $e) {
+    error_log('Partner Hub could not process cookie preferences (' . get_class($e) . ': ' . (string) $e->getCode() . ').');
     http_response_code(503);
     echo json_encode(['error' => 'Your cookie preferences could not be saved or checked. Please try again.']);
 }
