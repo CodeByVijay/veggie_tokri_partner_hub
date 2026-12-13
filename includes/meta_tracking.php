@@ -38,14 +38,22 @@ function ph_meta_service(): ?string
     $service = 'MetaPartnerEvents';
     try {
         if (!class_exists($service, false)) {
-            $library = ph_settings()['meta_tracking_library']
-                ?? __DIR__ . '/../../veggie_tokri/includes/meta/partner.php';
+            $configured = ph_settings()['meta_tracking_library'] ?? null;
+            $library = $configured ?? __DIR__ . '/../../veggie_tokri/includes/meta/partner.php';
             if (!is_string($library) || !is_readable($library)) {
+                error_log(sprintf(
+                    'Partner Meta tracking library is unreadable (custom_path=%s).',
+                    $configured !== null ? '1' : '0'
+                ));
                 return null;
             }
             require_once $library;
         }
-        return class_exists($service, false) && $service::DATASET_ID === PH_META_DATASET_ID ? $service : null;
+        if (!class_exists($service, false) || $service::DATASET_ID !== PH_META_DATASET_ID) {
+            error_log('Partner Meta tracking library did not provide matching MetaPartnerEvents dataset.');
+            return null;
+        }
+        return $service;
     } catch (Throwable) {
         error_log('Partner Meta tracking library is unavailable.');
         return null;
@@ -60,7 +68,18 @@ function ph_meta_consent_state(?PDO $pdo, ?array $decision, ?int $creatorId): ar
         if ($pdo !== null && !empty($decision['marketing_enabled'])) {
             $allowed = ph_consent_marketing_allowed($pdo, $decision, $creatorId);
             $meta = $allowed ? ph_meta_service() : null;
-            $pixelAllowed = $meta !== null && $meta::enabled($meta::configuration($pdo), 'meta.pixel_enabled');
+            if ($meta !== null) {
+                $config = $meta::configuration($pdo);
+                $pixelAllowed = $meta::enabled($config, 'meta.pixel_enabled');
+                if (!$pixelAllowed) {
+                    error_log(sprintf(
+                        'Partner Meta Pixel disabled by settings (mode=%s, pixel=%s, test_code_set=%s).',
+                        (string) ($config['meta.tracking_mode'] ?? 'unset'),
+                        (string) ($config['meta.pixel_enabled'] ?? 'unset'),
+                        (($config['meta.test_event_code'] ?? '') !== '' ? '1' : '0')
+                    ));
+                }
+            }
         }
     } catch (Throwable) {
         error_log('Partner Hub could not verify marketing preferences.');
